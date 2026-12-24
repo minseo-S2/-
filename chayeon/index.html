@@ -223,12 +223,6 @@ a.undchk[aria-disabled="true"]{opacity:.45;}
 
     <div class="card" id="boardCard">
       <div class="sechead"><h2>청원 일정판</h2><span class="r" id="updated"></span></div>
-      <div class="allrow">
-        <button class="undchk" id="allView" aria-pressed="true">전체</button>
-        <button class="undchk" id="undChk" aria-pressed="false">미동의 청원 <b id="undN">0</b>건</button>
-        <a class="undchk" id="selChk" href="#">선택 동의 <b id="selN2">0</b></a>
-        <button class="allchk" id="allChk" role="checkbox" aria-checked="false"><span class="bx"></span>전체 동의</button>
-      </div>
       <div class="list" id="list"></div>
       <div class="hint" id="boardCnt"></div>
     </div>
@@ -315,13 +309,6 @@ a.undchk[aria-disabled="true"]{opacity:.45;}
   </div>
 </div>
 
-<div class="bottom">
-  <div class="inner">
-    <div class="count"><span id="selN">0</span>건 선택됨</div>
-    <a class="go off" id="go" href="#">청원을 먼저 선택해 주세요 →</a>
-  </div>
-</div>
-
 <div id="lightbox"><img src="" alt=""><div class="lclose">닫기</div></div>
 
 <script src="../data.js"></script>
@@ -332,7 +319,7 @@ let UND_ONLY = false;
 
 const nf = n => n.toLocaleString('ko-KR');
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
-function get(id){ return localStorage.getItem('pet-'+id) || null; }
+function get(id){ return null; }
 function set(id,v){ if(v===null) localStorage.removeItem('pet-'+id); else localStorage.setItem('pet-'+id, v); }
 function todayStr(){ const d=new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
 function daysLeft(end){ const [y,m,dd]=end.split('-').map(Number); return Math.round((new Date(y,m-1,dd)-todayStr())/86400000); }
@@ -357,29 +344,17 @@ function undCount(){
 
 function render(){
   const list = document.getElementById('list');
-  const arr = UND_ONLY ? ITEMS.filter(p=>get(p.id)!=='done') : ITEMS;
-  document.getElementById('boardCnt').textContent = arr.length + (UND_ONLY ? '건 · 미동의 청원만' : '건 · 마감 임박순');
-  const all = document.getElementById('allChk');
-  if (all) all.setAttribute('aria-checked', allDone() ? 'true' : 'false');
-  const und = document.getElementById('undChk');
-  if (und) und.setAttribute('aria-pressed', UND_ONLY ? 'true' : 'false');
-  const av = document.getElementById('allView');
-  if (av) av.setAttribute('aria-pressed', UND_ONLY ? 'false' : 'true');
-  const selc = document.getElementById('selChk');
-  if (selc) selc.setAttribute('aria-disabled', ITEMS.filter(p=>get(p.id)==='done').length ? 'false' : 'true');
-  document.getElementById('selN2').textContent = ITEMS.filter(p=>get(p.id)==='done').length;
-  document.getElementById('undN').textContent = undCount();
+  const arr = ITEMS;
+  document.getElementById('boardCnt').textContent = arr.length + '건 · 마감 임박순';
   list.innerHTML = '';
-  if(!arr.length) list.innerHTML = '<div class="empty">'+(UND_ONLY ? '미동의 청원이 없어요. 모두 동의 완료!' : '지금 진행 중인 청원이 없어요.')+'</div>';
+  if(!arr.length) list.innerHTML = '<div class="empty">지금 진행 중인 청원이 없어요.</div>';
   arr.forEach(p=>{
     const hasEnd = !!p.end;
     const d = hasEnd ? daysLeft(p.end) : null;
     const cnt = p.count || 0;
     const pct = Math.min(100, Math.round(cnt/50000*100));
-    const st = get(p.id);
     const card = document.createElement('div');
     card.className = 'pcard';
-    if(st==='done') card.dataset.sel='1';
     const ddayTxt = d==null ? '마감일 미정' : (d < 0 ? '마감' : d+'일 남음');
     const linkHtml = p.link ? `<a class="act link" href="${esc(p.link)}" target="_blank" rel="noopener">${linkLabel(p.link)}</a>` : '';
     card.innerHTML = `
@@ -392,17 +367,11 @@ function render(){
       <div class="pnum"><span><b>${nf(cnt)}</b> / 50,000명</span><span class="pct">${pct}%</span></div>
       <div class="period">${esc(p.start||'')} ~ ${esc(p.end||'')}${d!=null && d>=0 ? ' · '+d+'일 남음' : ''}</div>
       <div class="actions">
-        <button class="act sel">${st==='done' ? '✓ 선택됨' : '□ 선택'}</button>
         ${linkHtml}
       </div>`;
-    card.querySelector('.act.sel').addEventListener('click', ()=>{
-      set(p.id, get(p.id)==='done' ? null : 'done');
-      render();
-    });
     list.appendChild(card);
   });
   renderBoardList();
-  updateBottom();
 }
 
 function renderBoardList(){
@@ -420,34 +389,6 @@ function renderBoardList(){
     return `<div class="brow"><span class="bn">${j+1}</span>${tt}<span class="bc">${nf(q.count||0)}</span><span class="bd">${end ? '~'+end : ''}</span></div>`;
   }).join('');
 }
-
-function updateBottom(){
-  const done = ITEMS.filter(p=>get(p.id)==='done');
-  document.getElementById('selN').textContent = done.length;
-  document.getElementById('doneN').textContent = 175 + done.length;
-  const go = document.getElementById('go');
-  const selc = document.getElementById('selChk');
-  if(done.length){
-    go.classList.remove('off');
-    const msg = 'prompt:' + done.length + '건, 민서의 미니홈피 일정판에서 내가 선택한 청원들 동의해 줘.';
-    go.href = msg;
-    if(selc) selc.href = msg;
-  }else{ go.classList.add('off'); go.href='#'; if(selc) selc.href='#'; }
-}
-
-document.getElementById('allChk').addEventListener('click', ()=>{
-  if (allDone()) ITEMS.forEach(p=>set(p.id, null));
-  else ITEMS.forEach(p=>set(p.id, 'done'));
-  render();
-});
-document.getElementById('undChk').addEventListener('click', ()=>{
-  UND_ONLY = !UND_ONLY;
-  render();
-});
-document.getElementById('allView').addEventListener('click', ()=>{
-  UND_ONLY = false;
-  render();
-});
 
 /* 일촌평: 마감 임박(3일 이내) 청원 -> D-며칠 제목 한마디 (닉네임) */
 const NICK = ["청원캡터 체리", "청원은 못말려", "청원 탐정 고난", "청원회전", "청원의 거인", "청원! 티니핑", "이웃집 청원로", "청원지밥", "청원져스", "청원의 이름은", "동의의 제왕", "청원포터"];
