@@ -11,12 +11,12 @@
 </style>
 </head>
 <body>
-<iframe id="frame" src="chayeon/index.html?v=1798146366" title="민서의 미니홈피"></iframe>
+<iframe id="frame" src="chayeon/index.html?v=1798146462" title="민서의 미니홈피"></iframe>
 <script>
 (function(){
   var mq = window.matchMedia('(orientation: portrait) and (max-width: 768px)');
   var frame = document.getElementById('frame');
-  function pick(){ return mq.matches ? 'chayeon/index.html?v=1798146366' : 'classic/index.html?v=1798146366'; }
+  function pick(){ return mq.matches ? 'chayeon/index.html?v=1798146462' : 'classic/index.html?v=1798146462'; }
   function apply(){
     var u = pick();
     if (frame.getAttribute('src') !== u) frame.setAttribute('src', u);
@@ -28,7 +28,7 @@
   window.addEventListener('orientationchange', apply);
   window.addEventListener('message', function(e){
     var d = e.data; if(!d || !d.__mh || !d.mode) return;
-    var want = d.mode==='h' ? 'classic/index.html?v=1798146366' : 'chayeon/index.html?v=1798146366';
+    var want = d.mode==='h' ? 'classic/index.html?v=1798146462' : 'chayeon/index.html?v=1798146462';
     if(want !== cur){ cur = want; frame.setAttribute('src', want); }
   });
   frame.addEventListener('load', function(){ cur = frame.getAttribute('src') || cur; });
