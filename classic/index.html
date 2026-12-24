@@ -244,6 +244,9 @@ body{font-family:"Galmuri11","Apple SD Gothic Neo",sans-serif; -webkit-text-size
 .pgrid .certgen{margin:0; height:100%; font-size:6px; line-height:1.5; padding:0 2px; text-align:center; border-radius:2px;}
 .certgen{display:flex; align-items:center; justify-content:center; width:100%; margin:12px 0 4px; min-height:48px; border:0; border-radius:10px; background:#2f6fb0; color:#fff; font-family:inherit; font-weight:800; font-size:16px; cursor:pointer;}
 .certgen:active{background:#245a92;}
+.fdots{display:flex; justify-content:center; gap:2px; padding:2px 0 0;}
+.fdots i{display:block; width:1.6px; height:1.6px; border-radius:50%; background:#c4ced8;}
+.fdots i.on{background:#2f90c4; width:5px; border-radius:1px;}
 .gbnotice{font-size:12px; color:#c0392b; padding:4px 0 0;}
 
 /* __weblist: 웹 전용 전체 목록만 */
@@ -347,6 +350,7 @@ window.addEventListener('orientationchange', fit);
 
             <div class="wfs">일촌평</div>
             <div id="flist"><div class="frow">불러오는 중</div></div>
+            <div class="fdots" id="fdots"></div>
           </div>
           <div class="pview" id="profView" hidden>
             <div class="ptitle">⭐️ 민서씨 사건 기사·칼럼</div>
@@ -381,7 +385,7 @@ window.addEventListener('orientationchange', fit);
           </div>
           <div class="photoview" id="photoView" hidden>
             <div class="vhead">국회 국민동의청원 · 내가 동의한 청원 55건</div>
-            <div class="pgrid">
+            <div class="pgrid" id="photoGrid">
               <a href="photos/cert_list.jpg" data-lb><img src="photos/cert_list.jpg" alt="내가 동의한 청원 목록"></a>
             </div>
             <div class="vcap">내가 동의한 청원 목록</div>
@@ -467,6 +471,7 @@ fit();
     var home=document.getElementById('homeView'), board=document.getElementById('boardView'), vid=document.getElementById('videoView'), pf=document.getElementById('profView'), ph=document.getElementById('photoView'), gb=document.getElementById('gbookView');
     home.hidden = (v!=='home'); board.hidden = (v!=='board'); if (vid) vid.hidden = (v!=='video'); if (pf) pf.hidden = (v!=='prof'); if (ph) ph.hidden = (v!=='photo'); var ce=document.getElementById('certView'); if (ce) ce.hidden = (v!=='cert'); if (gb) gb.hidden = (v!=='gbook');
     if (v==='gbook' && window.__gbLoad) window.__gbLoad();
+    if (v==='photo' && window.loadPhotos) loadPhotos();
     if (v!=='video'){ var vv=document.querySelector('#videoView video'); if (vv) vv.pause(); }
     if (sc) { sc.scrollTop = 0; updThumb(); }
     var all=document.querySelectorAll('.rail .rbtn');
@@ -496,13 +501,33 @@ fit();
       }
     }
   }
+  var SOON = [], SOON_PAGE = 0, SOON_TIMER = null, SOON_SIZE = 4, SOON_MS = 4000;
   function renderSoon(soon){
+    SOON = (soon && soon.length) ? soon.slice() : [];
+    SOON_PAGE = 0;
+    if (SOON_TIMER){ clearInterval(SOON_TIMER); SOON_TIMER = null; }
+    paintSoon();
+    var pages = Math.ceil(SOON.length / SOON_SIZE);
+    if (pages > 1){
+      SOON_TIMER = setInterval(function(){ SOON_PAGE = (SOON_PAGE + 1) % pages; paintSoon(); }, SOON_MS);
+    }
+  }
+  function paintSoon(){
     var box = document.getElementById('flist');
     if (!box) return;
-    if (!soon || !soon.length){ box.innerHTML = '<div class="frow">마감 임박 청원 없음</div>'; return; }
+    var dots = document.getElementById('fdots');
+    var pages = Math.max(1, Math.ceil(SOON.length / SOON_SIZE));
+    if (!SOON.length){
+      box.innerHTML = '<div class="frow">마감 임박 청원 없음</div>';
+      if (dots) dots.innerHTML = '';
+      return;
+    }
+    if (SOON_PAGE >= pages) SOON_PAGE = 0;
+    var start = SOON_PAGE * SOON_SIZE;
     var html='';
-    for (var i=0;i<soon.length && i<26;i++){
-      var q = soon[i], nm = NICK[i%NICK.length];
+    for (var k=0;k<SOON_SIZE;k++){
+      var i = start + k; if (i >= SOON.length) break;
+      var q = SOON[i], nm = NICK[i%NICK.length];
       var dd = q.days<=0 ? 'D-DAY' : 'D-'+q.days;
       var tail = [' 같이 해요~♡',' 한 표 부탁~',' 서명 부탁해요 ㅠㅠ',' 함께해요♡',' 눌러 주세요~',' 잊지 마세요!',' 한 번만요 ㅠㅠ',' 같이 가요~♡'][i%8];
       var pre = dd + ' ', tt = q.title || '';
@@ -510,6 +535,7 @@ fit();
       html += '<div class="frow">'+a+' <span class="fname">('+esc(nm)+')</span></div>';
     }
     box.innerHTML = html;
+    if (dots) dots.innerHTML = pages > 1 ? (function(){ var h=''; for (var d=0; d<pages; d++) h += '<i class="'+(d===SOON_PAGE?'on':'')+'"></i>'; return h; })() : '';
     fitRows();
   }
   renderSoon(D.soon || []);
@@ -759,6 +785,48 @@ fit();
   cv.addEventListener('pointerdown',function(e){ if(!img) return; cv.setPointerCapture(e.pointerId); move(e); });
   cv.addEventListener('pointermove',function(e){ if(!img) return; if(e.buttons===1) move(e); });
   paint();
+})();
+</script>
+<script>
+/* ---------- 사진첩 (api/photos) ---------- */
+var MH_PHOTOS = [];
+function mhPhotoUrl(p){ return p.img || ('api/photo/' + encodeURIComponent(p.id || '')); }
+function mhRenderPhotos(){
+  var g = document.getElementById('photoGrid');
+  if (!g) return;
+  var old = g.querySelectorAll('a[data-auto-photo]');
+  for (var i=0;i<old.length;i++) old[i].parentNode.removeChild(old[i]);
+  for (var j=0;j<MH_PHOTOS.length;j++){
+    var p = MH_PHOTOS[j];
+    var src = mhPhotoUrl(p);
+    var a = document.createElement('a');
+    a.href = src; a.setAttribute('data-lb',''); a.setAttribute('data-auto-photo','1');
+    var img = document.createElement('img');
+    img.src = src; img.alt = p.title || '인증짤'; img.loading = 'lazy';
+    a.appendChild(img); g.appendChild(a);
+  }
+}
+function loadPhotos(){
+  if (window.__MH_WEB_BUILD) return;
+  fetch('api/photos').then(function(r){return r.json();}).then(function(d){
+    MH_PHOTOS = (d && d.photos) || [];
+    mhRenderPhotos();
+  }).catch(function(){});
+}
+loadPhotos();
+</script>
+<script>
+(function(){
+  window.fit = function(w){
+    var vw = w || window.innerWidth || document.documentElement.clientWidth || 390;
+    var st = document.getElementById('stage');
+    if (st) st.style.zoom = vw / 390;
+  };
+  window.addEventListener('resize', function(){ window.fit(); });
+  window.addEventListener('orientationchange', function(){ window.fit(); setTimeout(function(){window.fit();},60); setTimeout(function(){window.fit();},300); });
+  window.addEventListener('message', function(e){ if (e.data && e.data.__fit) window.fit(e.data.__fit); });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', function(){ window.fit(); });
+  window.fit();
 })();
 </script>
 </body>

@@ -283,6 +283,11 @@ a.undchk[aria-disabled="true"]{opacity:.45;}
 .certgen:active{background:#245a92;}
 .sechead .secheadbtn{width:auto; margin:0 0 0 auto; padding:0 10px; min-height:30px; font-size:12px; border-radius:8px;}
 .sechead .secheadbtn + .r{margin-left:8px;}
+/* 사진첩 자동 인증짤 · 일촌평 도트 */
+.fdots{display:flex; justify-content:center; gap:5px; padding:2px 0 10px;}
+.fdots i{display:block; width:6px; height:6px; border-radius:50%; background:#cfd9e4;}
+.fdots i.on{background:#2f6fb0; width:16px; border-radius:3px;}
+.automsg{font-size:12px; color:#2f6fb0; font-weight:700; text-align:center; padding:4px 14px 10px;}
 .gbnotice{font-size:12px; color:#c0392b; padding:4px 0 0;}
 
 /* __weblist: 웹 전용 전체 목록만 */
@@ -354,6 +359,7 @@ a.undchk[aria-disabled="true"]{opacity:.45;}
     <div class="card">
       <div class="sechead"><h2>일촌평</h2><span class="r">마감 임박</span></div>
       <div class="fs" id="flist"><div class="frow">불러오는 중</div></div>
+      <div class="fdots" id="fdots"></div>
     </div>
 
   </div>
@@ -402,7 +408,7 @@ a.undchk[aria-disabled="true"]{opacity:.45;}
     <div class="backbar"><button class="back" data-view="home">← 처음으로</button></div>
     <div class="card">
       <div class="sechead"><h2>사진첩</h2><span class="r">내가 동의한 청원 55건</span></div>
-      <div class="pgrid">
+      <div class="pgrid" id="photoGrid">
         <a href="photos/cert_list.jpg" data-lb><img src="photos/cert_list.jpg" alt="내가 동의한 청원 목록"></a>
       </div>
       <div class="vsub">국회 국민동의청원 · 내가 동의한 청원 목록</div>
@@ -479,6 +485,7 @@ a.undchk[aria-disabled="true"]{opacity:.45;}
       </div>
       <div class="list" id="list"></div>
       <div class="hint" id="boardCnt"></div>
+      <div class="automsg" id="autoCertMsg" hidden></div>
     </div>
 
     <div class="card" id="friendsCard">
@@ -580,6 +587,7 @@ function render(){
     card.querySelector('.act.sel').addEventListener('click', ()=>{
       set(p.id, get(p.id)==='done' ? null : 'done');
       render();
+      maybeAutoCert();
     });
     list.appendChild(card);
   });
@@ -621,6 +629,7 @@ document.getElementById('allChk').addEventListener('click', ()=>{
   if (allDone()) ITEMS.forEach(p=>set(p.id, null));
   else ITEMS.forEach(p=>set(p.id, 'done'));
   render();
+  maybeAutoCert();
 });
 document.getElementById('undChk').addEventListener('click', ()=>{
   UND_ONLY = !UND_ONLY;
@@ -655,13 +664,37 @@ function fitRows(){
     }
   }
 }
+let SOON = [];
+let SOON_PAGE = 0;
+let SOON_TIMER = null;
+const SOON_SIZE = 4;
+const SOON_MS = 4000;
 function renderSoon(soon){
+  SOON = Array.isArray(soon) ? soon.slice() : [];
+  SOON_PAGE = 0;
+  if (SOON_TIMER){ clearInterval(SOON_TIMER); SOON_TIMER = null; }
+  paintSoon();
+  const pages = Math.ceil(SOON.length / SOON_SIZE);
+  if (pages > 1){
+    SOON_TIMER = setInterval(()=>{ SOON_PAGE = (SOON_PAGE + 1) % pages; paintSoon(); }, SOON_MS);
+  }
+}
+function paintSoon(){
   const box = document.getElementById('flist');
   if (!box) return;
-  if (!soon || !soon.length){ box.innerHTML = '<div class="frow">마감 임박 청원 없음</div>'; return; }
+  const dots = document.getElementById('fdots');
+  const pages = Math.max(1, Math.ceil(SOON.length / SOON_SIZE));
+  if (!SOON.length){
+    box.innerHTML = '<div class="frow">마감 임박 청원 없음</div>';
+    if (dots) dots.innerHTML = '';
+    return;
+  }
+  if (SOON_PAGE >= pages) SOON_PAGE = 0;
+  const start = SOON_PAGE * SOON_SIZE;
   let html='';
-  for (let i=0;i<soon.length && i<26;i++){
-    const q = soon[i], nm = NICK[i%NICK.length];
+  for (let k=0;k<SOON_SIZE;k++){
+    const i = start + k; if (i >= SOON.length) break;
+    const q = SOON[i], nm = NICK[i%NICK.length];
     const dd = q.days<=0 ? 'D-DAY' : 'D-'+q.days;
     const tail = ['같이 해요~♡','한 표 부탁~','서명 부탁해요 ㅠㅠ','함께해요♡','눌러 주세요~','잊지 마세요!','한 번만요 ㅠㅠ','같이 가요~♡'][i%8];
     const pre = dd + ' ', tt = q.title || '';
@@ -669,6 +702,7 @@ function renderSoon(soon){
     html += '<div class="frow">'+a+' <span class="fname">('+esc(nm)+')</span></div>';
   }
   box.innerHTML = html;
+  if (dots) dots.innerHTML = pages > 1 ? Array.from({length:pages}, (_,j)=>'<i class="'+(j===SOON_PAGE?'on':'')+'"></i>').join('') : '';
   fitRows();
 }
 
@@ -684,6 +718,7 @@ function showView(v){
   });
   window.scrollTo(0,0);
   if (v==='home'){ fitRows(); }
+  if (v==='photo'){ loadPhotos(); }
 }
 document.querySelectorAll('#menu .gcell').forEach(el=>{
   el.addEventListener('click', ()=>{
@@ -740,6 +775,7 @@ function applyData(d){
   renderSoon(d.soon || []);
   fitRows();
   setTimeout(fitRows, 300);
+  autoCertRetry();
 }
 
 
@@ -860,6 +896,196 @@ function gbNotice(msg){
   paint();
 })();
 
+/* ---------- 사진첩 (api/photos) ---------- */
+let PHOTOS = [];
+function renderPhotos(){
+  const g = document.getElementById('photoGrid');
+  if (!g) return;
+  const old = g.querySelectorAll('a[data-auto-photo]');
+  for (let i=0;i<old.length;i++) old[i].remove();
+  for (let j=0;j<PHOTOS.length;j++){
+    const p = PHOTOS[j];
+    const src = p.img || ('api/photo/' + encodeURIComponent(p.id || ''));
+    const a = document.createElement('a');
+    a.href = src; a.setAttribute('data-lb',''); a.setAttribute('data-auto-photo','1');
+    const img = document.createElement('img');
+    img.src = src; img.alt = p.title || '인증짤'; img.loading = 'lazy';
+    a.appendChild(img); g.appendChild(a);
+  }
+}
+function loadPhotos(){
+  if (window.__MH_WEB_BUILD) return;
+  fetch('api/photos').then(r=>r.json()).then(d=>{
+    PHOTOS = (d && d.photos) || [];
+    renderPhotos();
+  }).catch(()=>{});
+}
+
+/* ===== 자동 인증짤 (전체 동의 완료) ===== */
+var AUTO_CERT_MAX = 150000; /* data URL 글자 수 상한 (백엔드 요청 192KB 제한 안쪽) */
+
+function autoKstParts(){
+  var d = new Date(Date.now() + 9 * 3600 * 1000);
+  var p = function(n){ return (n < 10 ? '0' : '') + n; };
+  return { y: d.getUTCFullYear(), m: p(d.getUTCMonth() + 1), d: p(d.getUTCDate()) };
+}
+function autoDateDot(){ var k = autoKstParts(); return k.y + '.' + k.m + '.' + k.d; }
+function autoDateKey(){ var k = autoKstParts(); return 'auto-' + k.y + '-' + k.m + '-' + k.d; }
+
+function autoFitText(ctx, text, maxW){
+  text = String(text || '').replace(/\s+/g, ' ').trim();
+  if (ctx.measureText(text).width <= maxW) return text;
+  var t = text;
+  while (t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+  return t.replace(/\s+$/, '') + '…';
+}
+
+function drawAutoCert(items, dateDot){
+  function make(scale, q){
+    var W = Math.round(1080 * scale), H = Math.round(1707 * scale);
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var c = cv.getContext('2d');
+    var K = W / 1080;
+    c.fillStyle = '#ffffff'; c.fillRect(0, 0, W, H);
+    /* 옅은 대각선 워터마크 */
+    c.save();
+    c.font = '600 ' + Math.round(30 * K) + 'px Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif';
+    c.fillStyle = 'rgba(120,130,150,0.085)';
+    c.textAlign = 'left'; c.textBaseline = 'middle';
+    for (var gy = -120; gy < 1900; gy += 250){
+      for (var gx = -200; gx < 1200; gx += 330){
+        c.save();
+        c.translate(gx * K, gy * K); c.rotate(-Math.PI / 6);
+        c.fillText('@minseo__S2', 0, 0);
+        c.restore();
+      }
+    }
+    c.restore();
+    /* 머리말 */
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    c.fillStyle = '#3d7cab';
+    c.font = '800 ' + Math.round(30 * K) + 'px Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif';
+    c.fillText('국회 국민동의청원', 64 * K, 112 * K);
+    c.fillStyle = '#141414';
+    c.font = '800 ' + Math.round(86 * K) + 'px Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif';
+    c.fillText('민서의 동의 완료', 64 * K, 212 * K);
+    c.textAlign = 'right';
+    c.fillStyle = '#d92e4e';
+    c.font = '800 ' + Math.round(46 * K) + 'px Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif';
+    c.fillText(dateDot, 1016 * K, 176 * K);
+    c.fillStyle = '#555e6e';
+    c.font = '600 ' + Math.round(29 * K) + 'px Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif';
+    c.textAlign = 'left';
+    c.fillText('진행 중인 청원 ' + items.length + '건 전체 동의 완료', 64 * K, 272 * K);
+    c.strokeStyle = '#c9d2de'; c.lineWidth = Math.max(1, Math.round(2 * K));
+    c.beginPath(); c.moveTo(64 * K, 302 * K); c.lineTo(1016 * K, 302 * K); c.stroke();
+
+    /* 청원 제목 목록 (두 칸) */
+    var per = Math.ceil(items.length / 2);
+    var colX = [64, 560], colW = 456;
+    var top = 336, rowH = 104;
+    c.textBaseline = 'middle';
+    for (var i = 0; i < items.length; i++){
+      var col = Math.floor(i / per), row = i % per;
+      if (col > 1) { col = 1; row = i - per; }
+      var x = colX[col] * K, y = (top + row * rowH) * K;
+      c.fillStyle = '#3d7cab';
+      c.font = '800 ' + Math.round(24 * K) + 'px Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif';
+      c.textAlign = 'left';
+      c.fillText(String(i + 1), x, y + 36 * K);
+      c.fillStyle = '#1c1c1e';
+      c.font = '600 ' + Math.round(25 * K) + 'px Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif';
+      var tt = autoFitText(c, items[i].title || '', (colW - 44) * K);
+      c.fillText(tt, x + 40 * K, y + 36 * K);
+      c.strokeStyle = '#e3e8ef'; c.lineWidth = Math.max(1, Math.round(1.5 * K));
+      c.beginPath(); c.moveTo(x, (y + rowH - 12) * K); c.lineTo((x + colW) * K, (y + rowH - 12) * K); c.stroke();
+    }
+
+    /* 민서 참여완 도장 */
+    c.save();
+    c.translate(540 * K, 1318 * K); c.rotate(-10 * Math.PI / 180);
+    c.globalAlpha = 0.86; c.strokeStyle = '#d92e4e'; c.fillStyle = '#d92e4e';
+    c.lineWidth = Math.round(12 * K);
+    c.beginPath(); c.arc(0, 0, 182 * K, 0, Math.PI * 2); c.stroke();
+    c.lineWidth = Math.round(4 * K);
+    c.beginPath(); c.arc(0, 0, 154 * K, 0, Math.PI * 2); c.stroke();
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = '800 ' + Math.round(64 * K) + 'px Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif';
+    c.fillText('★ 민서 ★', 0, -72 * K);
+    c.font = '800 ' + Math.round(96 * K) + 'px Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif';
+    c.fillText('참여완', 0, 46 * K);
+    c.restore();
+
+    /* 날짜·워터마크 */
+    c.textBaseline = 'alphabetic';
+    c.fillStyle = '#141414'; c.textAlign = 'left';
+    c.font = '800 ' + Math.round(40 * K) + 'px Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif';
+    c.fillText(dateDot, 64 * K, 1642 * K);
+    c.fillStyle = '#4a4f5a'; c.textAlign = 'right';
+    c.font = '800 ' + Math.round(38 * K) + 'px Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif';
+    c.fillText('@minseo__S2', 1016 * K, 1642 * K);
+
+    return cv.toDataURL('image/jpeg', q);
+  }
+  var tries = [[1, 0.86], [1, 0.78], [0.92, 0.78], [0.84, 0.76], [0.76, 0.74], [0.68, 0.72], [0.6, 0.7]];
+  for (var i = 0; i < tries.length; i++){
+    var url = make(tries[i][0], tries[i][1]);
+    if (url.length <= AUTO_CERT_MAX) return { data: url, w: Math.round(1080 * tries[i][0]), h: Math.round(1707 * tries[i][0]) };
+  }
+  var last = make(0.5, 0.66);
+  return { data: last, w: 540, h: 854 };
+}
+
+const AUTO_TRIED = {};
+let AUTO_BUSY = false;
+function showAutoMsg(t){
+  const el = document.getElementById('autoCertMsg');
+  if (!el) return;
+  el.textContent = t || '';
+  el.hidden = !t;
+}
+function autoCertRetry(){
+  if (window.__MH_WEB_BUILD) return;
+  if (!allDone()) return;
+  let pd = null; try{ pd = localStorage.getItem('petdone'); }catch(e){}
+  if (pd === autoDateKey()) maybeAutoCert();
+}
+function maybeAutoCert(){
+  if (window.__MH_WEB_BUILD) return;
+  if (!allDone() || AUTO_BUSY) return;
+  const key = autoDateKey();
+  try{ localStorage.setItem('petdone', key); }catch(e){}
+  if (AUTO_TRIED[key]) return;
+  let flag = null; try{ flag = localStorage.getItem('peta-' + key); }catch(e){}
+  if (flag){ AUTO_TRIED[key] = true; return; }
+  AUTO_TRIED[key] = true;
+  AUTO_BUSY = true;
+  fetch('api/photos').then(r=>r.json()).then(d=>{
+    const list = (d && d.photos) || [];
+    if (list.some(p=>p.key === key)){
+      try{ localStorage.setItem('peta-' + key, 'exists'); }catch(e){}
+      return null;
+    }
+    const items = ITEMS.map(p=>({title: p.title || ''}));
+    const dot = autoDateDot();
+    const c = drawAutoCert(items, dot);
+    return fetch('api/photos', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({key:key, title:'민서의 동의 완료 · ' + dot, data:c.data, w:c.w, h:c.h, auto:true})})
+      .then(r=>r.json()).then(res=>{
+        if (res && res.ok){
+          try{ localStorage.setItem('peta-' + key, '1'); }catch(e){}
+          if (res.photos) PHOTOS = res.photos;
+          renderPhotos();
+          showAutoMsg('전체 동의 완료! 인증짤을 사진첩에 올렸어요.');
+        } else {
+          delete AUTO_TRIED[key];
+          showAutoMsg('인증짤을 사진첩에 올리지 못했어요. 잠시 뒤 다시 눌러 주세요.');
+        }
+      });
+  }).catch(()=>{ delete AUTO_TRIED[key]; })
+    .then(()=>{ AUTO_BUSY = false; }, ()=>{ AUTO_BUSY = false; });
+}
+
 (function init(){
   const D = window.initialData || null;
   if (D && D.items && D.items.length){ applyData(D); }
@@ -869,6 +1095,7 @@ function gbNotice(msg){
   }
   window.addEventListener('resize', fitRows);
   window.addEventListener('load', fitRows);
+  loadPhotos();
 })();
 </script>
 
