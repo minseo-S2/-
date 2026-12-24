@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>민서의 미니홈피 · 클래식</title>
+<style>
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;overflow:hidden;background:#ececeb;}
+html{height:100%;}
+body{font-family:"Galmuri11","Apple SD Gothic Neo",sans-serif; -webkit-text-size-adjust:100%; height:100%; display:flex; justify-content:center; align-items:center;}
+#stage{width:390px; padding:3px 0 4px; flex:0 0 auto;}
+
+/* ---------- 창 ---------- */
+.win{
+  width:374px; margin:0 auto; padding:3px;
+  background:#fbfbfa;
+  border:1px solid #8e8e8a;
+  border-radius:7px;
+  box-shadow:0 1px 2px rgba(0,0,0,.14);
+}
+.win-in{
+  position:relative;
+  border:1px dashed #94948f;
+  border-radius:4px;
+  padding:0 6px 4px 5px;
+  background:#fff;
+}
+
+/* 책등 */
+.spine{position:absolute; left:118px; top:3px; bottom:3px; width:0;
+  border-left:1px dashed #b5b5b0;}
+.ring{position:absolute; left:-3px; width:6px; height:4px; border:1px solid #9b9b96;
+  border-radius:50%; background:#fff;}
+.ring.r1{top:61px;} .ring.r2{top:70px;} .ring.r3{top:155px;} .ring.r4{top:165px;}
+.notch{position:absolute; left:-5px; top:-7px; width:9px; text-align:center;
+  font-size:6px; color:#8e8e8a; background:#fff; line-height:6px;}
+
+/* ---------- 헤더 ---------- */
+.head{height:21px; display:grid; grid-template-columns:108px 1fr; column-gap:0; align-items:center; padding:0;}
+.today{font-size:4px; color:#8f8f8b; text-align:left; white-space:nowrap; letter-spacing:0;}
+.today .red{color:#d5504a; font-weight:700;}
+.today b{color:#414141;}
+.ttl .bow{color:#111; font-size:8.5px; font-weight:700; letter-spacing:0; vertical-align:2px; margin:0 4px;}
+.ttl .name{font-family:"Galmuri11", sans-serif; font-size:11.5px; font-weight:700; letter-spacing:0.6px; color:#111; display:inline-block; transform:scaleY(1.12); transform-origin:50% 55%; padding:0 1px; line-height:1.05;}
+.ttl{font-size:10px; color:#111; letter-spacing:1px; line-height:1; font-weight:700; padding-left:14px; transform:translateY(3px);}
+
+/* ---------- 본문 3단 ---------- */
+.page{display:grid; grid-template-columns:108px 1fr 25px; align-items:stretch;}
+
+/* 왼쪽 */
+.leftcard{border:1px solid #d3d3ce; border-radius:7px; padding:7px 3px 5px; min-height:201px;
+  display:flex; flex-direction:column; align-items:stretch;}
+.todayis{display:flex; align-items:center; gap:1px; border:1px solid #d9d9d4; padding:1px 2px 1px 3px;
+  font-size:4px; color:#2f97c4; font-weight:700; white-space:nowrap;}
+.todayis .fk{font-size:4px;}
+.todayis .nick{color:#4a4a4a; font-weight:700; flex:1; text-align:left;}
+.todayis .drop{border:1px solid #cfcfca; background:#f7f7f5; color:#9a9a95; font-size:3px;
+  width:7px; height:7px; line-height:5px; text-align:center;}
+.avbox{border:1px solid #e2e2dd; margin:4px 3px 0; height:112px; display:flex; align-items:flex-start; justify-content:center; overflow:hidden; padding-bottom:2px; background:#fff;}
+.avbox img{width:62px; display:block;}
+.tagline{margin:5px 0 4px; min-height:95px; display:flex; flex-direction:column; justify-content:space-between; text-align:center; font-family:"Galmuri11", sans-serif; font-size:7px; color:#6fb0d0; line-height:1.5; font-weight:700; letter-spacing:0; white-space:nowrap; padding:7px 0;}
+.tagline .em{color:#5aa7cb;}
+.tagline .deco{display:block; color:#f07fae; font-family:"Galmuri11", sans-serif; font-size:10px; letter-spacing:1px; line-height:1.55; font-weight:400;}
+.tagline .deco:last-child{color:#f4a0c2;}
+.tagline .p{margin-right:-0.42em;}
+.tagline>span{display:block;} 
+.squiggle{text-align:center; font-size:5px; color:#8dc2d8; line-height:1; margin-top:2px; letter-spacing:-1px;}
+.editrow{display:flex; justify-content:space-between; align-items:flex-end; margin-top:auto;
+  border-bottom:1px solid #d6d6d1; padding-bottom:1px; font-size:4px; color:#4f4f4f; font-weight:700;}
+.editrow .r{font-size:4px; color:#6e6e6e; font-weight:400; letter-spacing:-1px;}
+.logo{margin-top:14px; font-size:6px; color:#2c6ea6; font-weight:700; letter-spacing:0;}
+.logo i{font-style:normal; font-size:4px; border:1px solid #a8c7d9; border:1px solid #a8c7d9; color:#2c6ea6; padding:0 1px; margin-left:1px; vertical-align:1px;}
+.mail{font-size:4px; color:#d58a34; margin-top:1px;}
+
+/* 가운데 */
+.center{position:relative; margin-left:14px; height:272px; padding:0; overflow:hidden;}
+.scroller{position:absolute; left:0; right:9px; top:3px; bottom:2px; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; scrollbar-width:none;}
+.scroller::-webkit-scrollbar{display:none;}
+.center .inner{padding-right:3px;}
+.vscroll{position:absolute; right:0; top:1px; bottom:1px; width:7px; background:#f4f4f2; border:1px solid #e2e2dd; border:1px solid #e2e2dd;}
+.vscroll .up,.vscroll .dn{position:absolute; left:0; right:0; text-align:center; font-size:4px; color:#8f8f8a; line-height:7px; height:9px; cursor:pointer; user-select:none; -webkit-user-select:none; touch-action:none;}
+.vscroll .up:active,.vscroll .dn:active{background:#e4e4df; color:#55554f;}
+.vscroll .up{top:0;} .vscroll .dn{bottom:0;}
+.vscroll .th{position:absolute; left:1px; right:1px; top:9px; height:30%; background:#e2e2de; border:1px solid #d3d3ce; cursor:grab; touch-action:none;}
+
+.news{display:grid; grid-template-columns:minmax(0,1fr) 79px; column-gap:5px;}
+.hblue{font-size:5px; color:#2f90c4; font-weight:700; margin:1px 0 2px;}
+.nline{display:flex; align-items:center; gap:2px; font-size:5px; color:#4a4a4a; line-height:2.05; white-space:nowrap; overflow:hidden;}
+.tag{font-size:4px; color:#fff; background:#d94a42; padding:0 1px; line-height:6px; border-radius:1px; flex:0 0 auto;}
+.tag.b{background:#d94a42;}
+.counts{font-size:5px; color:#4f4f4f; line-height:2.05; padding-top:7px;}
+.counts .row{display:grid; grid-template-columns:1fr 1fr; column-gap:3px; border-top:1px dotted #cfcfca;}
+.crow{display:grid; grid-template-columns:auto auto; column-gap:5px; justify-content:space-between; font-size:5px; color:#4a4a4a; line-height:2.05; border-top:1px dotted #cfcfca; border-bottom:1px dotted #cfcfca; padding:1px 0; white-space:nowrap;}
+.crow:first-child{border-bottom:0;}
+.crow span{white-space:nowrap;}
+
+.tabs{display:flex; align-items:center; gap:4px; font-size:5px; color:#8b8b86; margin:1px 0 2px;}
+.tabs .on{color:#2f90c4; font-weight:700;}
+.tabs .sep{color:#c5c5c0; font-size:5px;}
+.tabs .r{margin-left:auto; color:#27a8a2; font-size:5px; font-weight:700;}
+
+.roombox{border:1px solid #9d9d97; padding:1px; background:#fff; line-height:0; overflow:hidden;}
+.roombox img{width:116%; margin-left:-8%; display:block;}
+
+.links{display:flex; align-items:center; gap:3px; margin:3px 0 0; font-size:4px; color:#4d8fae; white-space:nowrap;}
+.links .pre{margin-left:auto; font-size:4px; color:#5f5f5f; border:1px solid #bfbfba; background:#f7f7f5; padding:1px 3px;}
+
+.sched{margin:4px 0 0; border:1px solid #c9c9c4; background:#fbfbf9; padding:3px 4px; font-size:4px; line-height:1.5;}
+.sched .shead{font-size:5px; color:#2f90c4; font-weight:700; margin-bottom:2px;}
+.sched .srow{display:flex; gap:4px; align-items:baseline; white-space:nowrap; overflow:hidden;}
+.sched .sdate{color:#d1475f; font-weight:700;}
+.sched .srow a{color:#3a6f9a; text-decoration:none;} .sched .scount{margin-left:auto; color:#9a9a95;} .sched .sempty{color:#9a9a95;}
+.wfs{font-size:5px; color:#2f90c4; font-weight:700; margin:4px 0 3px;}
+.frow{border-top:1px dashed #d0d0cb; padding-top:2px; font-size:4px; color:#555; line-height:1.5; white-space:nowrap; overflow:hidden;}
+.frow{color:#3a6f9a;} .frow a{color:#3a6f9a; text-decoration:none;}  .frow .fname{color:#555;} .frow .fdate{color:#9a9a95; margin-left:3px;}
+
+
+/* 동영상 */
+.videoview{padding:3px 9px 2px 0;}
+.vhead{font-size:5px; color:#2f90c4; font-weight:700; margin:1px 0 2px;}
+.vbox{border:1px solid #9d9d97; padding:1px; background:#111; line-height:0;}
+.vbox video{width:100%; display:block;}
+.vcap{font-size:4px; color:#8b8b86; margin-top:2px;}
+.vgrid{display:grid; grid-template-columns:repeat(2,1fr); gap:3px; margin-top:2px;}
+.vgrid a{display:block; border:1px solid #9d9d97; background:#111; line-height:0; text-decoration:none; border-radius:2px; overflow:hidden;}
+.vgrid a img{width:100%; aspect-ratio:1/1; object-fit:cover; display:block;}
+.photoview{padding:3px 9px 2px 0;}
+.pgrid{display:grid; grid-template-columns:repeat(2,1fr); gap:3px; margin-top:2px;}
+.pgrid a{display:block; border:1px solid #9d9d97; background:#fff; line-height:0; text-decoration:none; border-radius:2px; overflow:hidden;}
+.pgrid a img{width:100%; aspect-ratio:1/1; object-fit:cover; object-position:top; display:block;}
+#lightbox{position:fixed; inset:0; background:rgba(0,0,0,.92); z-index:99; display:none; align-items:center; justify-content:center; flex-direction:column;}
+#lightbox.on{display:flex;}
+#lightbox img{max-width:96%; max-height:88%; border-radius:3px;}
+#lightbox .lclose{margin-top:10px; color:#fff; font-size:13px; border:1px solid #fff; border-radius:14px; padding:4px 14px;}
+
+/* 게시판(청원 목록) */
+.rail .rbtn{cursor:pointer;}
+
+.pview{padding:3px 9px 2px 0;}
+.ptitle{font-size:5px;color:#2f90c4;font-weight:700;margin:2px 0 2px;border-bottom:1px solid #cfe6f2;padding-bottom:1px;}
+.prow{display:flex;gap:3px;align-items:baseline;font-size:5px;line-height:1.8;border-bottom:1px dotted #d6d6d1;padding:1px 0;}
+.prow .pn{font-size:4px;color:#b0b0ab;flex:0 0 auto;width:8px;}
+.prow .pm{font-size:4px;color:#2f90c4;flex:0 0 auto;}
+.prow a{flex:1;min-width:0;color:#4a4a4a;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.prow a:active{color:#2f90c4;}
+.boardview{padding:3px 9px 2px 0;}
+.bhead{font-size:5px; color:#2f90c4; font-weight:700; margin:1px 0 2px; display:flex; justify-content:space-between; align-items:baseline;}
+.bhead .bc{font-size:4px; color:#8b8b86; font-weight:400;}
+.blist{}
+.brow{display:flex; align-items:baseline; gap:3px; font-size:5px; color:#4a4a4a; line-height:2.2; border-bottom:1px dotted #d6d6d1; padding:2px 0; position:relative;}
+.brow .bn{flex:0 0 auto; font-size:4px; color:#b0b0ab; width:7px;}
+.brow .bt{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.brow .bt a{display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.brow .bt a::after{content:""; position:absolute; inset:0;}
+.brow .bc{flex:0 0 auto; font-size:4px; color:#2f90c4;}
+.brow .bd{flex:0 0 auto; font-size:4px; color:#9a9a95;}
+
+/* 동영상 */
+.vwrap{padding:2px 0;}
+.vwrap video{width:100%; display:block; border:1px solid #c9c9c4; background:#000; border-radius:2px;}
+.vtitle{font-size:4.5px; color:#5f5f5f; margin-top:3px;}
+
+/* 오른쪽 레일 */
+.rail{display:flex; flex-direction:column; gap:1px; padding-top:5px;}
+.rbtn{display:flex; align-items:center; justify-content:center; height:18px;
+  font-size:4px; color:#fff; letter-spacing:0; line-height:1;
+  border:1px solid #2b7ba3; border-radius:1px;
+  background:linear-gradient(180deg,#7cc4e4 0%,#4ea6cf 45%,#368bb4 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45);}
+.rbtn.on{color:#2f6f92; font-weight:700; background:linear-gradient(180deg,#ffffff 0%,#f4f6f7 55%,#e9edf0 100%); border:1px solid #a9b4ba; box-shadow:inset 0 1px 0 #fff;}
+.rbtn.home{height:15px; font-size:5px; font-weight:700;}
+.rbtn.home.on{color:#2f6f92;}
+</style>
+<div id="lightbox"><img src="" alt=""><div class="lclose">닫기</div></div>
+<script>
+function fit(){
+  var s = 390;
+  var st = document.getElementById('stage');
+  if (!st) return;
+  st.style.zoom = 1;
+  var h = st.offsetHeight || 1;
+  var cw = document.documentElement.clientWidth, ch = document.documentElement.clientHeight;
+  var z = Math.min(2.2, cw / s, ch / h);
+  if (!(z > 0.3)) z = 0.3;
+  st.style.zoom = z;
+}
+window.addEventListener('resize', fit);
+window.addEventListener('orientationchange', fit);
+</script>
+</head>
+<body>
+<div id="stage">
+  <div class="win">
+    <div class="win-in">
+      <div class="spine">
+        <span class="notch">⌄</span>
+        <span class="ring r1"></span><span class="ring r2"></span>
+        <span class="ring r3"></span><span class="ring r4"></span>
+      </div>
+
+      <div class="head">
+        <div class="today">TODAY <b class="red">1234</b> | TOTAL <b>258267</b></div>
+        <div class="ttl"><span class="bow">✧･ﾟ: *✧</span><span class="name">42좋은 여자들</span><span class="bow">✧* :ﾟ･✧</span></div>
+      </div>
+
+      <div class="page">
+        <!-- 왼쪽 -->
+        <div class="leftcard">
+          <div class="todayis">
+            <span>TODAY IS..</span><span class="fk">🌹</span>
+            <span class="nick">쌩록</span><span class="drop">▾</span>
+          </div>
+          <div class="avbox"><img src="avatar.png" alt="민서"></div>
+          <div class="tagline"><span class="deco">˚₊‧꒰ა ♡ ໒꒱ ‧₊˚</span><span>혼ㅈr え占<span class="p">ㅇ</span>ㅏ온 밤들<span class="p">ㅇ</span>ㅣ</span><span>누군フГ의 낮<span class="p">ㅇ</span>ㅣ 될 때ㄲト스ı,</span><span>우린 <span class="p">ㅇ</span>ㅏ직 목소ㄹ<span class="p">ㅣ</span>를 냅ㄴ<span class="p">ㅣ</span>ㄷr.</span><span class="em">ㅎ占께 청원ṑΗ요. ♡</span><span class="deco">⋆｡°✩ ₊˚⊹♡</span></div>
+          
+          <div class="editrow"><span>· EDIT &nbsp;· HISTORY</span><span class="r">∧∨</span></div>
+          <div class="logo">@minseo__S2</div>
+        </div>
+
+        <!-- 가운데 -->
+        <div class="center">
+          <div class="vscroll"><span class="up">▲</span><span class="th"></span><span class="dn">▼</span></div>
+          <div class="scroller" id="scroller">
+          <div class="inner" id="homeView">
+            <div class="news">
+              <div>
+                <div class="hblue">Updated news</div>
+                <div id="newsList">
+                  <div class="nline"><span class="tag b">게시판</span>불러오는 중</div>
+                  <div class="nline"><span class="tag b">게시판</span>&nbsp;</div>
+                  <div class="nline"><span class="tag b">게시판</span>&nbsp;</div>
+                  <div class="nline"><span class="tag b">게시판</span>&nbsp;</div>
+                </div>
+              </div>
+              <div class="crow">
+                <div style="display:flex;flex-direction:column;">
+                  <span>다이어리 0/64</span>
+                  <span>게시판 0/25</span>
+                </div>
+                <div style="display:flex;flex-direction:column;">
+                  <span>사진첩 0/343</span>
+                  <span>방명록 6/4126</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="tabs">
+              <span class="on">미니룸</span>
+            </div>
+
+            <div class="roombox"><img src="room_flat2.png" alt="미니룸"></div>
+
+            <div class="sched">
+              <div class="shead">일정표</div>
+              <div class="srows">
+              <div class="srow"><span class="sdate">01.17</span><a href="https://petitions.assembly.go.kr/proceed/onGoingAll/5CB3F592A22F565DE064B49691C6967B" target="_blank" rel="noopener">원하청 입법청원 동의 마감 (1월 17일까지)</a></div>
+              <div class="srow"><span class="sdate">진행</span><a href="https://modu.go.kr/front/propseTalk/propseTalkViewPage.do?menu_id=399&propse_id=46c89cdc09b0429d92a50e6af6c35ff6" target="_blank" rel="noopener">모두의 광장 제안 (원하청 사각지대)</a></div>
+              </div>
+            </div>
+
+            <div class="wfs">일촌평</div>
+            <div id="flist"><div class="frow">불러오는 중</div></div>
+          </div>
+          <div class="pview" id="profView" hidden>
+            <div class="ptitle">⭐️ 민서씨 사건 기사·칼럼</div>
+            <div class="prow"><span class="pn">1</span><span class="pm">한겨레</span><a href="https://n.news.naver.com/article/028/0002816494?type=journalists" target="_blank" rel="noopener">원청 직원에 강제추행 당한 하청 직원에 '임금 감소' 전보명령</a></div>
+            <div class="prow"><span class="pn">2</span><span class="pm">에브리뉴스</span><a href="https://everynews.co.kr/news/articleView.html?idxno=48601" target="_blank" rel="noopener">"그 얘기하면 비즈니스 다 망가진다"…원청 강제추행 피해자에 하청 임원이 한 말</a></div>
+            <div class="prow"><span class="pn">3</span><span class="pm">오마이뉴스</span><a href="https://n.news.naver.com/mnews/hotissue/article/047/0002520837?cid=2003599" target="_blank" rel="noopener">안주 억지로 먹인 고객사 남성, 문제제기한 하청업체 여직원이 당한 일</a></div>
+            <div class="prow"><span class="pn">4</span><span class="pm">매일노동뉴스</span><a href="https://labortoday.co.kr/news/articleView.html?idxno=236223" target="_blank" rel="noopener">보이지 않는 곳에서 일어나는 일 (전문가 칼럼)</a></div>
+            <div class="ptitle" style="margin-top:6px;">📣 국회 국민동의청원</div>
+            <div class="prow"><span class="pn">1</span><span class="pm">청원</span><a href="https://petitions.assembly.go.kr/proceed/onGoingAll/5CB3F592A22F565DE064B49691C6967B" target="_blank" rel="noopener">원하청 간 성희롱·성폭력 및 직장 내 괴롭힘 사각지대 해소와 외국계·대기업 원청 책임 강화를 위한 「남녀고용평등법」·「근로기준법」 등 개정에 관한 청원</a></div>
+            <div class="ptitle" style="margin-top:6px;">🗣️ 모두의 광장</div>
+            <div class="prow"><span class="pn">1</span><span class="pm">제안</span><a href="https://modu.go.kr/front/propseTalk/propseTalkViewPage.do?menu_id=399&amp;propse_id=46c89cdc09b0429d92a50e6af6c35ff6" target="_blank" rel="noopener">강제추행 피해자 한 명은 퇴사하고 한 명은 전보됐습니다. 하청 노동자는 어디에서 구제받아야 합니까?</a></div>
+<div class="ptitle" style="margin-top:6px;">🔗 내 채널</div>
+            <div class="prow"><span class="pn">1</span><span class="pm">유튜브</span><a href="https://www.youtube.com/@factnment" target="_blank" rel="noopener">팩트와 멘트</a></div>
+            <div class="prow"><span class="pn">2</span><span class="pm">인스타</span><a href="https://www.instagram.com/min_seo__s2/" target="_blank" rel="noopener">인스타그램 @min_seo__s2</a></div>
+                      </div>
+          <div class="boardview" id="boardView" hidden>
+            <div class="bhead"><span>게시판 · 진행 중인 청원</span><span class="bc" id="bcount"></span></div>
+            <div class="blist" id="blist"></div>
+          </div>
+          <div class="videoview" id="videoView" hidden>
+            <div class="vhead">원청업체 강제추행 기록 · 팩트와 멘트</div>
+            <div class="vgrid">
+              <a href="https://www.youtube.com/watch?v=x-RG6xXTE4A" target="_blank" rel="noopener" title="전보 첫 달, 사라진 수당 41만 8천 원"><img src="thumbs/x-RG6xXTE4A.jpg" alt="전보 첫 달, 사라진 수당 41만 8천 원"></a>
+              <a href="https://www.youtube.com/watch?v=jyw3CiHrM9I" target="_blank" rel="noopener" title="피해를 알린 하청노동자, 왜 자리를 옮겨야 했을까?"><img src="thumbs/jyw3CiHrM9I.jpg" alt="피해를 알린 하청노동자, 왜 자리를 옮겨야 했을까?"></a>
+              <a href="https://www.youtube.com/watch?v=hYa3RrjfR10" target="_blank" rel="noopener" title="강제추행은 내가 당했는데, 왜 내가 부서를 옮기고 월급까지 줄었을까?"><img src="thumbs/hYa3RrjfR10.jpg" alt="강제추행은 내가 당했는데, 왜 내가 부서를 옮기고 월급까지 줄었을까?"></a>
+              <a href="https://www.youtube.com/watch?v=ow9lUmDI-6Q" target="_blank" rel="noopener" title="강제추행을 당했는데 제가 옮겨졌어요"><img src="thumbs/ow9lUmDI-6Q.jpg" alt="강제추행을 당했는데 제가 옮겨졌어요"></a>
+              <a href="https://www.youtube.com/watch?v=90nt3l_sGKI" target="_blank" rel="noopener" title="강제추행 피해 뒤, 제 월급이 줄었습니다"><img src="thumbs/90nt3l_sGKI.jpg" alt="강제추행 피해 뒤, 제 월급이 줄었습니다"></a>
+              <a href="https://www.youtube.com/watch?v=7pwqtQeAydE" target="_blank" rel="noopener" title="사건 이후 민서씨의 일상"><img src="thumbs/7pwqtQeAydE.jpg" alt="사건 이후 민서씨의 일상"></a>
+              <a href="https://www.youtube.com/watch?v=FCtLkQDvLNI" target="_blank" rel="noopener" title="2026년 12월 24일"><img src="thumbs/FCtLkQDvLNI.jpg" alt="2026년 12월 24일"></a>
+            </div>
+          </div>
+          <div class="photoview" id="photoView" hidden>
+            <div class="vhead">국회 국민동의청원 · 내가 동의한 청원 55건</div>
+            <div class="pgrid">
+              <a href="photos/cert_list.jpg" data-lb><img src="photos/cert_list.jpg" alt="내가 동의한 청원 목록"></a>
+            </div>
+            <div class="vcap">내가 동의한 청원 목록</div>
+          </div>
+          </div>
+        </div>
+
+        <!-- 오른쪽 레일 -->
+        <div class="rail">
+          <div class="rbtn home on" data-view="home">홈</div>
+          <div class="rbtn" data-view="prof">프로필</div>
+          <div class="rbtn" data-view="board">게시판</div>
+          <div class="rbtn" data-view="photo">사진첩</div>
+          <div class="rbtn" data-view="video"><span>동영상</span></div>
+          <div class="rbtn">방명록</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+<script src="../data.js"></script>
+<script>
+fit();
+(function(){
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function cut(s,n){s=String(s||'');return s.length>n? s.slice(0,n)+'…':s;}
+  var D = window.initialData || {};
+  var news = D.new || [];
+  var lines = document.querySelectorAll('#newsList .nline');
+  for (var i=0;i<lines.length;i++){
+    var p = news[i];
+    if (!p) { lines[i].style.display='none'; continue; }
+    lines[i].innerHTML = '<span class="tag b">게시판</span>' + esc(cut(p.title, 18));
+  }
+  var bl = document.getElementById('blist');
+  function renderBoard(items){
+    if (!items || !items.length || !bl) return;
+    document.getElementById('bcount').textContent = items.length + '건';
+    var html = '';
+    for (var j=0;j<items.length;j++){
+      var q = items[j];
+      var end = (q.end||'').slice(5).replace('-','.');
+      var tt = q.link ? '<a href="'+esc(q.link)+'" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">'+esc(q.title)+'</a>' : esc(q.title); html += '<div class="brow"><span class="bn">'+(j+1)+'</span><span class="bt">'+tt+'</span><span class="bc">'+q.count+'</span><span class="bd">~'+end+'</span></div>';
+    }
+    bl.innerHTML = html;
+  }
+  renderBoard(D.items || []);
+  function show(v){
+    var home=document.getElementById('homeView'), board=document.getElementById('boardView'), vid=document.getElementById('videoView'), pf=document.getElementById('profView'), ph=document.getElementById('photoView');
+    home.hidden = (v!=='home'); board.hidden = (v!=='board'); if (vid) vid.hidden = (v!=='video'); if (pf) pf.hidden = (v!=='prof'); if (ph) ph.hidden = (v!=='photo');
+    if (v!=='video'){ var vv=document.querySelector('#videoView video'); if (vv) vv.pause(); }
+    if (sc) { sc.scrollTop = 0; updThumb(); }
+    var all=document.querySelectorAll('.rail .rbtn');
+    for (var i=0;i<all.length;i++){ var dv=all[i].getAttribute('data-view'); all[i].classList.toggle('on', !!dv && dv===v); }
+  }
+  /* 일촌평: 마감 임박(3일 이내) 청원 -> D-며칠 제목 한마디 (닉네임) */
+  var NICK = ["청원캡터 체리", "청원은 못말려", "청원 탐정 고난", "청원회전", "청원의 거인", "청원! 티니핑", "이웃집 청원로", "청원지밥", "청원져스", "청원의 이름은", "동의의 제왕", "청원포터"];
+  function fitRows(){
+    var rows = document.querySelectorAll('#flist .frow');
+    for (var r=0;r<rows.length;r++){
+      var row = rows[r], a = row.querySelector('a'), nm = row.querySelector('.fname');
+      if (!a || !row.clientWidth) continue;
+      var pre = a.getAttribute('data-pre') || '', tt = a.getAttribute('data-tt') || '', tail = a.getAttribute('data-tail') || '';
+      var avail = (row.clientWidth - (nm ? nm.offsetWidth : 0) - 3) * 0.85;
+      var cuts = [tt.length];
+      for (var c=tt.length-1;c>2;c--){ var ch=tt.charAt(c); if (ch===' '||ch==='·'||ch===','||ch===')'||ch===']') cuts.push(c); }
+      var done = false;
+      for (var k=0;k<cuts.length;k++){
+        var part = tt.slice(0, cuts[k]).replace(/[\s·,]+$/,'');
+        a.textContent = pre + part + ' ' + tail;
+        if (a.getBoundingClientRect().width <= avail){ done = true; break; }
+      }
+      if (!done){
+        var lo = 2, hi = tt.length;
+        while (lo < hi){ var mid = Math.ceil((lo + hi) / 2); a.textContent = pre + tt.slice(0, mid) + '… ' + tail; if (a.getBoundingClientRect().width > avail) hi = mid - 1; else lo = mid; }
+        a.textContent = pre + tt.slice(0, lo) + '… ' + tail;
+      }
+    }
+  }
+  function renderSoon(soon){
+    var box = document.getElementById('flist');
+    if (!box) return;
+    if (!soon || !soon.length){ box.innerHTML = '<div class="frow">마감 임박 청원 없음</div>'; return; }
+    var html='';
+    for (var i=0;i<soon.length && i<26;i++){
+      var q = soon[i], nm = NICK[i%NICK.length];
+      var dd = q.days<=0 ? 'D-DAY' : 'D-'+q.days;
+      var tail = [' 같이 해요~♡',' 한 표 부탁~',' 서명 부탁해요 ㅠㅠ',' 함께해요♡',' 눌러 주세요~',' 잊지 마세요!',' 한 번만요 ㅠㅠ',' 같이 가요~♡'][i%8];
+      var pre = dd + ' ', tt = q.title || '';
+      var a = q.link ? '<a href="'+esc(q.link)+'" target="_blank" rel="noopener" title="'+esc(tt)+'" data-pre="'+esc(pre)+'" data-tt="'+esc(tt)+'" data-tail="'+esc(tail)+'">'+esc(pre+tt+tail)+'</a>' : esc(pre+tt+tail);
+      html += '<div class="frow">'+a+' <span class="fname">('+esc(nm)+')</span></div>';
+    }
+    box.innerHTML = html;
+    fitRows();
+  }
+  renderSoon(D.soon || []);
+  if (!window.initialData || !(window.initialData.items && window.initialData.items.length)){
+    if (bl) bl.innerHTML = '<div class="brow"><span class="bt">지금 표시할 청원이 없어요.</span></div>';
+  }
+
+  /* 스크롤 */
+  var sc = document.getElementById('scroller');
+  var vs = document.querySelector('.vscroll'), th = vs.querySelector('.th');
+  var TP = 9, TB = 9;
+  function zf(){ var z = parseFloat(document.getElementById('stage').style.zoom); return z>0 ? z : 1; }
+  function updThumb(){
+    var max = sc.scrollHeight - sc.clientHeight;
+    if (max < 2){ th.style.display='none'; return; }
+    th.style.display='block';
+    var trackH = vs.clientHeight - TP - TB;
+    var h = Math.max(8, trackH * sc.clientHeight / sc.scrollHeight);
+    th.style.height = h + 'px';
+    th.style.top = (TP + (trackH - h) * (sc.scrollTop / max)) + 'px';
+  }
+  vs.querySelector('.up').addEventListener('click', function(){ sc.scrollTop = Math.max(0, sc.scrollTop - 60); updThumb(); });
+  vs.querySelector('.dn').addEventListener('click', function(){ sc.scrollTop = Math.min(sc.scrollHeight, sc.scrollTop + 60); updThumb(); });
+  var holdT = null;
+  function hold(el, dir){ el.addEventListener('pointerdown', function(e){ e.preventDefault(); clearInterval(holdT); var step=function(){ sc.scrollTop = Math.max(0, Math.min(sc.scrollHeight, sc.scrollTop + dir*20)); updThumb(); }; holdT = setInterval(step, 90); }); }
+  var stopHold = function(){ clearInterval(holdT); };
+  ['pointerup','pointercancel','pointerleave'].forEach(function(ev){ vs.querySelector('.up').addEventListener(ev, stopHold); vs.querySelector('.dn').addEventListener(ev, stopHold); });
+  hold(vs.querySelector('.up'), -1); hold(vs.querySelector('.dn'), 1);
+  vs.addEventListener('click', function(e){
+    if (e.target === vs){ var r = vs.getBoundingClientRect(); var y = (e.clientY - r.top) / zf(); var trackH = vs.clientHeight - TP - TB; var ratio = Math.max(0, Math.min(1, (y - TP) / trackH)); sc.scrollTop = ratio * (sc.scrollHeight - sc.clientHeight); updThumb(); }
+  });
+  var drag = null;
+  th.addEventListener('pointerdown', function(e){
+    e.preventDefault(); e.stopPropagation(); th.setPointerCapture(e.pointerId);
+    drag = { y: e.clientY, top: parseFloat(th.style.top) || TP, h: th.offsetHeight, trackH: vs.clientHeight - TP - TB };
+  });
+  th.addEventListener('pointermove', function(e){
+    if (!drag) return;
+    var max = sc.scrollHeight - sc.clientHeight; if (max < 2) return;
+    var dy = (e.clientY - drag.y) / zf();
+    var limit = drag.trackH - drag.h;
+    var t = Math.max(TP, Math.min(TP + limit, drag.top + dy));
+    sc.scrollTop = limit > 0 ? ((t - TP) / limit) * max : 0;
+    updThumb();
+  });
+  th.addEventListener('pointerup', function(){ drag = null; });
+  th.addEventListener('pointercancel', function(){ drag = null; });
+  sc.addEventListener('scroll', updThumb, {passive:true});
+  updThumb();
+  window.addEventListener('resize', updThumb);
+  window.addEventListener('resize', fitRows);
+
+  var lbBox=document.getElementById('lightbox'), lbImg=lbBox.querySelector('img');
+  document.getElementById('photoView').addEventListener('click', function(e){
+    var a=e.target.closest('a[data-lb]'); if(!a) return;
+    e.preventDefault(); lbImg.src=a.getAttribute('href'); lbBox.classList.add('on');
+  });
+  lbBox.addEventListener('click', function(){ lbBox.classList.remove('on'); lbImg.src=''; });
+  var btns = document.querySelectorAll('.rail .rbtn[data-view]');
+  for (var k=0;k<btns.length;k++){ btns[k].onclick = function(){ show(this.getAttribute('data-view')); }; }
+})();
+</script>
+</body>
+</html>

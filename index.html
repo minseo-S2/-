@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1892d6">
+<title>민서의 미니홈피</title>
+<style>
+  html,body{margin:0;padding:0;width:100%;height:100%;background:#eef1f6;overflow:hidden;}
+  #frame{display:block;width:100%;height:100vh;height:100dvh;border:0;background:#eef1f6;}
+</style>
+</head>
+<body>
+<iframe id="frame" src="chayeon/index.html" title="민서의 미니홈피"></iframe>
+<script>
+(function(){
+  var mq = window.matchMedia('(orientation: portrait) and (max-width: 768px)');
+  var frame = document.getElementById('frame');
+  function pick(){ return mq.matches ? 'chayeon/index.html' : 'classic/index.html'; }
+  function apply(){
+    var u = pick();
+    if (frame.getAttribute('src') !== u) frame.setAttribute('src', u);
+  }
+  apply();
+  if (mq.addEventListener) mq.addEventListener('change', apply);
+  else if (mq.addListener) mq.addListener(apply);
+  window.addEventListener('orientationchange', apply);
+})();
+</script>
+</body>
+</html>

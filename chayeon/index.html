@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>민서의 미니홈피 · 채연월드</title>
+<style>
+:root{
+  --blue:#1892d6; --blue2:#0d7ec0; --bg:#eef1f6; --card:#fff;
+  --ink:#2a3444; --sub:#8894a6; --line:#e3e8f0; --orange:#f0802a;
+  --pink:#ff7fb0;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+[hidden]{display:none !important;}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:Pretendard,-apple-system,BlinkMacSystemFont,sans-serif;
+  padding-bottom:calc(104px + env(safe-area-inset-bottom));
+  -webkit-text-size-adjust:100%;
+}
+.topbar{
+  background:linear-gradient(180deg,#1b9ee0,#0f86c8); color:#fff;
+  display:flex; align-items:center; justify-content:flex-end; gap:18px;
+  padding:12px 16px calc(12px + env(safe-area-inset-top));
+  font-size:19px; letter-spacing:1px;
+}
+.topbar span{opacity:.95;}
+.wrap{max-width:560px; margin:0 auto; padding:10px 12px 0;}
+.world{font-size:14px; font-weight:700; color:#4a5568; letter-spacing:.4px; margin:8px 2px 10px;}
+
+.card{background:var(--card); border-radius:14px; box-shadow:0 1px 2px rgba(30,50,80,.08);
+  margin-bottom:12px; overflow:hidden;}
+
+/* profile */
+.prof{display:flex; gap:14px; padding:14px;}
+.avatar{width:86px; height:86px; flex:0 0 86px; border-radius:50%; overflow:hidden; background:#dfe9f5;}
+.avatar img{width:100%; height:100%; object-fit:cover; display:block;}
+.who{flex:1; min-width:0;}
+.today{font-family:Barlow Condensed, Pretendard, sans-serif; font-size:12px; color:var(--sub); letter-spacing:.5px;}
+.today b{color:var(--orange); font-size:15px;}
+.nm{font-size:19px; font-weight:800; margin:4px 0 1px;}
+.hd{font-size:13px; color:var(--sub);}
+.prow{display:flex; align-items:center; justify-content:space-between; margin-top:10px; padding-top:10px; border-top:1px solid var(--line);}
+.tdayis{font-size:12px; font-weight:700; color:#5b8fb9; letter-spacing:.5px;}
+.tdayis i{font-style:normal; color:var(--pink); font-size:15px;}
+.friends{font-size:12px; color:#5c7a94;}
+.friends b{color:var(--blue); font-family:Barlow Condensed, Pretendard, sans-serif; font-size:14px;}
+
+/* menu grid */
+.grid{display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--line);}
+.gcell{background:#fff; padding:13px 14px; display:flex; align-items:center; justify-content:center; gap:8px;
+  font-family:inherit; font-size:14px; font-weight:600; color:#5c7a94; cursor:pointer; min-height:50px;
+  border:0; width:100%; letter-spacing:.3px;}
+.gcell:active{background:#f2f8fd;}
+.gcell[aria-pressed="true"]{background:#eef8ff; color:var(--blue2); font-weight:800;}
+
+/* section head */
+.sechead{display:flex; align-items:center; padding:14px 14px 10px;}
+.sechead h2{margin:0; font-size:16px; font-weight:800; color:#3d5a75; letter-spacing:.2px;}
+.sechead .r{margin-left:auto; font-size:12px; color:var(--sub); white-space:nowrap;}
+
+/* back button */
+.backbar{padding:0 2px 10px;}
+.back{font-family:inherit; font-size:12.5px; font-weight:700; padding:8px 14px; border-radius:999px;
+  border:1px solid #d0dae5; background:#fff; color:#4a6b88; cursor:pointer; min-height:40px;}
+
+/* mini room */
+.roombtn{display:block; width:100%; padding:0; margin:0; border:0; background:none; cursor:pointer; line-height:0;}
+.roombtn img{width:100%; height:auto; display:block;}
+.roombtn:active img{filter:brightness(.96);}
+
+/* friends say / 일촌평 */
+.fs{padding:0 14px 8px;}
+.frow{display:block; padding:10px 0; border-top:1px solid var(--line); font-size:13px; line-height:1.55;
+  white-space:nowrap; overflow:hidden; color:#3a6f9a;}
+.frow:first-child{border-top:0;}
+.frow a{color:#3a6f9a; text-decoration:none;}
+.frow .fname{color:var(--sub); font-size:12px;}
+
+.fsrow{display:flex; gap:10px; padding:10px 0; border-top:1px solid var(--line);}
+.fsrow:first-child{border-top:0;}
+.fsdot{width:26px; height:26px; border-radius:50%; background:#ffc44d; flex:0 0 26px;
+  display:flex; align-items:center; justify-content:center; font-size:12px;}
+.fsname{font-size:12.5px; font-weight:700; color:#3d5a75;}
+.fsname em{font-style:normal; font-size:11px; color:var(--sub); font-weight:400; margin-left:5px;}
+.fstext{font-size:12.5px; color:#5c7a94; line-height:1.55; margin-top:2px;}
+
+/* board (청원 일정판) */
+.fbtn{font-family:inherit; font-size:12px; font-weight:700; padding:8px 14px; border-radius:999px;
+  border:1px solid #d0dae5; background:#f5f8fb; color:#5c7a94; cursor:pointer; min-height:38px;}
+.allrow{padding:0 14px 10px; display:flex; flex-wrap:wrap; gap:6px; align-items:stretch;}
+.undchk{flex:0 0 auto; display:inline-flex; align-items:center; gap:3px; font-family:inherit; font-size:12px; font-weight:700;
+  color:#4a6b88; background:#fff; border:1px solid #d0dae5; border-radius:10px; padding:10px 9px;
+  min-height:44px; cursor:pointer; white-space:nowrap;}
+.undchk b{color:#e2608e; font-family:Barlow Condensed, Pretendard, sans-serif; font-size:15px;}
+.undchk[aria-pressed="true"]{background:var(--blue); border-color:var(--blue2); color:#fff;}
+.undchk[aria-pressed="true"] b{color:#fff;}
+.undchk:active{transform:translateY(1px);}
+a.undchk{text-decoration:none;}
+a.undchk[aria-disabled="true"]{opacity:.45;}
+.allchk{flex:0 0 auto; min-width:0; display:flex; align-items:center; gap:5px; font-family:inherit; font-size:12px; font-weight:700;
+  color:#4a6b88; background:#f5f8fb; border:1px solid #d0dae5; border-radius:10px; padding:10px 9px;
+  min-height:44px; cursor:pointer; text-align:left; white-space:nowrap;}
+.allchk .bx{width:18px; height:18px; flex:0 0 18px; border-radius:5px; border:1.5px solid #b9c7d6; background:#fff;
+  display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; color:#fff; line-height:1;}
+.allchk .bx:after{content:"✓"; opacity:0;}
+.allchk[aria-checked="true"]{background:#eef8ff; border-color:#9ccbe8; color:var(--blue2);}
+.allchk[aria-checked="true"] .bx{background:var(--blue); border-color:var(--blue2);}
+.allchk[aria-checked="true"] .bx:after{opacity:1;}
+.allchk:active{transform:translateY(1px);}
+.list{padding:0 14px 12px; display:flex; flex-direction:column; gap:10px;}
+.pcard{border:1px solid var(--line); border-radius:10px; padding:12px; background:#fbfdff;}
+.pcard[data-sel="1"]{border-color:#f6b8d2; background:#fff6fa;}
+.ptop{display:flex; align-items:center; gap:6px; margin-bottom:6px;}
+.cat{font-size:11px; padding:2px 7px; border-radius:6px; background:#e9f3fc; color:#3d7cab; font-weight:600;}
+.dday{margin-left:auto; font-family:Barlow Condensed, Pretendard, sans-serif; font-size:12px; font-weight:700;
+  padding:2px 8px; border-radius:6px; background:#eef2f7; color:#5c7a94;}
+.dday.hot{background:#ffe8ee; color:#d43a68;}
+.ptitle{font-size:15px; font-weight:700; line-height:1.42; margin:0 0 9px; word-break:keep-all;}
+.pbar{height:10px; border-radius:99px; background:#e8eff7; overflow:hidden;}
+.pbar i{display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#7ec9f5,#ff9ac1);}
+.pnum{display:flex; justify-content:space-between; margin-top:6px; font-size:12px; color:var(--sub);}
+.pnum b{color:var(--ink); font-family:Barlow Condensed, Pretendard, sans-serif; font-size:14px;}
+.pnum .pct{color:#e2608e; font-weight:700; font-family:Barlow Condensed, Pretendard, sans-serif;}
+.period{margin-top:5px; font-size:11.5px; color:var(--sub);}
+.actions{display:flex; gap:8px; margin-top:10px;}
+.act{font-family:inherit; font-size:12.5px; font-weight:600; padding:9px 12px; border-radius:8px;
+  border:1px solid #d0dae5; background:#fff; color:#4a6b88; cursor:pointer; text-decoration:none; min-height:40px;
+  display:inline-flex; align-items:center;}
+.pcard[data-sel="1"] .act.sel{background:#ffdceb; border-color:#f09dbf; color:#a3275c;}
+.act.link{margin-left:auto;}
+.act:active{transform:translateY(1px);}
+.empty{padding:24px; text-align:center; color:var(--sub); font-size:13px;}
+
+/* 게시판 (진행 중인 청원 목록) */
+.blist{padding:0 0 6px;}
+.brow{display:flex; align-items:baseline; gap:6px; padding:10px 14px; border-top:1px solid var(--line);
+  font-size:13px; line-height:1.45;}
+.brow .bn{flex:0 0 auto; width:16px; color:var(--sub); font-size:12px; font-family:Barlow Condensed, Pretendard, sans-serif;}
+.brow .bt{flex:1; min-width:0; color:var(--ink); text-decoration:none; word-break:keep-all;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
+.brow a.bt{color:#2b6ea8;}
+.brow .bc{flex:0 0 auto; color:var(--blue); font-weight:700; font-size:12px; font-family:Barlow Condensed, Pretendard, sans-serif;}
+.brow .bd{flex:0 0 auto; color:var(--sub); font-size:11.5px; font-family:Barlow Condensed, Pretendard, sans-serif;}
+
+/* 프로필 (기사·링크 목록) */
+.plist{padding:0 14px 8px;}
+.arow{display:flex; align-items:baseline; gap:6px; padding:10px 0; border-top:1px solid var(--line);
+  font-size:13.5px; line-height:1.5;}
+.arow:first-child{border-top:0;}
+.arow .an{flex:0 0 auto; width:14px; color:var(--sub); font-size:12px; font-family:Barlow Condensed, Pretendard, sans-serif;}
+.arow .acat{flex:0 0 auto; font-size:11px; padding:2px 7px; border-radius:6px; background:#e9f3fc; color:#3d7cab; font-weight:600; white-space:nowrap;}
+.arow a{flex:1; min-width:0; color:#2b6ea8; text-decoration:none; word-break:keep-all;}
+
+/* 사진첩 / 동영상 */
+.pgrid,.vgrid{display:grid; grid-template-columns:repeat(2,1fr); gap:8px; padding:0 14px 14px;}
+.pgrid a,.vgrid a{display:block; border-radius:10px; overflow:hidden; border:1px solid var(--line);
+  background:#fff; line-height:0; text-decoration:none;}
+.pgrid a img,.vgrid a img{width:100%; aspect-ratio:1/1; object-fit:cover; object-position:top; display:block;}
+.vgrid a{background:#111;}
+.vsub{font-size:12px; color:var(--sub); padding:0 14px 10px;}
+#lightbox{position:fixed; inset:0; background:rgba(0,0,0,.92); z-index:99; display:none; align-items:center; justify-content:center; flex-direction:column;}
+#lightbox.on{display:flex;}
+#lightbox img{max-width:96%; max-height:88%; border-radius:6px;}
+#lightbox .lclose{margin-top:10px; color:#fff; font-size:13px; border:1px solid #fff; border-radius:14px; padding:4px 14px;}
+
+/* bottom */
+.bottom{position:fixed; left:0; right:0; bottom:0; z-index:20;
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+  background:rgba(255,255,255,.95); border-top:1px solid var(--line); backdrop-filter:blur(6px);}
+.bottom .inner{max-width:560px; margin:0 auto; display:flex; align-items:center; gap:10px;}
+.bottom .count{font-size:12.5px; font-weight:700; color:#4a6b88; white-space:nowrap;}
+.bottom .go{flex:1; text-align:center; font-size:14px; font-weight:700; padding:13px 8px; border-radius:10px;
+  background:var(--blue); color:#fff; text-decoration:none;}
+.bottom .go.off{background:#cfd9e4; color:#fff; pointer-events:none;}
+.hint{font-size:11px; color:var(--sub); text-align:center; padding:4px 14px 10px;}
+</style>
+</head>
+<body>
+<div class="topbar"><span>♙⁺</span><span>↻</span><span>≡</span></div>
+<div class="wrap">
+  <div class="world">민서 월드</div>
+
+  <div class="card">
+    <div class="prof">
+      <div class="avatar"><img src="avatar.png" alt="민서"></div>
+      <div class="who">
+        <div class="today">오늘 <b id="todayN">0</b> | 전체 <b id="totalN">0</b></div>
+        <div class="nm">민서</div>
+        <div class="hd">minseo__s2</div>
+      </div>
+    </div>
+    <div style="padding:0 14px 14px;">
+      <div class="prow" style="margin-top:0;">
+        <span class="tdayis">투데이 이즈.. <i>♥</i></span>
+        <span class="friends">일촌 <b>1,179</b> · 즐겨찾기 <b id="doneN">0</b></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="grid" id="menu">
+      <button class="gcell" data-view="prof" aria-pressed="false">프로필</button>
+      <button class="gcell" data-view="photo" aria-pressed="false">사진첩</button>
+      <button class="gcell" data-view="board" aria-pressed="false">게시판</button>
+      <button class="gcell" data-view="video" aria-pressed="false">동영상</button>
+    </div>
+  </div>
+
+  <div id="view-home">
+    <div class="card">
+      <div class="sechead"><h2>미니룸</h2><span class="r">민서 ♡</span></div>
+      <button class="roombtn" id="roomBtn" aria-label="청원 일정판으로 이동">
+        <img src="room_flat2.png" alt="미니룸">
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="sechead"><h2>일촌평</h2><span class="r">마감 임박</span></div>
+      <div class="fs" id="flist"><div class="frow">불러오는 중</div></div>
+    </div>
+
+    <div class="card" id="boardCard">
+      <div class="sechead"><h2>청원 일정판</h2><span class="r" id="updated"></span></div>
+      <div class="allrow">
+        <button class="undchk" id="allView" aria-pressed="true">전체</button>
+        <button class="undchk" id="undChk" aria-pressed="false">미동의 청원 <b id="undN">0</b>건</button>
+        <a class="undchk" id="selChk" href="#">선택 동의 <b id="selN2">0</b></a>
+        <button class="allchk" id="allChk" role="checkbox" aria-checked="false"><span class="bx"></span>전체 동의</button>
+      </div>
+      <div class="list" id="list"></div>
+      <div class="hint" id="boardCnt"></div>
+    </div>
+
+    <div class="card" id="friendsCard">
+      <div class="sechead"><h2>친구들의 한마디</h2><span class="r">방명록</span></div>
+      <div class="fs">
+        <div class="fsrow"><div class="fsdot">♡</div><div>
+          <div class="fsname">사이좋은 사람들 <em>2026.12.25</em></div>
+          <div class="fstext">도토리 원정대에 오신 걸 환영합니다~!!</div></div></div>
+        <div class="fsrow"><div class="fsdot">✿</div><div>
+          <div class="fsname">준희 <em>2026.12.24</em></div>
+          <div class="fstext">청원 다 누르고 왔어요. 일촌 신청합니다.</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="view-prof" hidden>
+    <div class="backbar"><button class="back" data-view="home">← 처음으로</button></div>
+    <div class="card">
+      <div class="sechead"><h2>⭐️ 민서씨 사건 기사·칼럼</h2></div>
+      <div class="plist">
+        <div class="arow"><span class="an">1</span><span class="acat">한겨레</span><a href="https://n.news.naver.com/article/028/0002816494?type=journalists" target="_blank" rel="noopener">원청 직원에 강제추행 당한 하청 직원에 '임금 감소' 전보명령</a></div>
+        <div class="arow"><span class="an">2</span><span class="acat">에브리뉴스</span><a href="https://everynews.co.kr/news/articleView.html?idxno=48601" target="_blank" rel="noopener">"그 얘기하면 비즈니스 다 망가진다"…원청 강제추행 피해자에 하청 임원이 한 말</a></div>
+        <div class="arow"><span class="an">3</span><span class="acat">오마이뉴스</span><a href="https://n.news.naver.com/mnews/hotissue/article/047/0002520837?cid=2003599" target="_blank" rel="noopener">안주 억지로 먹인 고객사 남성, 문제제기한 하청업체 여직원이 당한 일</a></div>
+        <div class="arow"><span class="an">4</span><span class="acat">매일노동뉴스</span><a href="https://labortoday.co.kr/news/articleView.html?idxno=236223" target="_blank" rel="noopener">보이지 않는 곳에서 일어나는 일 (전문가 칼럼)</a></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="sechead"><h2>📣 국회 국민동의청원</h2></div>
+      <div class="plist">
+        <div class="arow"><span class="an">1</span><span class="acat">청원</span><a href="https://petitions.assembly.go.kr/proceed/onGoingAll/5CB3F592A22F565DE064B49691C6967B" target="_blank" rel="noopener">원하청 간 성희롱·성폭력 및 직장 내 괴롭힘 사각지대 해소와 외국계·대기업 원청 책임 강화를 위한 「남녀고용평등법」·「근로기준법」 등 개정에 관한 청원</a></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="sechead"><h2>🗣️ 모두의 광장</h2></div>
+      <div class="plist">
+        <div class="arow"><span class="an">1</span><span class="acat">제안</span><a href="https://modu.go.kr/front/propseTalk/propseTalkViewPage.do?menu_id=399&amp;propse_id=46c89cdc09b0429d92a50e6af6c35ff6" target="_blank" rel="noopener">강제추행 피해자 한 명은 퇴사하고 한 명은 전보됐습니다. 하청 노동자는 어디에서 구제받아야 합니까?</a></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="sechead"><h2>🔗 내 채널</h2></div>
+      <div class="plist">
+        <div class="arow"><span class="an">1</span><span class="acat">유튜브</span><a href="https://www.youtube.com/@factnment" target="_blank" rel="noopener">팩트와 멘트</a></div>
+        <div class="arow"><span class="an">2</span><span class="acat">인스타</span><a href="https://www.instagram.com/min_seo__s2/" target="_blank" rel="noopener">인스타그램 @min_seo__s2</a></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="view-board" hidden>
+    <div class="backbar"><button class="back" data-view="home">← 처음으로</button></div>
+    <div class="card">
+      <div class="sechead"><h2>게시판 · 진행 중인 청원</h2><span class="r" id="bcount"></span></div>
+      <div class="blist" id="blist"></div>
+    </div>
+  </div>
+
+  <div id="view-photo" hidden>
+    <div class="backbar"><button class="back" data-view="home">← 처음으로</button></div>
+    <div class="card">
+      <div class="sechead"><h2>사진첩</h2><span class="r">내가 동의한 청원 55건</span></div>
+      <div class="pgrid">
+        <a href="photos/cert_list.jpg" data-lb><img src="photos/cert_list.jpg" alt="내가 동의한 청원 목록"></a>
+      </div>
+      <div class="vsub">국회 국민동의청원 · 내가 동의한 청원 목록</div>
+    </div>
+  </div>
+
+  <div id="view-video" hidden>
+    <div class="backbar"><button class="back" data-view="home">← 처음으로</button></div>
+    <div class="card">
+      <div class="sechead"><h2>동영상</h2><span class="r">팩트와 멘트</span></div>
+      <div class="vsub">원청업체 강제추행 기록 · 팩트와 멘트</div>
+      <div class="vgrid">
+        <a href="https://www.youtube.com/watch?v=x-RG6xXTE4A" target="_blank" rel="noopener" title="전보 첫 달, 사라진 수당 41만 8천 원"><img src="thumbs/x-RG6xXTE4A.jpg" alt="전보 첫 달, 사라진 수당 41만 8천 원"></a>
+        <a href="https://www.youtube.com/watch?v=jyw3CiHrM9I" target="_blank" rel="noopener" title="피해를 알린 하청노동자, 왜 자리를 옮겨야 했을까?"><img src="thumbs/jyw3CiHrM9I.jpg" alt="피해를 알린 하청노동자, 왜 자리를 옮겨야 했을까?"></a>
+        <a href="https://www.youtube.com/watch?v=hYa3RrjfR10" target="_blank" rel="noopener" title="강제추행은 내가 당했는데, 왜 내가 부서를 옮기고 월급까지 줄었을까?"><img src="thumbs/hYa3RrjfR10.jpg" alt="강제추행은 내가 당했는데, 왜 내가 부서를 옮기고 월급까지 줄었을까?"></a>
+        <a href="https://www.youtube.com/watch?v=ow9lUmDI-6Q" target="_blank" rel="noopener" title="강제추행을 당했는데 제가 옮겨졌어요"><img src="thumbs/ow9lUmDI-6Q.jpg" alt="강제추행을 당했는데 제가 옮겨졌어요"></a>
+        <a href="https://www.youtube.com/watch?v=90nt3l_sGKI" target="_blank" rel="noopener" title="강제추행 피해 뒤, 제 월급이 줄었습니다"><img src="thumbs/90nt3l_sGKI.jpg" alt="강제추행 피해 뒤, 제 월급이 줄었습니다"></a>
+        <a href="https://www.youtube.com/watch?v=7pwqtQeAydE" target="_blank" rel="noopener" title="사건 이후 민서씨의 일상"><img src="thumbs/7pwqtQeAydE.jpg" alt="사건 이후 민서씨의 일상"></a>
+        <a href="https://www.youtube.com/watch?v=FCtLkQDvLNI" target="_blank" rel="noopener" title="2026년 12월 24일"><img src="thumbs/FCtLkQDvLNI.jpg" alt="2026년 12월 24일"></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="bottom">
+  <div class="inner">
+    <div class="count"><span id="selN">0</span>건 선택됨</div>
+    <a class="go off" id="go" href="#">청원을 먼저 선택해 주세요 →</a>
+  </div>
+</div>
+
+<div id="lightbox"><img src="" alt=""><div class="lclose">닫기</div></div>
+
+<script src="../data.js"></script>
+<script>
+let ITEMS = [];
+let VIEW = 'home';
+let UND_ONLY = false;
+
+const nf = n => n.toLocaleString('ko-KR');
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function get(id){ return localStorage.getItem('pet-'+id) || null; }
+function set(id,v){ if(v===null) localStorage.removeItem('pet-'+id); else localStorage.setItem('pet-'+id, v); }
+function todayStr(){ const d=new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function daysLeft(end){ const [y,m,dd]=end.split('-').map(Number); return Math.round((new Date(y,m-1,dd)-todayStr())/86400000); }
+
+function catOf(p){
+  const l = p.link || '';
+  if (l.indexOf('petitions.assembly.go.kr') >= 0) return '국회청원';
+  if (l) return '온라인 서명';
+  return '청원';
+}
+function linkLabel(l){
+  return l.indexOf('petitions.assembly.go.kr') >= 0 ? '국회 원문 ↗' : '원문 ↗';
+}
+
+function allDone(){
+  return ITEMS.length > 0 && ITEMS.every(p=>get(p.id)==='done');
+}
+
+function undCount(){
+  return ITEMS.filter(p=>get(p.id)!=='done').length;
+}
+
+function render(){
+  const list = document.getElementById('list');
+  const arr = UND_ONLY ? ITEMS.filter(p=>get(p.id)!=='done') : ITEMS;
+  document.getElementById('boardCnt').textContent = arr.length + (UND_ONLY ? '건 · 미동의 청원만' : '건 · 마감 임박순');
+  const all = document.getElementById('allChk');
+  if (all) all.setAttribute('aria-checked', allDone() ? 'true' : 'false');
+  const und = document.getElementById('undChk');
+  if (und) und.setAttribute('aria-pressed', UND_ONLY ? 'true' : 'false');
+  const av = document.getElementById('allView');
+  if (av) av.setAttribute('aria-pressed', UND_ONLY ? 'false' : 'true');
+  const selc = document.getElementById('selChk');
+  if (selc) selc.setAttribute('aria-disabled', ITEMS.filter(p=>get(p.id)==='done').length ? 'false' : 'true');
+  document.getElementById('selN2').textContent = ITEMS.filter(p=>get(p.id)==='done').length;
+  document.getElementById('undN').textContent = undCount();
+  list.innerHTML = '';
+  if(!arr.length) list.innerHTML = '<div class="empty">'+(UND_ONLY ? '미동의 청원이 없어요. 모두 동의 완료!' : '지금 진행 중인 청원이 없어요.')+'</div>';
+  arr.forEach(p=>{
+    const hasEnd = !!p.end;
+    const d = hasEnd ? daysLeft(p.end) : null;
+    const cnt = p.count || 0;
+    const pct = Math.min(100, Math.round(cnt/50000*100));
+    const st = get(p.id);
+    const card = document.createElement('div');
+    card.className = 'pcard';
+    if(st==='done') card.dataset.sel='1';
+    const ddayTxt = d==null ? '마감일 미정' : (d < 0 ? '마감' : d+'일 남음');
+    const linkHtml = p.link ? `<a class="act link" href="${esc(p.link)}" target="_blank" rel="noopener">${linkLabel(p.link)}</a>` : '';
+    card.innerHTML = `
+      <div class="ptop">
+        <span class="cat">${esc(catOf(p))}</span>
+        <span class="dday ${d!=null && d<=3 ? 'hot' : ''}">${ddayTxt}</span>
+      </div>
+      <p class="ptitle">${esc(p.title)}</p>
+      <div class="pbar"><i style="width:${pct}%"></i></div>
+      <div class="pnum"><span><b>${nf(cnt)}</b> / 50,000명</span><span class="pct">${pct}%</span></div>
+      <div class="period">${esc(p.start||'')} ~ ${esc(p.end||'')}${d!=null && d>=0 ? ' · '+d+'일 남음' : ''}</div>
+      <div class="actions">
+        <button class="act sel">${st==='done' ? '✓ 선택됨' : '□ 선택'}</button>
+        ${linkHtml}
+      </div>`;
+    card.querySelector('.act.sel').addEventListener('click', ()=>{
+      set(p.id, get(p.id)==='done' ? null : 'done');
+      render();
+    });
+    list.appendChild(card);
+  });
+  renderBoardList();
+  updateBottom();
+}
+
+function renderBoardList(){
+  const bl = document.getElementById('blist');
+  if(!bl) return;
+  const arr = ITEMS;
+  const bc = document.getElementById('bcount');
+  if (bc) bc.textContent = arr.length + '건';
+  if (!arr.length){ bl.innerHTML = '<div class="empty">지금 진행 중인 청원이 없어요.</div>'; return; }
+  bl.innerHTML = arr.map((q,j)=>{
+    const end = (q.end||'').slice(5).replace('-','.');
+    const tt = q.link
+      ? `<a class="bt" href="${esc(q.link)}" target="_blank" rel="noopener">${esc(q.title)}</a>`
+      : `<span class="bt">${esc(q.title)}</span>`;
+    return `<div class="brow"><span class="bn">${j+1}</span>${tt}<span class="bc">${nf(q.count||0)}</span><span class="bd">${end ? '~'+end : ''}</span></div>`;
+  }).join('');
+}
+
+function updateBottom(){
+  const done = ITEMS.filter(p=>get(p.id)==='done');
+  document.getElementById('selN').textContent = done.length;
+  document.getElementById('doneN').textContent = 175 + done.length;
+  const go = document.getElementById('go');
+  const selc = document.getElementById('selChk');
+  if(done.length){
+    go.classList.remove('off');
+    const msg = 'prompt:' + done.length + '건, 민서의 미니홈피 일정판에서 내가 선택한 청원들 동의해 줘.';
+    go.href = msg;
+    if(selc) selc.href = msg;
+  }else{ go.classList.add('off'); go.href='#'; if(selc) selc.href='#'; }
+}
+
+document.getElementById('allChk').addEventListener('click', ()=>{
+  if (allDone()) ITEMS.forEach(p=>set(p.id, null));
+  else ITEMS.forEach(p=>set(p.id, 'done'));
+  render();
+});
+document.getElementById('undChk').addEventListener('click', ()=>{
+  UND_ONLY = !UND_ONLY;
+  render();
+});
+document.getElementById('allView').addEventListener('click', ()=>{
+  UND_ONLY = false;
+  render();
+});
+
+/* 일촌평: 마감 임박(3일 이내) 청원 -> D-며칠 제목 한마디 (닉네임) */
+const NICK = ["청원캡터 체리", "청원은 못말려", "청원 탐정 고난", "청원회전", "청원의 거인", "청원! 티니핑", "이웃집 청원로", "청원지밥", "청원져스", "청원의 이름은", "동의의 제왕", "청원포터"];
+function fitRows(){
+  const rows = document.querySelectorAll('#flist .frow');
+  for (let r=0;r<rows.length;r++){
+    const row = rows[r], a = row.querySelector('a'), nm = row.querySelector('.fname');
+    if (!a || !row.clientWidth) continue;
+    const pre = a.getAttribute('data-pre') || '', tt = a.getAttribute('data-tt') || '', tail = a.getAttribute('data-tail') || '';
+    const avail = (row.clientWidth - (nm ? nm.offsetWidth : 0) - 3) * 0.85;
+    const cuts = [tt.length];
+    for (let c=tt.length-1;c>2;c--){ const ch=tt.charAt(c); if (ch===' '||ch==='·'||ch===','||ch===')'||ch===']') cuts.push(c); }
+    let done = false;
+    for (let k=0;k<cuts.length;k++){
+      const part = tt.slice(0, cuts[k]).replace(/[\s·,]+$/,'');
+      a.textContent = pre + part + ' ' + tail;
+      if (a.getBoundingClientRect().width <= avail){ done = true; break; }
+    }
+    if (!done){
+      let lo = 2, hi = tt.length;
+      while (lo < hi){ const mid = Math.ceil((lo + hi) / 2); a.textContent = pre + tt.slice(0, mid) + '… ' + tail; if (a.getBoundingClientRect().width > avail) hi = mid - 1; else lo = mid; }
+      a.textContent = pre + tt.slice(0, lo) + '… ' + tail;
+    }
+  }
+}
+function renderSoon(soon){
+  const box = document.getElementById('flist');
+  if (!box) return;
+  if (!soon || !soon.length){ box.innerHTML = '<div class="frow">마감 임박 청원 없음</div>'; return; }
+  let html='';
+  for (let i=0;i<soon.length && i<26;i++){
+    const q = soon[i], nm = NICK[i%NICK.length];
+    const dd = q.days<=0 ? 'D-DAY' : 'D-'+q.days;
+    const tail = ['같이 해요~♡','한 표 부탁~','서명 부탁해요 ㅠㅠ','함께해요♡','눌러 주세요~','잊지 마세요!','한 번만요 ㅠㅠ','같이 가요~♡'][i%8];
+    const pre = dd + ' ', tt = q.title || '';
+    const a = q.link ? '<a href="'+esc(q.link)+'" target="_blank" rel="noopener" title="'+esc(tt)+'" data-pre="'+esc(pre)+'" data-tt="'+esc(tt)+'" data-tail="'+esc(tail)+'">'+esc(pre+tt+tail)+'</a>' : esc(pre+tt+tail);
+    html += '<div class="frow">'+a+' <span class="fname">('+esc(nm)+')</span></div>';
+  }
+  box.innerHTML = html;
+  fitRows();
+}
+
+function showView(v){
+  VIEW = v;
+  const map = {home:'view-home', prof:'view-prof', board:'view-board', photo:'view-photo', video:'view-video'};
+  Object.keys(map).forEach(k=>{
+    const el = document.getElementById(map[k]);
+    if (el) el.hidden = (k!==v);
+  });
+  document.querySelectorAll('#menu .gcell').forEach(el=>{
+    el.setAttribute('aria-pressed', el.getAttribute('data-view')===v ? 'true' : 'false');
+  });
+  window.scrollTo(0,0);
+  if (v==='home'){ fitRows(); }
+}
+document.querySelectorAll('#menu .gcell').forEach(el=>{
+  el.addEventListener('click', ()=>{
+    const v = el.getAttribute('data-view');
+    showView(VIEW===v ? 'home' : v);
+  });
+});
+document.querySelectorAll('.back').forEach(el=>{
+  el.addEventListener('click', ()=>showView('home'));
+});
+const lbBox = document.getElementById('lightbox');
+document.getElementById('view-photo').addEventListener('click', e=>{
+  const a = e.target.closest('a[data-lb]'); if(!a) return;
+  e.preventDefault();
+  lbBox.querySelector('img').src = a.getAttribute('href');
+  lbBox.classList.add('on');
+});
+lbBox.addEventListener('click', ()=>{
+  lbBox.classList.remove('on'); lbBox.querySelector('img').src='';
+});
+document.getElementById('roomBtn').onclick = ()=>{
+  if (VIEW!=='home') showView('home');
+  document.getElementById('boardCard').scrollIntoView({behavior:'smooth'});
+};
+
+function stats(){
+  document.getElementById('todayN').textContent = nf(ITEMS.reduce((a,p)=>a+(p.count||0),0) % 10000);
+  document.getElementById('totalN').textContent = ITEMS.length ? '998801' : '0';
+}
+
+function applyData(d){
+  d = d || {};
+  ITEMS = d.items || [];
+  document.getElementById('updated').textContent = d.at ? ('최종 확인 '+d.at) : '';
+  stats();
+  render();
+  renderSoon(d.soon || []);
+  fitRows();
+  setTimeout(fitRows, 300);
+}
+
+(function init(){
+  const D = window.initialData || null;
+  applyData(D || {});
+  window.addEventListener('resize', fitRows);
+  window.addEventListener('load', fitRows);
+})();
+</script>
+</body>
+</html>
