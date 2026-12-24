@@ -95,6 +95,23 @@ body{font-family:"Galmuri11","Apple SD Gothic Neo",sans-serif; -webkit-text-size
 .crow:first-child{border-bottom:0;}
 .crow span{white-space:nowrap;}
 
+.rside{min-width:0;}
+.jbx{padding:3px 0 0; font-size:4px; color:#4a4a4a; text-align:center; line-height:1;}
+.jbrow{display:flex; align-items:center; justify-content:center; gap:2px; white-space:nowrap;}
+.jvinyl{position:relative; width:12px; height:12px; flex:0 0 12px; border-radius:50%; background:repeating-radial-gradient(circle at 50% 50%, #17171b 0 0.8px, #29292f 0.8px 1.6px);}
+.jvinyl:before{content:''; position:absolute; inset:3px; border-radius:50%; background:radial-gradient(circle,#fff 0 18%,#ff5f9e 18% 100%);}
+.jvinyl:after{content:''; position:absolute; left:50%; top:50%; width:1.6px; height:1.6px; margin:-0.8px 0 0 -0.8px; border-radius:50%; background:#1b1b20;}
+.jvinyl.spin{animation:jspin 4s linear infinite;}
+@keyframes jspin{from{transform:rotate(0deg);} to{transform:rotate(360deg);}}
+.jmlab{font-size:3.6px; color:#2f90c4; font-weight:700; letter-spacing:0.3px;}
+.jttl{font-size:4.6px; color:#2c3e50; font-weight:700;}
+.jart{font-size:3.6px; color:#7c8aa0;}
+.jbtn{width:11px; height:9px; border-radius:1.5px; border:1px solid #bfd8ee; background:#f3faff; color:#2f90c4; font-size:3.4px; line-height:1; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; font-family:inherit;}
+.jbtn.on{background:#2f90c4; border-color:#2f90c4; color:#fff;}
+.jbtn:active{background:#d9ecff;}
+.jbx audio{display:none;}
+
+
 .tabs{display:flex; align-items:center; gap:4px; font-size:5px; color:#8b8b86; margin:1px 0 2px;}
 .tabs .on{color:#2f90c4; font-weight:700;}
 .tabs .sep{color:#c5c5c0; font-size:5px;}
@@ -212,7 +229,7 @@ window.addEventListener('orientationchange', fit);
             <span class="nick">쌩록</span><span class="drop">▾</span>
           </div>
           <div class="avbox"><img src="avatar.png" alt="민서"></div>
-          <div class="tagline"><span class="deco">˚₊‧꒰ა ♡ ໒꒱ ‧₊˚</span><span>혼ㅈr え占<span class="p">ㅇ</span>ㅏ온 밤들<span class="p">ㅇ</span>ㅣ</span><span>누군フГ의 낮<span class="p">ㅇ</span>ㅣ 될 때ㄲト스ı,</span><span>우린 <span class="p">ㅇ</span>ㅏ직 목소ㄹ<span class="p">ㅣ</span>를 냅ㄴ<span class="p">ㅣ</span>ㄷr.</span><span class="em">ㅎ占께 청원ṑΗ요. ♡</span><span class="deco">⋆｡°✩ ₊˚⊹♡</span></div>
+          <div class="tagline"><span class="deco">˚₊‧꒰ა ♡ ໒꒱ ‧₊˚</span><span>혼ㅈr え占<span class="p">ㅇ</span>ㅏ온 밤들<span class="p">ㅇ</span>ㅣ</span><span>누군가의 낮<span class="p">ㅇ</span>ㅣ 될 때ㄲト스ı,</span><span>우린 <span class="p">ㅇ</span>ㅏ직 목소ㄹ<span class="p">ㅣ</span>를 냅ㄴ<span class="p">ㅣ</span>ㄷr.</span><span class="em">ㅎ占께 청원ṑΗ요. ♡</span><span class="deco">⋆｡°✩ ₊˚⊹♡</span></div>
           
           <div class="editrow"><span>· EDIT &nbsp;· HISTORY</span><span class="r">∧∨</span></div>
           <div class="logo">@minseo__S2</div>
@@ -233,6 +250,7 @@ window.addEventListener('orientationchange', fit);
                   <div class="nline"><span class="tag b">게시판</span>&nbsp;</div>
                 </div>
               </div>
+            <div class="rside">
               <div class="crow">
                 <div style="display:flex;flex-direction:column;">
                   <span>다이어리 0/64</span>
@@ -243,6 +261,18 @@ window.addEventListener('orientationchange', fit);
                   <span>방명록 6/4126</span>
                 </div>
               </div>
+              <div class="jbx">
+                <div class="jbrow">
+                  <span class="jvinyl" id="jvinyl" aria-hidden="true" title="Preview provided courtesy of iTunes"></span>
+                  <b class="jmlab">쥬크박스</b>
+                  <b class="jttl">Y</b>
+                  <span class="jart">프리스타일</span>
+                  <button class="jbtn" id="bgmPlay" aria-label="재생">▶</button>
+                  <button class="jbtn" id="bgmPause" aria-label="일시정지">❚❚</button>
+                </div>
+                <audio id="bgm" preload="none" src="preview/apple/us/1547829793.m4a"></audio>
+              </div>
+            </div>
             </div>
 
             <div class="tabs">
@@ -449,6 +479,21 @@ fit();
   lbBox.addEventListener('click', function(){ lbBox.classList.remove('on'); lbImg.src=''; });
   var btns = document.querySelectorAll('.rail .rbtn[data-view]');
   for (var k=0;k<btns.length;k++){ btns[k].onclick = function(){ show(this.getAttribute('data-view')); }; }
+})();
+</script>
+<script>
+(function(){
+  var a=document.getElementById('bgm'), bp=document.getElementById('bgmPlay'), bs=document.getElementById('bgmPause'), v=document.getElementById('jvinyl');
+  if(!a||!bp||!bs) return;
+  function paint(){ var on=!a.paused; bp.classList.toggle('on',on); bs.classList.toggle('on',!on && a.currentTime>0); if(v) v.classList.toggle('spin',on); }
+  function start(){ try{ var p=a.play(); if(p&&p.catch) p.catch(paint); }catch(e){} }
+  bp.onclick=function(e){ e.stopPropagation(); if(a.paused) start(); };
+  bs.onclick=function(e){ e.stopPropagation(); if(!a.paused) a.pause(); };
+  a.addEventListener('play',paint); a.addEventListener('pause',paint); a.addEventListener('ended',paint);
+  function kick(){ if(a.paused) start(); document.removeEventListener('touchstart',kick,true); document.removeEventListener('click',kick,true); }
+  setTimeout(function(){ if(a.paused) start(); }, 300);
+  document.addEventListener('touchstart',kick,true); document.addEventListener('click',kick,true);
+  paint();
 })();
 </script>
 </body>
