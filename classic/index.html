@@ -577,6 +577,7 @@ fit();
 (function(){
   var a=document.getElementById('bgm'), bp=document.getElementById('bgmPlay'), bs=document.getElementById('bgmPause'), v=document.getElementById('jvinyl');
   if(!a||!bp||!bs) return;
+  a.volume = 0.4;
   function paint(){ var on=!a.paused; bp.classList.toggle('on',on); bs.classList.toggle('on',!on && a.currentTime>0); if(v) v.classList.toggle('spin',on); var yt=document.getElementById('bgmYT'); if(yt) yt.classList.toggle('on', a.ended); }
   function start(){ try{ var p=a.play(); if(p&&p.catch) p.catch(paint); }catch(e){} }
   bp.onclick=function(e){ e.stopPropagation(); if(a.paused) start(); };

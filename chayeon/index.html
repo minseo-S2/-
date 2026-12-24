@@ -841,6 +841,7 @@ function gbNotice(msg){
   const bp = document.getElementById('bgmPlay'), bs = document.getElementById('bgmPause');
   const v = document.getElementById('vinyl');
   if (!a || !bp || !bs) return;
+  a.volume = 0.4;
   const paint = ()=>{ const on = !a.paused; bp.classList.toggle('on', on); bs.classList.toggle('on', !on && a.currentTime > 0); if (v) v.classList.toggle('spin', on); const yt=document.getElementById('bgmYT'); if (yt) yt.classList.toggle('on', a.ended); };
   const start = ()=>{ const pr = a.play(); if (pr && pr.catch) pr.catch(()=>{ paint(); }); };
   bp.addEventListener('click', ev=>{ ev.stopPropagation(); if (a.paused) start(); });
