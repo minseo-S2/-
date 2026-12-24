@@ -288,6 +288,7 @@ a.undchk[aria-disabled="true"]{opacity:.45;}
 .fdots i{display:block; width:6px; height:6px; border-radius:50%; background:#cfd9e4;}
 .fdots i.on{background:#2f6fb0; width:16px; border-radius:3px;}
 .automsg{font-size:12px; color:#2f6fb0; font-weight:700; text-align:center; padding:4px 14px 10px;}
+.pempty{grid-column:1/-1; text-align:center; font-size:12.5px; color:var(--sub); padding:22px 10px; line-height:1.6;}
 .gbnotice{font-size:12px; color:#c0392b; padding:4px 0 0;}
 
 /* __weblist: 웹 전용 전체 목록만 */
@@ -407,11 +408,9 @@ a.undchk[aria-disabled="true"]{opacity:.45;}
   <div id="view-photo" hidden>
     <div class="backbar"><button class="back" data-view="home">← 처음으로</button></div>
     <div class="card">
-      <div class="sechead"><h2>사진첩</h2><span class="r">내가 동의한 청원 55건</span></div>
-      <div class="pgrid" id="photoGrid">
-        <a href="photos/cert_list.jpg" data-lb><img src="photos/cert_list.jpg" alt="내가 동의한 청원 목록"></a>
-      </div>
-      <div class="vsub">국회 국민동의청원 · 내가 동의한 청원 목록</div>
+      <div class="sechead"><h2>사진첩</h2><span class="r">청원별 인증짤</span></div>
+      <div class="pgrid" id="photoGrid"></div>
+      <div class="vsub">국회 국민동의청원 · 청원별 인증짤</div>
     </div>
 
   </div>
@@ -514,6 +513,7 @@ a.undchk[aria-disabled="true"]{opacity:.45;}
 <script>window.__MH_WEB_BUILD=true;</script>
 <script src="../data.js"></script>
 <script src="guestbook.js"></script>
+<script src="photos.js"></script>
 <script>
 let ITEMS = [];
 let VIEW = 'home';
@@ -902,10 +902,17 @@ let PHOTOS = [];
 function renderPhotos(){
   const g = document.getElementById('photoGrid');
   if (!g) return;
-  const old = g.querySelectorAll('a[data-auto-photo]');
+  const old = g.querySelectorAll('a[data-auto-photo], .pempty');
   for (let i=0;i<old.length;i++) old[i].remove();
-  for (let j=0;j<PHOTOS.length;j++){
-    const p = PHOTOS[j];
+  if (!PHOTOS.length){
+    const em = document.createElement('div'); em.className = 'pempty';
+    em.textContent = '아직 인증짤이 없어요. 청원 14건에 모두 동의하면 청원별 인증짤이 여기에 올라가요.';
+    g.appendChild(em);
+    return;
+  }
+  const plist = PHOTOS.slice().sort((x,y)=>String(x.key||'').localeCompare(String(y.key||'')) || ((y.ts||0)-(x.ts||0)));
+  for (let j=0;j<plist.length;j++){
+    const p = plist[j];
     const src = p.img || ('api/photo/' + encodeURIComponent(p.id || ''));
     const a = document.createElement('a');
     a.href = src; a.setAttribute('data-lb',''); a.setAttribute('data-auto-photo','1');
@@ -915,128 +922,17 @@ function renderPhotos(){
   }
 }
 function loadPhotos(){
-  if (window.__MH_WEB_BUILD) return;
+  if (window.__MH_WEB_BUILD){
+    if (window.__PHOTOS){ PHOTOS = window.__PHOTOS; renderPhotos(); }
+    return;
+  }
   fetch('api/photos').then(r=>r.json()).then(d=>{
     PHOTOS = (d && d.photos) || [];
     renderPhotos();
   }).catch(()=>{});
 }
 
-/* ===== 자동 인증짤 (전체 동의 완료) ===== */
-var AUTO_CERT_MAX = 150000; /* data URL 글자 수 상한 (백엔드 요청 192KB 제한 안쪽) */
-
-function autoKstParts(){
-  var d = new Date(Date.now() + 9 * 3600 * 1000);
-  var p = function(n){ return (n < 10 ? '0' : '') + n; };
-  return { y: d.getUTCFullYear(), m: p(d.getUTCMonth() + 1), d: p(d.getUTCDate()) };
-}
-function autoDateDot(){ var k = autoKstParts(); return k.y + '.' + k.m + '.' + k.d; }
-function autoDateKey(){ var k = autoKstParts(); return 'auto-' + k.y + '-' + k.m + '-' + k.d; }
-
-function autoFitText(ctx, text, maxW){
-  text = String(text || '').replace(/\s+/g, ' ').trim();
-  if (ctx.measureText(text).width <= maxW) return text;
-  var t = text;
-  while (t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1);
-  return t.replace(/\s+$/, '') + '…';
-}
-
-function drawAutoCert(items, dateDot){
-  function make(scale, q){
-    var W = Math.round(1080 * scale), H = Math.round(1707 * scale);
-    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    var c = cv.getContext('2d');
-    var K = W / 1080;
-    c.fillStyle = '#ffffff'; c.fillRect(0, 0, W, H);
-    /* 옅은 대각선 워터마크 */
-    c.save();
-    c.font = '600 ' + Math.round(30 * K) + 'px Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif';
-    c.fillStyle = 'rgba(120,130,150,0.085)';
-    c.textAlign = 'left'; c.textBaseline = 'middle';
-    for (var gy = -120; gy < 1900; gy += 250){
-      for (var gx = -200; gx < 1200; gx += 330){
-        c.save();
-        c.translate(gx * K, gy * K); c.rotate(-Math.PI / 6);
-        c.fillText('@minseo__S2', 0, 0);
-        c.restore();
-      }
-    }
-    c.restore();
-    /* 머리말 */
-    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-    c.fillStyle = '#3d7cab';
-    c.font = '800 ' + Math.round(30 * K) + 'px Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif';
-    c.fillText('국회 국민동의청원', 64 * K, 112 * K);
-    c.fillStyle = '#141414';
-    c.font = '800 ' + Math.round(86 * K) + 'px Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif';
-    c.fillText('민서의 동의 완료', 64 * K, 212 * K);
-    c.textAlign = 'right';
-    c.fillStyle = '#d92e4e';
-    c.font = '800 ' + Math.round(46 * K) + 'px Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif';
-    c.fillText(dateDot, 1016 * K, 176 * K);
-    c.fillStyle = '#555e6e';
-    c.font = '600 ' + Math.round(29 * K) + 'px Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif';
-    c.textAlign = 'left';
-    c.fillText('진행 중인 청원 ' + items.length + '건 전체 동의 완료', 64 * K, 272 * K);
-    c.strokeStyle = '#c9d2de'; c.lineWidth = Math.max(1, Math.round(2 * K));
-    c.beginPath(); c.moveTo(64 * K, 302 * K); c.lineTo(1016 * K, 302 * K); c.stroke();
-
-    /* 청원 제목 목록 (두 칸) */
-    var per = Math.ceil(items.length / 2);
-    var colX = [64, 560], colW = 456;
-    var top = 336, rowH = 104;
-    c.textBaseline = 'middle';
-    for (var i = 0; i < items.length; i++){
-      var col = Math.floor(i / per), row = i % per;
-      if (col > 1) { col = 1; row = i - per; }
-      var x = colX[col] * K, y = (top + row * rowH) * K;
-      c.fillStyle = '#3d7cab';
-      c.font = '800 ' + Math.round(24 * K) + 'px Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif';
-      c.textAlign = 'left';
-      c.fillText(String(i + 1), x, y + 36 * K);
-      c.fillStyle = '#1c1c1e';
-      c.font = '600 ' + Math.round(25 * K) + 'px Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif';
-      var tt = autoFitText(c, items[i].title || '', (colW - 44) * K);
-      c.fillText(tt, x + 40 * K, y + 36 * K);
-      c.strokeStyle = '#e3e8ef'; c.lineWidth = Math.max(1, Math.round(1.5 * K));
-      c.beginPath(); c.moveTo(x, (y + rowH - 12) * K); c.lineTo((x + colW) * K, (y + rowH - 12) * K); c.stroke();
-    }
-
-    /* 민서 참여완 도장 */
-    c.save();
-    c.translate(540 * K, 1318 * K); c.rotate(-10 * Math.PI / 180);
-    c.globalAlpha = 0.86; c.strokeStyle = '#d92e4e'; c.fillStyle = '#d92e4e';
-    c.lineWidth = Math.round(12 * K);
-    c.beginPath(); c.arc(0, 0, 182 * K, 0, Math.PI * 2); c.stroke();
-    c.lineWidth = Math.round(4 * K);
-    c.beginPath(); c.arc(0, 0, 154 * K, 0, Math.PI * 2); c.stroke();
-    c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.font = '800 ' + Math.round(64 * K) + 'px Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif';
-    c.fillText('★ 민서 ★', 0, -72 * K);
-    c.font = '800 ' + Math.round(96 * K) + 'px Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif';
-    c.fillText('참여완', 0, 46 * K);
-    c.restore();
-
-    /* 날짜·워터마크 */
-    c.textBaseline = 'alphabetic';
-    c.fillStyle = '#141414'; c.textAlign = 'left';
-    c.font = '800 ' + Math.round(40 * K) + 'px Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif';
-    c.fillText(dateDot, 64 * K, 1642 * K);
-    c.fillStyle = '#4a4f5a'; c.textAlign = 'right';
-    c.font = '800 ' + Math.round(38 * K) + 'px Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif';
-    c.fillText('@minseo__S2', 1016 * K, 1642 * K);
-
-    return cv.toDataURL('image/jpeg', q);
-  }
-  var tries = [[1, 0.86], [1, 0.78], [0.92, 0.78], [0.84, 0.76], [0.76, 0.74], [0.68, 0.72], [0.6, 0.7]];
-  for (var i = 0; i < tries.length; i++){
-    var url = make(tries[i][0], tries[i][1]);
-    if (url.length <= AUTO_CERT_MAX) return { data: url, w: Math.round(1080 * tries[i][0]), h: Math.round(1707 * tries[i][0]) };
-  }
-  var last = make(0.5, 0.66);
-  return { data: last, w: 540, h: 854 };
-}
-
+/* ===== 전체 동의 완료 → 청원별 인증짤(캡처) 14장 올리기 ===== */
 const AUTO_TRIED = {};
 let AUTO_BUSY = false;
 function showAutoMsg(t){
@@ -1051,40 +947,81 @@ function autoCertRetry(){
   let pd = null; try{ pd = localStorage.getItem('petdone'); }catch(e){}
   if (pd === autoDateKey()) maybeAutoCert();
 }
+function autoKstParts(){
+  var d = new Date(Date.now() + 9 * 3600 * 1000);
+  var p = function(n){ return (n < 10 ? '0' : '') + n; };
+  return { y: d.getUTCFullYear(), m: p(d.getUTCMonth() + 1), d: p(d.getUTCDate()) };
+}
+function autoDateKey(){ var k = autoKstParts(); return 'auto-' + k.y + '-' + k.m + '-' + k.d; }
+function autoCertKey(i){ return autoDateKey() + '-' + (i < 9 ? '0' : '') + (i + 1); }
+function autoBlobDataUrl(blob){
+  return new Promise(function(resolve, reject){
+    var fr = new FileReader();
+    fr.onload = function(){ resolve(fr.result); };
+    fr.onerror = reject;
+    fr.readAsDataURL(blob);
+  });
+}
+function autoImgSize(dataUrl){
+  return new Promise(function(resolve){
+    var im = new Image();
+    im.onload = function(){ resolve({ w: im.naturalWidth || 0, h: im.naturalHeight || 0 }); };
+    im.onerror = function(){ resolve({ w: 0, h: 0 }); };
+    im.src = dataUrl;
+  });
+}
 function maybeAutoCert(){
   if (window.__MH_WEB_BUILD) return;
   if (!allDone() || AUTO_BUSY) return;
-  const key = autoDateKey();
-  try{ localStorage.setItem('petdone', key); }catch(e){}
-  if (AUTO_TRIED[key]) return;
-  let flag = null; try{ flag = localStorage.getItem('peta-' + key); }catch(e){}
-  if (flag){ AUTO_TRIED[key] = true; return; }
-  AUTO_TRIED[key] = true;
+  const dayKey = autoDateKey();
+  try{ localStorage.setItem('petdone', dayKey); }catch(e){}
+  if (AUTO_TRIED[dayKey]) return;
+  let flag = null; try{ flag = localStorage.getItem('petax-' + dayKey); }catch(e){}
+  if (flag){ AUTO_TRIED[dayKey] = true; return; }
+  AUTO_TRIED[dayKey] = true;
   AUTO_BUSY = true;
-  fetch('api/photos').then(r=>r.json()).then(d=>{
-    const list = (d && d.photos) || [];
-    if (list.some(p=>p.key === key)){
-      try{ localStorage.setItem('peta-' + key, 'exists'); }catch(e){}
-      return null;
+  showAutoMsg('전체 동의 완료! 청원별 인증짤 14장을 사진첩에 올리는 중이에요.');
+  (async function(){
+    try{
+      const r0 = await fetch('api/photos');
+      const d0 = await r0.json();
+      if (d0 && d0.photos){ PHOTOS = d0.photos; }
+      const have = {};
+      (PHOTOS || []).forEach(function(p){ if (p && p.key) have[p.key] = true; });
+      let ok = 0, failed = 0;
+      for (let i=0;i<ITEMS.length;i++){
+        const key = autoCertKey(i);
+        if (have[key]){ ok++; continue; }
+        try{
+          const nn = (i < 9 ? '0' : '') + (i + 1);
+          const rr = await fetch('photos/cert-' + nn + '.jpg');
+          if (!rr.ok) throw new Error('asset');
+          const blob = await rr.blob();
+          const data = await autoBlobDataUrl(blob);
+          const sz = await autoImgSize(data);
+          const pr = await fetch('api/photos', {method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({key:key, title: ITEMS[i].title || '', data:data, w:sz.w, h:sz.h, auto:true})});
+          const jr = await pr.json();
+          if (!jr || !jr.ok) throw new Error('post');
+          if (jr.photos) PHOTOS = jr.photos;
+          have[key] = true;
+          ok++;
+        }catch(e){ failed++; }
+      }
+      if (failed){
+        delete AUTO_TRIED[dayKey];
+        showAutoMsg('인증짤 ' + ok + '장은 올렸고 ' + failed + '장은 못 올렸어요. 잠시 뒤 다시 시도할게요.');
+      } else {
+        try{ localStorage.setItem('petax-' + dayKey, '1'); }catch(e){}
+        showAutoMsg('전체 동의 완료! 청원별 인증짤 14장을 사진첩에 올렸어요.');
+      }
+      renderPhotos();
+    }catch(e){
+      delete AUTO_TRIED[dayKey];
+      showAutoMsg('인증짤을 사진첩에 올리지 못했어요. 잠시 뒤 다시 시도할게요.');
     }
-    const items = ITEMS.map(p=>({title: p.title || ''}));
-    const dot = autoDateDot();
-    const c = drawAutoCert(items, dot);
-    return fetch('api/photos', {method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({key:key, title:'민서의 동의 완료 · ' + dot, data:c.data, w:c.w, h:c.h, auto:true})})
-      .then(r=>r.json()).then(res=>{
-        if (res && res.ok){
-          try{ localStorage.setItem('peta-' + key, '1'); }catch(e){}
-          if (res.photos) PHOTOS = res.photos;
-          renderPhotos();
-          showAutoMsg('전체 동의 완료! 인증짤을 사진첩에 올렸어요.');
-        } else {
-          delete AUTO_TRIED[key];
-          showAutoMsg('인증짤을 사진첩에 올리지 못했어요. 잠시 뒤 다시 눌러 주세요.');
-        }
-      });
-  }).catch(()=>{ delete AUTO_TRIED[key]; })
-    .then(()=>{ AUTO_BUSY = false; }, ()=>{ AUTO_BUSY = false; });
+    AUTO_BUSY = false;
+  })();
 }
 
 (function init(){
