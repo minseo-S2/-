@@ -11,20 +11,27 @@
 </style>
 </head>
 <body>
-<iframe id="frame" src="chayeon/index.html?v=1798145923" title="민서의 미니홈피"></iframe>
+<iframe id="frame" src="chayeon/index.html?v=1798146194" title="민서의 미니홈피"></iframe>
 <script>
 (function(){
   var mq = window.matchMedia('(orientation: portrait) and (max-width: 768px)');
   var frame = document.getElementById('frame');
-  function pick(){ return mq.matches ? 'chayeon/index.html?v=1798145923' : 'classic/index.html?v=1798145923'; }
+  function pick(){ return mq.matches ? 'chayeon/index.html?v=1798146194' : 'classic/index.html?v=1798146194'; }
   function apply(){
     var u = pick();
     if (frame.getAttribute('src') !== u) frame.setAttribute('src', u);
   }
   apply();
+  var cur = frame.getAttribute('src') || '';
   if (mq.addEventListener) mq.addEventListener('change', apply);
   else if (mq.addListener) mq.addListener(apply);
   window.addEventListener('orientationchange', apply);
+  window.addEventListener('message', function(e){
+    var d = e.data; if(!d || !d.__mh || !d.mode) return;
+    var want = d.mode==='h' ? 'classic/index.html?v=1798146194' : 'chayeon/index.html?v=1798146194';
+    if(want !== cur){ cur = want; frame.setAttribute('src', want); }
+  });
+  frame.addEventListener('load', function(){ cur = frame.getAttribute('src') || cur; });
 })();
 </script>
 </body>
