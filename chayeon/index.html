@@ -203,7 +203,7 @@ a.undchk[aria-disabled="true"]{opacity:.45;}
 .gbent .gbs{font-size:10px; color:#6b9bc0; font-weight:600;}
 .gbent:active{background:#eaf4ff;}
 .gbfriends{padding:10px 14px; border-top:1px solid var(--line); display:flex; justify-content:flex-end;}
-#view-home .card > .splitrow:first-child{border-top:0;}
+.card > .splitrow:first-child{border-top:0;}
 #view-home > .card:first-child{padding-bottom:0;}
 
 /* 방명록 화면 */
@@ -317,6 +317,19 @@ a.undchk[aria-disabled="true"]{opacity:.45;}
     </div>
   </div>
 
+    <div class="card">
+  <div class="splitrow">
+    <div class="poem" id="poem"><span class="pdec">˚₊‧꒰ა ♡ ໒꒱ ‧₊˚</span>혼ㅈr え占ටㅏ온 밤들๐ㅣ<br>누군가의 낮๐ㅣ 될 때ㄲㅏ즤,<br>우린 ටㅏ직 목소ય를 냅Ꮣㅣㄷr.<span class="em">ㅎ占께 청원ṑΗ요. ♡</span><span class="pdec pbot">⋆｡°✩ ₊˚⊹♡</span></div>
+    <div class="rcol">
+      <button class="gbent" id="gbOpen" aria-label="방명록">
+        <span class="gbt"><svg class="gh" viewBox="0 0 7 6" width="19" height="16" aria-hidden="true" shape-rendering="crispEdges"><g fill="#ff5f9e"><rect x="1" y="0" width="2" height="1"/><rect x="4" y="0" width="2" height="1"/><rect x="0" y="1" width="7" height="1"/><rect x="0" y="2" width="7" height="1"/><rect x="1" y="3" width="5" height="1"/><rect x="2" y="4" width="3" height="1"/><rect x="3" y="5" width="1" height="1"/></g><g fill="#ffb3d1"><rect x="1" y="1" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="1" y="2" width="1" height="1"/></g></svg>방명록<svg class="gh" viewBox="0 0 7 6" width="19" height="16" aria-hidden="true" shape-rendering="crispEdges"><g fill="#ff5f9e"><rect x="1" y="0" width="2" height="1"/><rect x="4" y="0" width="2" height="1"/><rect x="0" y="1" width="7" height="1"/><rect x="0" y="2" width="7" height="1"/><rect x="1" y="3" width="5" height="1"/><rect x="2" y="4" width="3" height="1"/><rect x="3" y="5" width="1" height="1"/></g><g fill="#ffb3d1"><rect x="1" y="1" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="1" y="2" width="1" height="1"/></g></svg></span>
+        <span class="gbs">민서에게 한 마디 남기기</span>
+      </button>
+    </div>
+  </div>
+  <div class="gbfriends"><span class="friends">일촌 <b>1,179</b> · 즐겨찾기 <b id="doneN">0</b></span></div>
+  </div>
+
   <div class="card">
     <div class="grid" id="menu">
       <button class="gcell" data-view="prof" aria-pressed="false">프로필</button>
@@ -327,19 +340,6 @@ a.undchk[aria-disabled="true"]{opacity:.45;}
   </div>
 
   <div id="view-home">
-    <div class="card">
-    <div class="splitrow">
-      <div class="poem" id="poem"><span class="pdec">˚₊‧꒰ა ♡ ໒꒱ ‧₊˚</span>혼ㅈr え占ටㅏ온 밤들๐ㅣ<br>누군가의 낮๐ㅣ 될 때ㄲㅏ즤,<br>우린 ටㅏ직 목소ય를 냅Ꮣㅣㄷr.<span class="em">ㅎ占께 청원ṑΗ요. ♡</span><span class="pdec pbot">⋆｡°✩ ₊˚⊹♡</span></div>
-      <div class="rcol">
-        <button class="gbent" id="gbOpen" aria-label="방명록">
-          <span class="gbt"><svg class="gh" viewBox="0 0 7 6" width="19" height="16" aria-hidden="true" shape-rendering="crispEdges"><g fill="#ff5f9e"><rect x="1" y="0" width="2" height="1"/><rect x="4" y="0" width="2" height="1"/><rect x="0" y="1" width="7" height="1"/><rect x="0" y="2" width="7" height="1"/><rect x="1" y="3" width="5" height="1"/><rect x="2" y="4" width="3" height="1"/><rect x="3" y="5" width="1" height="1"/></g><g fill="#ffb3d1"><rect x="1" y="1" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="1" y="2" width="1" height="1"/></g></svg>방명록<svg class="gh" viewBox="0 0 7 6" width="19" height="16" aria-hidden="true" shape-rendering="crispEdges"><g fill="#ff5f9e"><rect x="1" y="0" width="2" height="1"/><rect x="4" y="0" width="2" height="1"/><rect x="0" y="1" width="7" height="1"/><rect x="0" y="2" width="7" height="1"/><rect x="1" y="3" width="5" height="1"/><rect x="2" y="4" width="3" height="1"/><rect x="3" y="5" width="1" height="1"/></g><g fill="#ffb3d1"><rect x="1" y="1" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="1" y="2" width="1" height="1"/></g></svg></span>
-          <span class="gbs">민서에게 한 마디 남기기</span>
-        </button>
-      </div>
-    </div>
-    <div class="gbfriends"><span class="friends">일촌 <b>1,179</b> · 즐겨찾기 <b id="doneN">0</b></span></div>
-    </div>
-
     <div class="card">
       <div class="sechead"><h2>미니룸</h2><span class="r">민서 ♡</span></div>
       <button class="roombtn" id="roomBtn" aria-label="청원 일정판으로 이동">
