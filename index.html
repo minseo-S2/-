@@ -7,38 +7,64 @@
 <title>민서의 미니홈피</title>
 <style>
   html,body{margin:0;padding:0;width:100%;height:100%;background:#eef1f6;overflow:hidden;}
-  #frame{display:block;width:100%;height:100vh;height:100dvh;border:0;background:#eef1f6;}
+  #frame{display:block;width:100%;height:100vh;height:100dvh;border:0;background:#eef1f6;transform-origin:0 0;}
+  html.rot #frame{position:absolute;left:0;top:0;}
 </style>
 </head>
 <body>
-<iframe id="frame" src="chayeon/index.html?v=1798147409" title="민서의 미니홈피"></iframe>
+<iframe id="frame" src="chayeon/index.html?v=1798148600" title="민서의 미니홈피"></iframe>
 <script>
 (function(){
-  var mq = window.matchMedia('(orientation: portrait) and (max-width: 768px)');
+  var V = '1798148600';
   var frame = document.getElementById('frame');
-  function pick(){ return mq.matches ? 'chayeon/index.html?v=1798147409' : 'classic/index.html?v=1798147409'; }
+  var mode = 'auto';           /* auto | h | v */
+  var cur = '';
+  function W(){ return window.innerWidth || document.documentElement.clientWidth || 0; }
+  function H(){ return window.innerHeight || document.documentElement.clientHeight || 0; }
+  function land(){ return W() > H(); }
+  function pick(){
+    if (mode === 'h') return 'classic';
+    if (mode === 'v') return 'chayeon';
+    return land() ? 'classic' : 'chayeon';
+  }
   function apply(){
-    var u = pick();
-    if (frame.getAttribute('src') !== u) frame.setAttribute('src', u);
+    var rot = (mode === 'h' && !land());
+    document.documentElement.classList.toggle('rot', rot);
+    if (rot){
+      var w = W(), h = H();
+      frame.style.width = h + 'px';
+      frame.style.height = w + 'px';
+      frame.style.transform = 'translate(' + w + 'px,0) rotate(90deg)';
+    } else {
+      frame.style.width = ''; frame.style.height = ''; frame.style.transform = '';
+    }
+    var want = pick() === 'classic' ? ('classic/index.html?v=' + V) : ('chayeon/index.html?v=' + V);
+    if (want !== cur){ cur = want; frame.setAttribute('src', want); }
+  }
+  function tellFit(){
+    var w = W();
+    try{ if (frame.contentWindow) frame.contentWindow.postMessage({__fit: w}, '*'); }catch(e){}
   }
   apply();
-  var cur = frame.getAttribute('src') || '';
-  if (mq.addEventListener) mq.addEventListener('change', apply);
-  else if (mq.addListener) mq.addListener(apply);
-  window.addEventListener('orientationchange', apply);
-  window.addEventListener('message', function(e){
-    var d = e.data; if(!d || !d.__mh || !d.mode) return;
-    var want = d.mode==='h' ? 'classic/index.html?v=1798147409' : 'chayeon/index.html?v=1798147409';
-    if(want !== cur){ cur = want; frame.setAttribute('src', want); }
-  });
-  function tellFit(){
-    var w = window.innerWidth || document.documentElement.clientWidth || 0;
-    try{ if(frame.contentWindow) frame.contentWindow.postMessage({__fit:w}, '*'); }catch(e){}
+  window.addEventListener('resize', function(){ apply(); tellFit(); });
+  window.addEventListener('orientationchange', function(){ setTimeout(function(){ apply(); tellFit(); }, 60); setTimeout(function(){ apply(); tellFit(); }, 300); });
+  if (window.visualViewport){
+    window.visualViewport.addEventListener('resize', function(){ apply(); tellFit(); });
   }
-  window.addEventListener('resize', tellFit);
-  window.addEventListener('orientationchange', function(){ setTimeout(tellFit,60); setTimeout(tellFit,300); });
-  if (window.visualViewport) window.visualViewport.addEventListener('resize', tellFit);
-  frame.addEventListener('load', function(){ cur = frame.getAttribute('src') || cur; setTimeout(tellFit,60); setTimeout(tellFit,400); });
+  /* iOS Safari: 회전해도 resize가 늦게 오거나 안 올 때가 있어서 짧게 확인 */
+  setInterval(apply, 400);
+  frame.addEventListener('load', function(){ setTimeout(tellFit, 60); setTimeout(tellFit, 400); });
+  window.addEventListener('message', function(e){
+    var d = e.data; if (!d || !d.__mh || !d.mode) return;
+    mode = (d.mode === 'h') ? 'h' : 'v';   /* 페이지 안 가로형·세로형 버튼 */
+    apply();
+  });
+  /* 바깥에서 강제로 가로/세로 바꿀 때: ?mode=h / ?mode=v */
+  try{
+    var m = location.search.match(/[?&]mode=(h|v)/);
+    if (m){ mode = m[1]; apply(); }
+  }catch(e){}
+  window.__mhSetMode = function(m){ mode = (m === 'h' || m === 'v') ? m : 'auto'; apply(); };
 })();
 </script>
 </body>
