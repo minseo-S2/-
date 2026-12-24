@@ -511,6 +511,7 @@ a.undchk[aria-disabled="true"]{opacity:.45;}
 
 <div id="lightbox"><img src="" alt=""><div class="lclose">닫기</div></div>
 
+<script>window.__MH_WEB_BUILD=true;</script>
 <script src="../data.js"></script>
 <script src="guestbook.js"></script>
 <script>
@@ -1123,6 +1124,13 @@ function maybeAutoCert(){
   var bs=document.querySelectorAll('.modetog [data-m]');
   for(var i=0;i<bs.length;i++){ (function(b){ b.addEventListener('click', function(){ setMode(b.getAttribute('data-m')); }); })(bs[i]); }
   window.addEventListener('message', function(e){ var d=e.data; if(d && d.__mh && d.mode){ setMode(d.mode); } });
+  function tellFit(){
+    try{ if(frame && frame.contentWindow) frame.contentWindow.postMessage({__fit: window.innerWidth || document.documentElement.clientWidth || 0}, '*'); }catch(e){}
+  }
+  window.addEventListener('resize', tellFit);
+  window.addEventListener('orientationchange', function(){ setTimeout(tellFit, 60); setTimeout(tellFit, 300); });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', tellFit);
+  if (frame) frame.addEventListener('load', function(){ setTimeout(tellFit, 60); setTimeout(tellFit, 400); });
   var init=NATIVE; if(window.parent===window){ try{ init=localStorage.getItem(KEY)||NATIVE; }catch(e){} }
   apply(init);
 })();
