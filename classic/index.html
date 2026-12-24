@@ -253,7 +253,7 @@ body{font-family:"Galmuri11","Apple SD Gothic Neo",sans-serif; -webkit-text-size
 <div id="lightbox"><img src="" alt=""><div class="lclose">닫기</div></div>
 <script>
 function fit(){
-  var s = 390, z = Math.min(1.6, (document.documentElement.clientWidth) / s);
+  var s = 390, z = (document.documentElement.clientWidth) / s;
   var st = document.getElementById('stage');
   st.style.zoom = z;
 }
