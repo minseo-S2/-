@@ -710,8 +710,25 @@ fit();
     }
     list.innerHTML=html;
   }
+  var GB_REMOTE = 'https://mantledb.sh/v2/minseo-cy-gb-20261225/entries';
+  function mergeGB(remote){
+    var base = Array.isArray(window.__GB) ? window.__GB : [];
+    var seen = {}, out = [];
+    var all = (Array.isArray(remote) ? remote : []).concat(base);
+    for (var i=0;i<all.length;i++){
+      var e = all[i]; if(!e) continue;
+      var k = e.id || (String(e.name||'')+'|'+String(e.ts||''));
+      if(seen[k]) continue;
+      seen[k]=1; out.push(e);
+    }
+    out.sort(function(a,b){ return (b.ts||0)-(a.ts||0); });
+    return out;
+  }
   function load(){
-    fetch('api/guestbook').then(function(r){return r.json();}).then(function(d){ GB=(d&&d.entries)||[]; render(); }).catch(function(){ GB=window.__GB||[]; render(); });
+    fetch(GB_REMOTE, {cache:'no-store'})
+      .then(function(r){ if(!r.ok) throw new Error('err'); return r.json(); })
+      .then(function(d){ GB=mergeGB(d&&d.entries); render(); })
+      .catch(function(){ GB=mergeGB([]); render(); });
   }
   window.__gbLoad = load;
   var sexBtns=document.querySelectorAll('.gsex');
@@ -733,11 +750,24 @@ fit();
     var name=nm.value.trim(), text=tx.value.trim();
     if(!name){ nm.focus(); return; }
     if(!text){ tx.focus(); return; }
-    fetch('api/guestbook',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,gender:GSEX,text:text,photo:''})})
-      .then(function(r){return r.json();}).then(function(d){
-        if(d&&d.entries){ GB=d.entries; render(); }
-        tx.value=''; load();
-      }).catch(function(){ gbNoticeB('지금은 웹에는 방명록 남기기가 안 돼. 민서의 미니홈피 앱에서 남겨 줘.'); });
+    var entry = {id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), name:name, gender:GSEX, text:text, reply:'', ts:Date.now()};
+    send.disabled = true;
+    fetch(GB_REMOTE, {cache:'no-store'})
+      .then(function(r){ return r.ok ? r.json() : {entries:[]}; })
+      .catch(function(){ return {entries:[]}; })
+      .then(function(d){
+        var cur = (d && Array.isArray(d.entries)) ? d.entries : [];
+        var next = [entry].concat(cur).slice(0, 150);
+        return fetch(GB_REMOTE, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({entries:next})})
+          .then(function(r){ if(!r.ok) throw new Error('save'); return next; });
+      })
+      .then(function(next){
+        GB = mergeGB(next); render();
+        tx.value = '';
+        gbNoticeB('방명록 남겼어! 고마워 ♡');
+      })
+      .catch(function(){ gbNoticeB('잠시 뒤 다시 시도해 줘!'); })
+      .finally(function(){ send.disabled = false; });
   };
   load();
 })();

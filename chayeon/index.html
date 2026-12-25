@@ -827,8 +827,25 @@ function renderGB(){
   }
   box.innerHTML = html;
 }
+const GB_REMOTE = 'https://mantledb.sh/v2/minseo-cy-gb-20261225/entries';
+function mergeGB(remote){
+  const base = Array.isArray(window.__GB) ? window.__GB : [];
+  const seen = {};
+  const out = [];
+  (Array.isArray(remote) ? remote : []).concat(base).forEach(e=>{
+    if (!e) return;
+    const k = e.id || (String(e.name||'')+'|'+String(e.ts||''));
+    if (seen[k]) return;
+    seen[k] = 1; out.push(e);
+  });
+  out.sort((a,b)=>(b.ts||0)-(a.ts||0));
+  return out;
+}
 function loadGB(){
-  fetch('api/guestbook').then(r=>r.json()).then(d=>{ GB = d.entries || []; renderGB(); }).catch(()=>{ GB = window.__GB || []; renderGB(); });
+  fetch(GB_REMOTE, {cache:'no-store'})
+    .then(r=>{ if(!r.ok) throw new Error('err'); return r.json(); })
+    .then(d=>{ GB = mergeGB(d && d.entries); renderGB(); })
+    .catch(()=>{ GB = mergeGB([]); renderGB(); });
 }
 function replyGB(id, text){
   fetch('api/guestbook/reply', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id:id, reply:text})})
@@ -877,16 +894,29 @@ function gbNotice(msg){
     const text = document.getElementById('gbText').value.trim();
     const g = (document.querySelector('input[name="gbg"]:checked')||{}).value || 'f';
     if (!name || !text) return;
-    fetch('api/guestbook', {method:'POST', headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({name:name, gender:g, text:text, photo:GBPHOTO}) })
-      .then(r=>r.json()).then(d=>{
-        if (d && d.entries){ GB = d.entries; renderGB(); }
+    const entry = {id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), name:name, gender:g, text:text, reply:'', ts:Date.now()};
+    const btn = form.querySelector('button[type="submit"]');
+    if (btn) btn.disabled = true;
+    fetch(GB_REMOTE, {cache:'no-store'})
+      .then(r=>r.ok?r.json():{entries:[]})
+      .catch(()=>({entries:[]}))
+      .then(d=>{
+        const cur = (d && Array.isArray(d.entries)) ? d.entries : [];
+        const next = [entry].concat(cur).slice(0, 150);
+        return fetch(GB_REMOTE, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({entries:next})})
+          .then(r=>{ if(!r.ok) throw new Error('save'); return next; });
+      })
+      .then(next=>{
+        GB = mergeGB(next); renderGB();
         document.getElementById('gbText').value = '';
         GBPHOTO = '';
-        document.getElementById('gbPrev').hidden = true;
-        document.getElementById('gbPhotoLbl').classList.remove('on');
-        document.getElementById('gbPhoto').value = '';
-      }).catch(()=>{ gbNotice('지금은 웹에서는 방명록 남기기가 안 돼. 민서의 미니홈피 앱에서 남겨 줘.'); });
+        const pv = document.getElementById('gbPrev'); if (pv) pv.hidden = true;
+        const pl = document.getElementById('gbPhotoLbl'); if (pl) pl.classList.remove('on');
+        const pf = document.getElementById('gbPhoto'); if (pf) pf.value = '';
+        gbNotice('방명록 남겼어! 고마워 ♡');
+      })
+      .catch(()=>{ gbNotice('잠시 뒤 다시 시도해 줘!'); })
+      .finally(()=>{ if (btn) btn.disabled = false; });
   });
   loadGB();
 })();
