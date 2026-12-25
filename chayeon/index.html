@@ -409,6 +409,12 @@ a.undchk[aria-disabled="true"]{opacity:.45;}
 .dylock p{margin:0;font-size:12.5px;color:#6c757d;}
 .dylockrow{display:flex;gap:6px;width:100%;max-width:260px;}
 
+
+.dypicks{display:flex;flex-wrap:wrap;gap:4px;}
+.dypick{border:1px solid #d2dde8;background:#fff;border-radius:6px;padding:3px 6px;font-size:11px;cursor:pointer;font-family:inherit;color:#333;}
+.dypick.on{background:#2b7cd3;border-color:#2b7cd3;color:#fff;}
+.dypicklbl{font-size:10px;font-weight:700;color:#495057;margin-top:2px;}
+
 </style>
 </head>
 <body>
@@ -2168,6 +2174,132 @@ function maybeAutoCert(){
       };
     }
     load();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
+  else wire();
+})();
+</script>
+
+
+<div class="pfmodal" id="dyGateModal" hidden>
+  <div class="pfbox">
+    <h3><span>🔒 민서 전용 다이어리</span><button type="button" id="dyGateClose" class="pfedbtn">✕</button></h3>
+    <p style="margin:0 0 8px;font-size:12px;color:#555;">비밀번호를 입력해야 다이어리에 들어갈 수 있어요.</p>
+    <input class="pfin" id="dyGatePw" type="password" autocomplete="new-password" placeholder="민서 비밀번호 입력">
+    <div class="pfmsg" id="dyGateMsg"></div>
+    <div class="pfacts">
+      <button type="button" id="dyGateCancel">취소</button>
+      <button type="button" class="pri" id="dyGateOk">입장</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var OWNER_HASH = 'b148941d13e823eaa1b35663ff94a9d6fae696a9d0b435c9017e36eb5d119268';
+  var GATE_OPEN_CB = null;
+  function isOwner(){ try{ return localStorage.getItem('mh_owner_v1') === OWNER_HASH; }catch(e){ return false; } }
+  function sha(s){
+    var b = new TextEncoder().encode(s);
+    return crypto.subtle.digest('SHA-256', b).then(function(buf){
+      var a=new Uint8Array(buf), h='';
+      for(var i=0;i<a.length;i++) h+=('0'+a[i].toString(16)).slice(-2);
+      return h;
+    });
+  }
+  function closeGate(){
+    var m = document.getElementById('dyGateModal');
+    if (m) m.hidden = true;
+    GATE_OPEN_CB = null;
+  }
+  function openGate(onOk){
+    if (isOwner()){ onOk(); return; }
+    GATE_OPEN_CB = onOk;
+    var m = document.getElementById('dyGateModal');
+    var pw = document.getElementById('dyGatePw');
+    var ms = document.getElementById('dyGateMsg');
+    if (pw) pw.value = '';
+    if (ms) ms.textContent = '';
+    if (m) m.hidden = false;
+    setTimeout(function(){ if(pw) pw.focus(); }, 60);
+  }
+  function submitGate(){
+    var pw = document.getElementById('dyGatePw');
+    var ms = document.getElementById('dyGateMsg');
+    var v = String((pw||{}).value||'').trim();
+    if (!v){ if(ms) ms.textContent='비밀번호를 입력해 주세요.'; return; }
+    sha('minseo-gb-' + v).then(function(h){
+      if (h !== OWNER_HASH){ if(ms) ms.textContent='비밀번호가 맞지 않아요.'; return; }
+      try{ localStorage.setItem('mh_owner_v1', OWNER_HASH); }catch(e){}
+      var cb = GATE_OPEN_CB;
+      closeGate();
+      if (cb) cb();
+    });
+  }
+  function wire(){
+    // Intercept clicks on any [data-view="diary"] BEFORE normal tab switchers (capture phase!)
+    document.addEventListener('click', function(ev){
+      var btn = ev.target && ev.target.closest ? ev.target.closest('[data-view="diary"]') : null;
+      if (!btn) return;
+      if (isOwner()) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      ev.stopImmediatePropagation();
+      openGate(function(){ btn.click(); });
+    }, true);
+    var ok = document.getElementById('dyGateOk'); if (ok) ok.onclick = submitGate;
+    var cl = document.getElementById('dyGateClose'); if (cl) cl.onclick = closeGate;
+    var cn = document.getElementById('dyGateCancel'); if (cn) cn.onclick = closeGate;
+    var pw = document.getElementById('dyGatePw');
+    if (pw) pw.addEventListener('keydown', function(ev){ if (ev.key==='Enter'){ ev.preventDefault(); submitGate(); } });
+
+    // Upgrade #dyWeather and #dyMood selects into visual emoji button groups (keeps hidden select synced!)
+    function upgradeSelect(selId, labelTxt){
+      var sel = document.getElementById(selId);
+      if (!sel || sel.getAttribute('data-upgraded')) return;
+      sel.setAttribute('data-upgraded','1');
+      sel.style.display = 'none';
+      var lbl = document.createElement('div');
+      lbl.className = 'dypicklbl';
+      lbl.textContent = labelTxt;
+      var wrap = document.createElement('div');
+      wrap.className = 'dypicks';
+      wrap.id = selId + 'Picks';
+      function syncBtns(){
+        var bs = wrap.querySelectorAll('.dypick');
+        for (var i=0;i<bs.length;i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-v') === sel.value);
+      }
+      for (var i=0;i<sel.options.length;i++){
+        var opt = sel.options[i];
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'dypick';
+        b.setAttribute('data-v', opt.value);
+        b.textContent = opt.textContent;
+        b.onclick = (function(v){ return function(){ sel.value = v; syncBtns(); }; })(opt.value);
+        wrap.appendChild(b);
+      }
+      var form = document.getElementById('dyForm');
+      var titleEl = document.getElementById('dyTitle');
+      if (form && titleEl){
+        form.insertBefore(lbl, titleEl);
+        form.insertBefore(wrap, titleEl);
+      }
+      sel.addEventListener('change', syncBtns);
+      var obs = new MutationObserver(syncBtns);
+      obs.observe(sel, {attributes:true});
+      var tog = document.getElementById('dyToggleWrite');
+      if (tog) tog.addEventListener('click', function(){ setTimeout(syncBtns, 20); });
+      syncBtns();
+    }
+    var moodSel = document.getElementById('dyMood');
+    if (moodSel){
+      moodSel.innerHTML = [
+        ['😊','😊 기쁨'],['🌹','🌹 행복'],['🔥','🔥 화력'],['🤍','🤍 평온'],['✨','✨ 설렘'],
+        ['😭','😭 슬픔'],['😤','😤 분노'],['🥲','🥲 씁쓸'],['😴','😴 피곤'],['💪','💪 투지']
+      ].map(function(p){ return '<option value="'+p[0]+'">'+p[1]+'</option>'; }).join('');
+    }
+    upgradeSelect('dyWeather', '날씨 선택');
+    upgradeSelect('dyMood', '감정 이모지');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
   else wire();
