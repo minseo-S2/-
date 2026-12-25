@@ -253,6 +253,32 @@ a.undchk[aria-disabled="true"]{opacity:.45;}
 .gbrepbox{display:flex; gap:6px; align-items:center; padding:6px 8px 8px; background:#f8fafc; border-top:1px dashed #d8cbb0;}
 .gbrepin{flex:1; min-width:0; font-family:inherit; font-size:13px; padding:7px 10px; border:1px solid #d0dae5; border-radius:8px; background:#fff; color:#333;}
 .gbrepsave{flex:0 0 auto; border:0; border-radius:8px; background:var(--blue); color:#fff; font-family:inherit; font-size:12px; font-weight:700; padding:7px 11px; cursor:pointer;}
+.tchin-intro{padding:0 14px 10px; font-size:13.5px; color:#2f6fb0; font-weight:700;}
+.tchin-form{padding:0 14px 14px; display:flex; flex-direction:column; gap:7px;}
+.tchin-row{display:flex; gap:6px; align-items:center;}
+.tchin-in,.tchin-ta{flex:1; min-width:0; font-family:inherit; font-size:13.5px; padding:9px 10px; border:1px solid #d0dae5; border-radius:10px; background:#fbfdff; color:var(--ink);}
+.tchin-ta{min-height:60px; resize:none; line-height:1.45;}
+.tchin-btn{flex:0 0 auto; border:0; border-radius:10px; background:var(--blue); color:#fff; font-family:inherit; font-size:13px; font-weight:800; padding:9px 14px; cursor:pointer; white-space:nowrap;}
+.tchin-notice{font-size:12px; color:#c0392b; padding:2px 0 0;}
+.tchin-item{border-top:1px solid var(--line); padding:12px 14px;}
+.tchin-head{display:flex; align-items:center; gap:6px; font-size:12.5px; flex-wrap:wrap;}
+.tchin-head b{color:#2f6fb0; font-size:13.5px;}
+.tchin-head em{font-style:normal; font-size:11px; color:var(--sub);}
+.tchin-del{margin-left:auto; border:0; background:none; font-family:inherit; font-size:11px; color:#8d887d; cursor:pointer; padding:0;}
+.tchin-link{display:inline-block; margin-top:5px; font-size:12px; color:#1892d6; font-weight:700; text-decoration:none; word-break:break-all;}
+.tchin-link:hover{text-decoration:underline;}
+.tchin-body{margin-top:6px; font-size:13.5px; line-height:1.5; white-space:pre-wrap; word-break:break-word; color:#333;}
+.tchin-cmts{margin-top:8px; background:#f6f9fc; border-radius:8px; padding:6px 9px;}
+.tchin-cmt{display:flex; align-items:baseline; gap:5px; font-size:12px; line-height:1.45; padding:3px 0; border-top:1px dashed #dce6f0; flex-wrap:wrap;}
+.tchin-cmt:first-child{border-top:0;}
+.tchin-cmt b{color:#4a6b88;}
+.tchin-cmt .tc-del{margin-left:auto; border:0; background:none; font-family:inherit; font-size:10.5px; color:#999; cursor:pointer; padding:0;}
+.tchin-cfrm{display:flex; gap:4px; margin-top:6px; flex-wrap:wrap;}
+.tchin-cfrm input{font-family:inherit; font-size:12px; padding:6px 8px; border:1px solid #d0dae5; border-radius:7px; background:#fff; min-width:0;}
+.tchin-cfrm .tc-nm{width:76px; flex:0 0 76px;}
+.tchin-cfrm .tc-pw{width:68px; flex:0 0 68px;}
+.tchin-cfrm .tc-tx{flex:1; min-width:110px;}
+.tchin-cfrm button{border:0; border-radius:7px; background:#2f90c4; color:#fff; font-family:inherit; font-size:12px; font-weight:700; padding:6px 10px; cursor:pointer;}
 .gbrow{display:flex; gap:8px; margin:0; padding:6px 8px; align-items:stretch;}
 .gbav{width:56px; height:100%; min-height:76px; flex:0 0 56px; align-self:stretch; overflow:hidden; background:#fff; border:0; border-radius:0; object-fit:contain; object-position:center center;}
 .gbmain{flex:1; min-width:0; padding:2px 0 0 8px; border-left:1px solid #d8cbb0;}
@@ -363,6 +389,7 @@ a.undchk[aria-disabled="true"]{opacity:.45;}
       <button class="gcell" data-view="photo" aria-pressed="false">사진첩</button>
       <button class="gcell" data-view="board" aria-pressed="false">게시판</button>
       <button class="gcell" data-view="video" aria-pressed="false">동영상</button>
+      <button class="gcell" data-view="tchin" aria-pressed="false" style="grid-column:1/-1;">트친소</button>
     </div>
   </div>
 
@@ -449,6 +476,30 @@ a.undchk[aria-disabled="true"]{opacity:.45;}
         <a class="certbtn" id="certSave" href="#" download="청원인증.png">저장하기</a>
       </div>
       <div class="certcap">사진을 붙이면 검은 줄로 한 줄 쭉 가려 줘요. 원하는 워터마크나 사진을 하나 더 붙이면 가운데에 박혀요. 검은 줄은 위아래로 끌어서 옮길 수 있고, 저장할지는 본인이 정해요.</div>
+    </div>
+  </div>
+
+  <div id="view-tchin" hidden>
+    <div class="backbar"><button class="back" data-view="home">← 처음으로</button></div>
+    <div class="card">
+      <div class="sechead"><h2>트친소</h2><span class="r">자유 홍보 게시판</span></div>
+      <div class="tchin-intro">너의 계정을 홍보해! (트위터·유튜브·인스타 다 환영)</div>
+      <form class="tchin-form" id="tchinForm" autocomplete="off">
+        <div class="tchin-row">
+          <input class="tchin-in" id="tcName" maxlength="16" placeholder="닉네임" required>
+          <input class="tchin-in" id="tcPw" type="password" maxlength="20" placeholder="삭제용 암호" required>
+        </div>
+        <input class="tchin-in" id="tcLink" maxlength="200" placeholder="계정 주소나 @아이디 (예: @minseo__S2)">
+        <div class="tchin-row">
+          <textarea class="tchin-ta" id="tcText" maxlength="300" placeholder="자기소개나 홍보글을 자유롭게 적어 줘!" required></textarea>
+          <button class="tchin-btn" type="submit">올리기</button>
+        </div>
+        <div class="tchin-notice" id="tcNotice" hidden></div>
+      </form>
+    </div>
+    <div class="card">
+      <div class="sechead"><h2>올라온 트친소</h2><span class="r" id="tcCount">0개</span></div>
+      <div id="tchinList"><div class="empty">아직 올라온 트친소가 없어. 첫 번째로 홍보해 봐!</div></div>
     </div>
   </div>
 
@@ -727,7 +778,7 @@ function paintSoon(){
 
 function showView(v){
   VIEW = v;
-  const map = {home:'view-home', prof:'view-prof', board:'view-board', photo:'view-photo', cert:'view-cert', video:'view-video', gbook:'view-gbook'};
+  const map = {home:'view-home', prof:'view-prof', board:'view-board', photo:'view-photo', cert:'view-cert', video:'view-video', gbook:'view-gbook', tchin:'view-tchin'};
   Object.keys(map).forEach(k=>{
     const el = document.getElementById(map[k]);
     if (el) el.hidden = (k!==v);
@@ -1235,6 +1286,159 @@ function maybeAutoCert(){
   cv.addEventListener('pointerdown',function(e){ if(!img) return; cv.setPointerCapture(e.pointerId); move(e); });
   cv.addEventListener('pointermove',function(e){ if(!img) return; if(e.buttons===1) move(e); });
   paint();
+})();
+</script>
+<script>
+(function(){
+  var TC_URL = 'https://mantledb.sh/v2/minseo-cy-tchin-20261225/entries';
+  var ADMIN_HASH = 'b148941d13e823eaa1b35663ff94a9d6fae696a9d0b435c9017e36eb5d119268';
+  var POSTS = [];
+  function esc(s){ return String(s||'').replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function hashStr(s){
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(s||'')))
+      .then(function(buf){ return Array.from(new Uint8Array(buf)).map(function(b){ return b.toString(16).padStart(2,'0'); }).join(''); });
+  }
+  function normLink(raw){
+    var s = String(raw||'').trim();
+    if (!s) return '';
+    if (/^@[A-Za-z0-9_]{1,30}$/.test(s)) return 'https://x.com/' + s.slice(1);
+    if (/^https?:\/\//i.test(s)) return s;
+    if (/^[A-Za-z0-9.-]+\.[A-Za-z]{2,}(\/.*)?$/.test(s)) return 'https://' + s;
+    return '';
+  }
+  function when(ts){
+    var d = new Date(ts||Date.now());
+    var p = function(n){ return n<10?'0'+n:n; };
+    return p(d.getMonth()+1)+'.'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+  }
+  function notice(msg){
+    var n = document.getElementById('tcNotice');
+    if (!n) return;
+    n.textContent = msg; n.hidden = false;
+    clearTimeout(notice._t); notice._t = setTimeout(function(){ n.hidden = true; }, 3500);
+  }
+  function verifyDel(pw, itemHash){
+    return Promise.all([
+      hashStr('tchin-' + String(pw||'').trim()),
+      hashStr('minseo-gb-' + String(pw||'').trim())
+    ]).then(function(hs){
+      return hs[0] === itemHash || hs[1] === ADMIN_HASH;
+    });
+  }
+  function saveRemote(next){
+    return fetch(TC_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({posts:next})})
+      .then(function(r){ if(!r.ok) throw new Error('save'); POSTS = next; render(); });
+  }
+  function load(){
+    fetch(TC_URL, {cache:'no-store'})
+      .then(function(r){ return r.ok ? r.json() : {posts:[]}; })
+      .then(function(d){ POSTS = (d && Array.isArray(d.posts)) ? d.posts : []; render(); })
+      .catch(function(){ POSTS = []; render(); });
+  }
+  window.__tcLoad = load;
+  function render(){
+    var box = document.getElementById('tchinList');
+    var cnt = document.getElementById('tcCount');
+    if (cnt) cnt.textContent = POSTS.length + '개';
+    if (!box) return;
+    if (!POSTS.length){ box.innerHTML = '<div class="empty">아직 올라온 트친소가 없어. 첫 번째로 홍보해 봐!</div>'; return; }
+    var html = '';
+    for (var i=0; i<POSTS.length; i++){
+      var p = POSTS[i];
+      var href = normLink(p.link);
+      var lk = href ? '<a class="tchin-link" href="'+esc(href)+'" target="_blank" rel="noopener">'+esc(p.link)+' ▸</a>' : (p.link ? '<div class="tchin-link" style="color:#666;">'+esc(p.link)+'</div>' : '');
+      var cmts = Array.isArray(p.comments) ? p.comments : [];
+      var ch = '';
+      for (var j=0; j<cmts.length; j++){
+        var c = cmts[j];
+        ch += '<div class="tchin-cmt"><b>'+esc(c.name)+'</b><span>'+esc(c.text)+'</span><button type="button" class="tc-del" data-pid="'+esc(p.id)+'" data-cid="'+esc(c.id)+'">삭제</button></div>';
+      }
+      html += '<div class="tchin-item">'
+        + '<div class="tchin-head"><b>'+esc(p.name)+'</b><em>'+esc(when(p.ts))+'</em><button type="button" class="tchin-del" data-pid="'+esc(p.id)+'">삭제</button></div>'
+        + lk
+        + '<div class="tchin-body">'+esc(p.text)+'</div>'
+        + '<div class="tchin-cmts">' + ch
+        + '<form class="tchin-cfrm" data-pid="'+esc(p.id)+'" autocomplete="off">'
+        + '<input class="tc-nm" name="n" maxlength="14" placeholder="닉네임" required>'
+        + '<input class="tc-tx" name="t" maxlength="160" placeholder="댓글 남기기" required>'
+        + '<input class="tc-pw" name="p" type="password" maxlength="20" placeholder="암호" required>'
+        + '<button type="submit">댓글</button></form></div></div>';
+    }
+    box.innerHTML = html;
+    box.querySelectorAll('.tchin-del').forEach(function(btn){
+      btn.onclick = function(){
+        var pid = this.getAttribute('data-pid');
+        var pw = window.prompt('작성할 때 넣은 암호를 입력해 주세요.');
+        if (pw === null) return;
+        fetch(TC_URL, {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+          var cur = (d && Array.isArray(d.posts)) ? d.posts : [];
+          var target = cur.find(function(x){ return x.id === pid; });
+          if (!target) return;
+          verifyDel(pw, target.delHash).then(function(ok){
+            if (!ok){ notice('암호가 맞지 않아.'); return; }
+            saveRemote(cur.filter(function(x){ return x.id !== pid; })).then(function(){ notice('글을 삭제했어.'); });
+          });
+        }).catch(function(){ notice('잠시 뒤 다시 시도해 줘.'); });
+      };
+    });
+    box.querySelectorAll('.tc-del').forEach(function(btn){
+      btn.onclick = function(){
+        var pid = this.getAttribute('data-pid'), cid = this.getAttribute('data-cid');
+        var pw = window.prompt('댓글 삭제용 암호를 입력해 주세요.');
+        if (pw === null) return;
+        fetch(TC_URL, {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+          var cur = (d && Array.isArray(d.posts)) ? d.posts : [];
+          var target = cur.find(function(x){ return x.id === pid; });
+          var cm = target && (target.comments||[]).find(function(c){ return c.id === cid; });
+          if (!cm) return;
+          verifyDel(pw, cm.delHash).then(function(ok){
+            if (!ok){ notice('암호가 맞지 않아.'); return; }
+            var next = cur.map(function(x){ return x.id===pid ? Object.assign({}, x, {comments:(x.comments||[]).filter(function(c){ return c.id!==cid; })}) : x; });
+            saveRemote(next).then(function(){ notice('댓글을 삭제했어.'); });
+          });
+        }).catch(function(){ notice('잠시 뒤 다시 시도해 줘.'); });
+      };
+    });
+    box.querySelectorAll('.tchin-cfrm').forEach(function(frm){
+      frm.onsubmit = function(ev){
+        ev.preventDefault();
+        var pid = this.getAttribute('data-pid');
+        var nm = this.n.value.trim(), tx = this.t.value.trim(), pw = this.p.value.trim();
+        if (!nm || !tx || !pw) return;
+        hashStr('tchin-' + pw).then(function(h){
+          var c = {id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5), name:nm, text:tx, delHash:h, ts:Date.now()};
+          return fetch(TC_URL, {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+            var cur = (d && Array.isArray(d.posts)) ? d.posts : [];
+            var next = cur.map(function(x){ return x.id===pid ? Object.assign({}, x, {comments:(x.comments||[]).concat([c]).slice(-60)}) : x; });
+            return saveRemote(next);
+          });
+        }).then(function(){ notice('댓글 남겼어!'); }).catch(function(){ notice('잠시 뒤 다시 시도해 줘.'); });
+      };
+    });
+  }
+  var form = document.getElementById('tchinForm');
+  if (form) form.onsubmit = function(ev){
+    ev.preventDefault();
+    var nm = document.getElementById('tcName').value.trim();
+    var pw = document.getElementById('tcPw').value.trim();
+    var lk = document.getElementById('tcLink').value.trim();
+    var tx = document.getElementById('tcText').value.trim();
+    if (!nm || !pw || !tx){ notice('닉네임, 암호, 소개글을 다 적어 줘.'); return; }
+    var btn = form.querySelector('button[type="submit"]'); if (btn) btn.disabled = true;
+    hashStr('tchin-' + pw).then(function(h){
+      var post = {id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), name:nm, link:lk, text:tx, delHash:h, ts:Date.now(), comments:[]};
+      return fetch(TC_URL, {cache:'no-store'}).then(function(r){ return r.ok ? r.json() : {posts:[]}; }).catch(function(){ return {posts:[]}; }).then(function(d){
+        var cur = (d && Array.isArray(d.posts)) ? d.posts : [];
+        return saveRemote([post].concat(cur).slice(0, 120));
+      });
+    }).then(function(){
+      document.getElementById('tcLink').value = '';
+      document.getElementById('tcText').value = '';
+      notice('트친소 올렸어!');
+    }).catch(function(){ notice('잠시 뒤 다시 시도해 줘.'); })
+    .finally(function(){ if (btn) btn.disabled = false; });
+  };
+  load();
 })();
 </script>
 </body>
