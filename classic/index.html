@@ -475,12 +475,12 @@ window.addEventListener('message', function(e){ if (e.data && e.data.__fit) fit(
             <div class="rside">
               <div class="crow">
                 <div style="display:flex;flex-direction:column;">
-                  <span>다이어리 0/64</span>
-                  <span>게시판 0/25</span>
+                  <span id="cntDiary">다이어리 0</span>
+                  <span id="cntBoard">게시판 0</span>
                 </div>
                 <div style="display:flex;flex-direction:column;">
-                  <span>사진첩 0/343</span>
-                  <span>방명록 6/4126</span>
+                  <span id="cntPhoto">사진첩 0</span>
+                  <span id="cntGbook">방명록 0</span>
                 </div>
               </div>
               <div class="jbx">
@@ -1618,7 +1618,7 @@ loadPhotos();
     var spans = document.querySelectorAll('.crow span');
     for (var i=0;i<spans.length;i++){
       if (spans[i].textContent.indexOf('다이어리') === 0){
-        spans[i].textContent = '다이어리 ' + ITEMS.length + '/64';
+        spans[i].textContent = '다이어리 ' + ITEMS.length;
       }
     }
   }
@@ -2088,7 +2088,42 @@ loadPhotos();
           + '<header><h1>📖 민서의 다이어리</h1><span>총 '+items.length+'편 · 출력일 '+now+'</span></header>'
           + body
           + '<script>setTimeout(function(){try{window.print();}catch(e){}},350);<\/script>'
-          + '</body></html>';
+          + '
+<script>
+(function(){
+  function setC(id, lbl, n){
+    var el = document.getElementById(id);
+    if (el) el.textContent = lbl + ' ' + Number(n||0).toLocaleString('ko-KR');
+  }
+  function refreshCounts(){
+    // 게시판: window.initialData.items
+    var bi = (window.initialData && Array.isArray(window.initialData.items)) ? window.initialData.items.length : 0;
+    setC('cntBoard', '게시판', bi);
+    // 사진첩: window.PHOTOS or #photoGrid children
+    var pi = (Array.isArray(window.PHOTOS) && window.PHOTOS.length) ? window.PHOTOS.length
+      : (document.querySelectorAll('#photoGrid .pcard, #photoGrid img').length || 0);
+    setC('cntPhoto', '사진첩', pi);
+    // 다이어리: live mantledb
+    fetch('https://mantledb.sh/v2/minseo-cy-diary-20261226/entries', {cache:'no-store'})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){ if(d && Array.isArray(d.items)) setC('cntDiary', '다이어리', d.items.length); })
+      .catch(function(){});
+    // 방명록: live mantledb
+    fetch('https://mantledb.sh/v2/minseo-cy-gb-20261225/entries', {cache:'no-store'})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){
+        var arr = d && (Array.isArray(d.entries) ? d.entries : (Array.isArray(d.items) ? d.items : (Array.isArray(d) ? d : null)));
+        if (arr) setC('cntGbook', '방명록', arr.length);
+      }).catch(function(){});
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(refreshCounts, 300); });
+  else setTimeout(refreshCounts, 300);
+  setTimeout(refreshCounts, 1200);
+  window.__refreshCounts = refreshCounts;
+})();
+</script>
+
+</body></html>';
         var w = window.open('', '_blank');
         if (!w){ alert('팝업 차단을 풀어 주세요.'); return; }
         w.document.open();
