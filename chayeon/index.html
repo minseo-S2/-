@@ -249,6 +249,10 @@ a.undchk[aria-disabled="true"]{opacity:.45;}
 .gbhead em::after{content:')'; }
 .gbtog{margin-left:auto; border:0; background:none; padding:0; font-family:inherit; font-size:10.5px; color:#6d6a62; cursor:pointer;}
 .gbafter{font-size:10.5px; color:#8d887d;}
+.gbrepbtn{border:0; background:none; padding:0 2px; font-family:inherit; font-size:10.5px; font-weight:700; color:#2f90c4; cursor:pointer;}
+.gbrepbox{display:flex; gap:6px; align-items:center; padding:6px 8px 8px; background:#f8fafc; border-top:1px dashed #d8cbb0;}
+.gbrepin{flex:1; min-width:0; font-family:inherit; font-size:13px; padding:7px 10px; border:1px solid #d0dae5; border-radius:8px; background:#fff; color:#333;}
+.gbrepsave{flex:0 0 auto; border:0; border-radius:8px; background:var(--blue); color:#fff; font-family:inherit; font-size:12px; font-weight:700; padding:7px 11px; cursor:pointer;}
 .gbrow{display:flex; gap:8px; margin:0; padding:6px 8px; align-items:stretch;}
 .gbav{width:56px; height:100%; min-height:76px; flex:0 0 56px; align-self:stretch; overflow:hidden; background:#fff; border:0; border-radius:0; object-fit:contain; object-position:center center;}
 .gbmain{flex:1; min-width:0; padding:2px 0 0 8px; border-left:1px solid #d8cbb0;}
@@ -814,7 +818,7 @@ function renderGB(){
     const e = GB[i];
     const av = e.photo ? esc(e.photo) : GB_DEF[e.gender==='m'?'m':'f'];
     html += '<div class="gbitem" data-id="'+esc(e.id)+'">'
-      + '<div class="gbhead"><span class="gbno">NO.'+(GB.length-i)+'</span><b>'+esc(e.name||'이름 없음')+'</b><em>'+esc(gbWhen(e.ts))+'</em><span class="gbafter">삭제 | 신고</span></div>'
+      + '<div class="gbhead"><span class="gbno">NO.'+(GB.length-i)+'</span><b>'+esc(e.name||'이름 없음')+'</b><em>'+esc(gbWhen(e.ts))+'</em><span class="gbafter"><button type="button" class="gbrepbtn" data-id="'+esc(e.id)+'">답글</button> | 삭제 | 신고</span></div>'
       + '<div class="gbrow">'
       + '<img class="gbav" src="'+av+'" alt="">'
       + '<div class="gbmain">'
@@ -823,9 +827,30 @@ function renderGB(){
     if (e.reply){
       html += '<div class="gbreply"><b>민서</b>'+esc(e.reply)+'</div>';
     }
+    html += '<div class="gbrepbox" data-for="'+esc(e.id)+'" hidden><input class="gbrepin" type="text" maxlength="120" placeholder="민서 답글 입력" value="'+esc(e.reply||'')+'"><button type="button" class="gbrepsave" data-id="'+esc(e.id)+'">저장</button></div>';
     html += '</div>';
   }
   box.innerHTML = html;
+  var rbs = box.querySelectorAll('.gbrepbtn');
+  for (var ri=0; ri<rbs.length; ri++){
+    rbs[ri].onclick = function(){
+      var id = this.getAttribute('data-id');
+      var bx = box.querySelector('.gbrepbox[data-for="'+id+'"]');
+      if (!bx) return;
+      bx.hidden = !bx.hidden;
+      if (!bx.hidden){ var inp = bx.querySelector('.gbrepin'); if (inp) inp.focus(); }
+    };
+  }
+  var rsv = box.querySelectorAll('.gbrepsave');
+  for (var si=0; si<rsv.length; si++){
+    rsv[si].onclick = function(){
+      var id = this.getAttribute('data-id');
+      var bx = box.querySelector('.gbrepbox[data-for="'+id+'"]');
+      var inp = bx && bx.querySelector('.gbrepin');
+      if (!inp) return;
+      replyGB(id, inp.value.trim());
+    };
+  }
 }
 const GB_REMOTE = 'https://mantledb.sh/v2/minseo-cy-gb-20261225/entries';
 function mergeGB(remote){
@@ -848,8 +873,22 @@ function loadGB(){
     .catch(()=>{ GB = mergeGB([]); renderGB(); });
 }
 function replyGB(id, text){
-  fetch('api/guestbook/reply', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id:id, reply:text})})
-    .then(r=>r.json()).then(d=>{ if (d && d.entries){ GB = d.entries; renderGB(); } }).catch(()=>{});
+  fetch(GB_REMOTE, {cache:'no-store'})
+    .then(r=>r.ok?r.json():{entries:[]})
+    .catch(()=>({entries:[]}))
+    .then(d=>{
+      const cur = (d && Array.isArray(d.entries)) ? d.entries : [];
+      let found = false;
+      const next = cur.map(e=>{ if (e && e.id === id){ found = true; return Object.assign({}, e, {reply:text}); } return e; });
+      if (!found){
+        gbNotice('기본 환영글은 여기서 답글 저장이 안 돼.');
+        return null;
+      }
+      return fetch(GB_REMOTE, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({entries:next})})
+        .then(r=>{ if(!r.ok) throw new Error('save'); return next; });
+    })
+    .then(next=>{ if (next){ GB = mergeGB(next); renderGB(); gbNotice('답글 저장했어!'); } })
+    .catch(()=>{ gbNotice('잠시 뒤 다시 시도해 줘!'); });
 }
 function shrinkPhoto(file, cb){
   const fr = new FileReader();

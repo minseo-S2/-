@@ -191,6 +191,10 @@ html.land .rmtip::after{left:-3.2px; border-width:2.3px 3.5px 2.3px 0;}
 .gtop b{font-size:5px; font-size:5px; color:#3d3323; font-weight:700;}
 .gtop em{font-style:normal; color:#8f8370; font-size:4px;}
 .gtop .gact{margin-left:auto;}
+.gbrepbtn{border:0; background:none; padding:0; font-family:inherit; font-size:4.2px; font-weight:700; color:#2f90c4; cursor:pointer;}
+.gbrepbox{display:flex; gap:2px; align-items:center; padding:2px 3px; background:#f8fafc; border-top:1px dashed #d8cbb0;}
+.gbrepin{flex:1; min-width:0; font-family:inherit; font-size:5px; padding:2px 3px; border:1px solid #d0dae5; background:#fff; color:#333;}
+.gbrepsave{flex:0 0 auto; border:0; background:#2f90c4; color:#fff; font-family:inherit; font-size:4.5px; font-weight:700; padding:2px 4px; cursor:pointer;}
 .grtog{border:0; background:none; padding:0; font-family:inherit; font-size:4px; color:#8b7a58; cursor:pointer; text-decoration:underline;}
 .gmain{display:flex; gap:2px; padding:5px 5px 4px; align-items:center;}
 .gav{width:40px; height:100%; min-height:76px; flex:0 0 40px; align-self:stretch; object-fit:contain; object-position:center center; background:#fff; border:0; display:block;}
@@ -699,16 +703,52 @@ fit();
       var no=GB.length-i;
       var av = e.photo ? esc(e.photo) : ('avatars/guest_'+(e.gender==='m'?'m':'f')+'.png');
       html += '<div class="gitem" data-id="'+esc(e.id)+'">'
-        + '<div class="gtop"><span class="gno">NO.'+no+'</span><span class="gcy">cy</span><b>'+esc(e.name||'이름 없음')+'</b><em>('+esc(when(e.ts))+')</em><span class="gact">삭제 | 신고</span></div>'
+        + '<div class="gtop"><span class="gno">NO.'+no+'</span><span class="gcy">cy</span><b>'+esc(e.name||'이름 없음')+'</b><em>('+esc(when(e.ts))+')</em><span class="gact"><button type="button" class="gbrepbtn" data-id="'+esc(e.id)+'">답글</button> | 삭제 | 신고</span></div>'
         + '<div class="gmain">'
         + '<img class="gav" src="'+av+'" alt="">'
         + '<div class="gbody">'
         + '<div class="gmsg">'+gbt(e.text||'')+'</div>'
         + '</div></div>'
         + (e.reply ? '<div class="greply"><b>민서</b>'+esc(e.reply)+'</div>' : '')
+        + '<div class="gbrepbox" data-for="'+esc(e.id)+'" hidden><input class="gbrepin" type="text" maxlength="120" placeholder="민서 답글 입력" value="'+esc(e.reply||'')+'"><button type="button" class="gbrepsave" data-id="'+esc(e.id)+'">저장</button></div>'
         + '</div>';
     }
     list.innerHTML=html;
+    var rbs=list.querySelectorAll('.gbrepbtn');
+    for(var ri=0;ri<rbs.length;ri++){
+      rbs[ri].onclick=function(){
+        var id=this.getAttribute('data-id');
+        var bx=list.querySelector('.gbrepbox[data-for="'+id+'"]');
+        if(!bx) return;
+        bx.hidden=!bx.hidden;
+        if(!bx.hidden){ var inp=bx.querySelector('.gbrepin'); if(inp) inp.focus(); }
+      };
+    }
+    var rsv=list.querySelectorAll('.gbrepsave');
+    for(var si=0;si<rsv.length;si++){
+      rsv[si].onclick=function(){
+        var id=this.getAttribute('data-id');
+        var bx=list.querySelector('.gbrepbox[data-for="'+id+'"]');
+        var inp=bx&&bx.querySelector('.gbrepin');
+        if(!inp) return;
+        saveReply(id, inp.value.trim());
+      };
+    }
+  }
+  function saveReply(id, text){
+    fetch(GB_REMOTE, {cache:'no-store'})
+      .then(function(r){ return r.ok ? r.json() : {entries:[]}; })
+      .catch(function(){ return {entries:[]}; })
+      .then(function(d){
+        var cur = (d && Array.isArray(d.entries)) ? d.entries : [];
+        var found = false;
+        var next = cur.map(function(e){ if(e && e.id === id){ found = true; return Object.assign({}, e, {reply:text}); } return e; });
+        if(!found){ gbNoticeB('기본 환영글은 여기서 답글 저장이 안 돼.'); return null; }
+        return fetch(GB_REMOTE, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({entries:next})})
+          .then(function(r){ if(!r.ok) throw new Error('save'); return next; });
+      })
+      .then(function(next){ if(next){ GB = mergeGB(next); render(); gbNoticeB('답글 저장했어!'); } })
+      .catch(function(){ gbNoticeB('잠시 뒤 다시 시도해 줘!'); });
   }
   var GB_REMOTE = 'https://mantledb.sh/v2/minseo-cy-gb-20261225/entries';
   function mergeGB(remote){
