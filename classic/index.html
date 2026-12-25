@@ -216,6 +216,9 @@ html.land .rmtip::after{left:-3.2px; border-width:2.3px 3.5px 2.3px 0;}
 .tchin-plbl{flex:0 0 auto; border:1px solid #ccc; background:#f5f9fc; color:#4a6b88; font-size:4.5px; font-weight:700; padding:2px 4px; cursor:pointer; white-space:nowrap;}
 .tchin-plbl.on{background:#e6f4ff; border-color:#2f90c4; color:#2f6fb0;}
 .tchin-img{display:block; max-width:100%; max-height:110px; margin-top:2px; border:1px solid #ddd;}
+.tchin-links{display:flex; flex-direction:column; gap:2px;}
+.tchin-lklist{display:flex; flex-wrap:wrap; gap:2px; margin:1px 0 2px;}
+.tchin-lklist .tchin-link{display:inline-flex; align-items:center; padding:1px 4px; background:#f0f6fc; border:1px solid #cde0f2; border-radius:4px; font-size:4.2px; font-weight:700; color:#2f6fb0; text-decoration:none; word-break:break-all;}
 .tchin-link{display:inline-block; margin-top:2px; font-size:4.5px; color:#1892d6; text-decoration:none; word-break:break-all;}
 .tchin-body{margin-top:2px; font-size:4.8px; line-height:1.45; white-space:pre-wrap; word-break:break-word;}
 .tchin-cmts{margin-top:2px; background:#f4f7fb; padding:2px 3px; border-radius:2px;}
@@ -545,9 +548,12 @@ setInterval(function(){ fit(); }, 500);
                 <input class="tchin-in" id="tcName" maxlength="16" placeholder="닉네임" required>
                 <input class="tchin-in" id="tcPw" type="password" maxlength="20" placeholder="수정·삭제 암호" required>
               </div>
-              <div class="tchin-row">
-                <input class="tchin-in" id="tcLink" maxlength="200" placeholder="계정 주소나 @아이디 (예: @minseo__S2)">
-                <label class="tchin-plbl" id="tcPhotoLbl">사진<input type="file" id="tcPhoto" accept="image/*" hidden></label>
+              <div class="tchin-links" id="tcLinksBox">
+                <div class="tchin-row">
+                  <input class="tchin-in tc-lk-in" maxlength="200" placeholder="홍보 링크나 @아이디 (예: @minseo__S2)">
+                  <button type="button" class="tchin-plbl" id="tcAddLink" title="링크 추가">+</button>
+                  <label class="tchin-plbl" id="tcPhotoLbl">사진<input type="file" id="tcPhoto" accept="image/*" hidden></label>
+                </div>
               </div>
               <div id="tcPrev" hidden style="display:flex;align-items:center;gap:3px;font-size:4.2px;color:#555;"><img id="tcPrevImg" alt="" style="max-height:26px;border:1px solid #ccc;"><button type="button" id="tcPrevClear" style="border:0;background:none;color:#888;cursor:pointer;font-size:4.2px;">빼기</button></div>
               <div class="tchin-row">
@@ -824,7 +830,10 @@ function fitRows(){
           var bx=list.querySelector('.gbrepbox[data-for="'+id+'"]');
           if(!bx) return;
           bx.hidden=!bx.hidden;
-          if(!bx.hidden){ var inp=bx.querySelector('.gbrepin'); if(inp) inp.focus(); }
+          if(!bx.hidden){
+            var inp=bx.querySelector('.gbrepin');
+            setTimeout(function(){ try{ bx.scrollIntoView({block:'center', behavior:'smooth'}); }catch(_){} if(inp){ try{ inp.focus({preventScroll:true}); }catch(_){ inp.focus(); } } }, 120);
+          }
         };
         if(IS_OWNER){ openBox(); return; }
         var pw=window.prompt('운영자만 답글을 쓸 수 있어요.\n비밀번호를 입력해 주세요.');
@@ -847,7 +856,10 @@ function fitRows(){
           var bx=list.querySelector('.gbrepbox[data-edit="'+id+'"]');
           if(!bx) return;
           bx.hidden=!bx.hidden;
-          if(!bx.hidden){ var inp=bx.querySelector('.gbrepin'); if(inp) inp.focus(); }
+          if(!bx.hidden){
+            var inp=bx.querySelector('.gbrepin');
+            setTimeout(function(){ try{ bx.scrollIntoView({block:'center', behavior:'smooth'}); }catch(_){} if(inp){ try{ inp.focus({preventScroll:true}); }catch(_){ inp.focus(); } } }, 120);
+          }
         });
       };
     });
@@ -1278,8 +1290,14 @@ loadPhotos();
     var html = '';
     for (var i=0; i<POSTS.length; i++){
       var p = POSTS[i];
-      var href = normLink(p.link);
-      var lk = href ? '<a class="tchin-link" href="'+esc(href)+'" target="_blank" rel="noopener">'+esc(p.link)+' ▸</a>' : (p.link ? '<div class="tchin-link" style="color:#666;">'+esc(p.link)+'</div>' : '');
+      var lks = (Array.isArray(p.links) && p.links.length) ? p.links : (p.link ? [p.link] : []);
+      var lk = '';
+      if (lks.length){
+        lk = '<div class="tchin-lklist">' + lks.map(function(raw){
+          var h = normLink(raw);
+          return h ? '<a class="tchin-link" href="'+esc(h)+'" target="_blank" rel="noopener">'+esc(raw)+' ▸</a>' : '<span class="tchin-link" style="color:#666;">'+esc(raw)+'</span>';
+        }).join('') + '</div>';
+      }
       var cmts = Array.isArray(p.comments) ? p.comments : [];
       var ch = '';
       for (var j=0; j<cmts.length; j++){
@@ -1401,23 +1419,35 @@ loadPhotos();
   if (tcPvClr) tcPvClr.onclick = function(){
     TC_PHOTO = ''; if (tcPh) tcPh.value = ''; if (tcPv) tcPv.hidden = true; if (tcLbl) tcLbl.classList.remove('on');
   };
+  var tcLinksBox = document.getElementById('tcLinksBox'), tcAddLink = document.getElementById('tcAddLink');
+  if (tcAddLink && tcLinksBox) tcAddLink.onclick = function(){
+    var cnt = tcLinksBox.querySelectorAll('.tc-lk-in').length;
+    if (cnt >= 5){ notice('링크는 최대 5개까지 넣을 수 있어.'); return; }
+    var row = document.createElement('div');
+    row.className = 'tchin-row tc-lk-extra';
+    row.innerHTML = '<input class="tchin-in tc-lk-in" maxlength="200" placeholder="추가 홍보 링크나 @아이디"><button type="button" class="tchin-plbl tc-lk-rm">−</button>';
+    row.querySelector('.tc-lk-rm').onclick = function(){ row.remove(); };
+    tcLinksBox.appendChild(row);
+  };
   var form = document.getElementById('tchinForm');
   if (form) form.onsubmit = function(ev){
     ev.preventDefault();
     var nm = document.getElementById('tcName').value.trim();
     var pw = document.getElementById('tcPw').value.trim();
-    var lk = document.getElementById('tcLink').value.trim();
+    var lks = Array.from(form.querySelectorAll('.tc-lk-in')).map(function(el){ return el.value.trim(); }).filter(Boolean);
+    var lk = lks[0] || '';
     var tx = document.getElementById('tcText').value.trim();
     if (!nm || !pw || !tx){ notice('닉네임, 암호, 소개글을 다 적어 줘.'); return; }
     var btn = form.querySelector('button[type="submit"]'); if (btn) btn.disabled = true;
     hashStr('tchin-' + pw).then(function(h){
-      var post = {id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), name:nm, link:lk, text:tx, photo:TC_PHOTO||'', delHash:h, ts:Date.now(), comments:[]};
+      var post = {id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), name:nm, link:lk, links:lks, text:tx, photo:TC_PHOTO||'', delHash:h, ts:Date.now(), comments:[]};
       return fetch(TC_URL, {cache:'no-store'}).then(function(r){ return r.ok ? r.json() : {posts:[]}; }).catch(function(){ return {posts:[]}; }).then(function(d){
         var cur = (d && Array.isArray(d.posts)) ? d.posts : [];
         return saveRemote([post].concat(cur).slice(0, 120));
       });
     }).then(function(){
-      document.getElementById('tcLink').value = '';
+      form.querySelectorAll('.tc-lk-extra').forEach(function(el){ el.remove(); });
+      var firstLk = form.querySelector('.tc-lk-in'); if (firstLk) firstLk.value = '';
       document.getElementById('tcText').value = '';
       TC_PHOTO = ''; if (tcPh) tcPh.value = ''; if (tcPv) tcPv.hidden = true; if (tcLbl) tcLbl.classList.remove('on');
       notice('트친소 올렸어!');
