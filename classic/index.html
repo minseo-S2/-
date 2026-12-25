@@ -85,8 +85,9 @@ body{font-family:"Galmuri11","Apple SD Gothic Neo",sans-serif; -webkit-text-size
 .vscroll .up{top:0;} .vscroll .dn{bottom:0;}
 .vscroll .th{position:absolute; left:1px; right:1px; top:9px; height:30%; background:#e2e2de; border:1px solid #d3d3ce; cursor:grab; touch-action:none;}
 
-.news{display:grid; grid-template-columns:minmax(0,1fr) 79px; column-gap:5px;}
-.hblue{font-size:5px; color:#2f90c4; font-weight:700; margin:1px 0 2px;}
+.news{display:grid; grid-template-columns:minmax(0,1fr) 94px; column-gap:8px; align-items:start;}
+.news > div:first-child{min-width:0; overflow:hidden;}
+.hblue{font-size:5px; color:#2f90c4; font-weight:700; margin:1px 0 2px; white-space:nowrap; overflow:hidden;}
 .nline{display:flex; align-items:center; gap:2px; font-size:5px; color:#4a4a4a; line-height:2.05; white-space:nowrap; overflow:hidden;}
 .tag{font-size:4px; color:#fff; background:#d94a42; padding:0 1px; line-height:6px; border-radius:1px; flex:0 0 auto;}
 .tag.b{background:#d94a42;}
@@ -385,7 +386,7 @@ setInterval(function(){ fit(); }, 500);
         <div class="leftcard">
           <div class="todayis">
             <span>TODAY IS..</span><span class="fk">🌹</span>
-            <span class="nick">쌩록</span><span class="drop">▾</span>
+            <span class="nick">행복</span><span class="drop">▾</span>
           </div>
           <div class="avbox"><img src="avatar.png" alt="민서"></div>
           <div class="tagline"><span class="deco">˚₊‧꒰ა ♡ ໒꒱ ‧₊˚</span><span>혼ㅈr え占<span class="p">ㅇ</span>ㅏ온 밤들<span class="p">ㅇ</span>ㅣ</span><span>누군가의 낮<span class="p">ㅇ</span>ㅣ 될 때ㄲㅏ즤,</span><span>우린 <span class="p">ㅇ</span>ㅏ직 목소ㄹ<span class="p">ㅣ</span>를 냅ㄴ<span class="p">ㅣ</span>ㄷr.</span><span class="em">ㅎ占께 청원ṑΗ요. ♡</span><span class="deco">⋆｡°✩ ₊˚⊹♡</span></div>
