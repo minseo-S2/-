@@ -818,7 +818,7 @@ function renderGB(){
     const e = GB[i];
     const av = e.photo ? esc(e.photo) : GB_DEF[e.gender==='m'?'m':'f'];
     html += '<div class="gbitem" data-id="'+esc(e.id)+'">'
-      + '<div class="gbhead"><span class="gbno">NO.'+(GB.length-i)+'</span><b>'+esc(e.name||'이름 없음')+'</b><em>'+esc(gbWhen(e.ts))+'</em><span class="gbafter"><button type="button" class="gbrepbtn" data-id="'+esc(e.id)+'">답글</button> | 삭제 | 신고</span></div>'
+      + '<div class="gbhead"><span class="gbno">NO.'+(GB.length-i)+'</span><b>'+esc(e.name||'이름 없음')+'</b><em>'+esc(gbWhen(e.ts))+'</em><span class="gbafter">'+(IS_OWNER ? '<button type="button" class="gbrepbtn" data-id="'+esc(e.id)+'">답글</button> | ' : '')+'삭제 | 신고</span></div>'
       + '<div class="gbrow">'
       + '<img class="gbav" src="'+av+'" alt="">'
       + '<div class="gbmain">'
@@ -827,7 +827,9 @@ function renderGB(){
     if (e.reply){
       html += '<div class="gbreply"><b>민서</b>'+esc(e.reply)+'</div>';
     }
-    html += '<div class="gbrepbox" data-for="'+esc(e.id)+'" hidden><input class="gbrepin" type="text" maxlength="120" placeholder="민서 답글 입력" value="'+esc(e.reply||'')+'"><button type="button" class="gbrepsave" data-id="'+esc(e.id)+'">저장</button></div>';
+    if (IS_OWNER){
+      html += '<div class="gbrepbox" data-for="'+esc(e.id)+'" hidden><input class="gbrepin" type="text" maxlength="120" placeholder="민서 답글 입력" value="'+esc(e.reply||'')+'"><button type="button" class="gbrepsave" data-id="'+esc(e.id)+'">저장</button></div>';
+    }
     html += '</div>';
   }
   box.innerHTML = html;
@@ -853,6 +855,11 @@ function renderGB(){
   }
 }
 const GB_REMOTE = 'https://mantledb.sh/v2/minseo-cy-gb-20261225/entries';
+let IS_OWNER = false;
+try{
+  if (/[?&]owner=ms251225\b/.test(location.search)) localStorage.setItem('mh_owner_v1','1');
+  IS_OWNER = localStorage.getItem('mh_owner_v1') === '1';
+}catch(e){}
 function mergeGB(remote){
   const base = Array.isArray(window.__GB) ? window.__GB : [];
   const seen = {};

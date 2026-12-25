@@ -703,14 +703,14 @@ fit();
       var no=GB.length-i;
       var av = e.photo ? esc(e.photo) : ('avatars/guest_'+(e.gender==='m'?'m':'f')+'.png');
       html += '<div class="gitem" data-id="'+esc(e.id)+'">'
-        + '<div class="gtop"><span class="gno">NO.'+no+'</span><span class="gcy">cy</span><b>'+esc(e.name||'이름 없음')+'</b><em>('+esc(when(e.ts))+')</em><span class="gact"><button type="button" class="gbrepbtn" data-id="'+esc(e.id)+'">답글</button> | 삭제 | 신고</span></div>'
+        + '<div class="gtop"><span class="gno">NO.'+no+'</span><span class="gcy">cy</span><b>'+esc(e.name||'이름 없음')+'</b><em>('+esc(when(e.ts))+')</em><span class="gact">'+(IS_OWNER ? '<button type="button" class="gbrepbtn" data-id="'+esc(e.id)+'">답글</button> | ' : '')+'삭제 | 신고</span></div>'
         + '<div class="gmain">'
         + '<img class="gav" src="'+av+'" alt="">'
         + '<div class="gbody">'
         + '<div class="gmsg">'+gbt(e.text||'')+'</div>'
         + '</div></div>'
         + (e.reply ? '<div class="greply"><b>민서</b>'+esc(e.reply)+'</div>' : '')
-        + '<div class="gbrepbox" data-for="'+esc(e.id)+'" hidden><input class="gbrepin" type="text" maxlength="120" placeholder="민서 답글 입력" value="'+esc(e.reply||'')+'"><button type="button" class="gbrepsave" data-id="'+esc(e.id)+'">저장</button></div>'
+        + (IS_OWNER ? '<div class="gbrepbox" data-for="'+esc(e.id)+'" hidden><input class="gbrepin" type="text" maxlength="120" placeholder="민서 답글 입력" value="'+esc(e.reply||'')+'"><button type="button" class="gbrepsave" data-id="'+esc(e.id)+'">저장</button></div>' : '')
         + '</div>';
     }
     list.innerHTML=html;
@@ -751,6 +751,11 @@ fit();
       .catch(function(){ gbNoticeB('잠시 뒤 다시 시도해 줘!'); });
   }
   var GB_REMOTE = 'https://mantledb.sh/v2/minseo-cy-gb-20261225/entries';
+  var IS_OWNER = false;
+  try{
+    if (/[?&]owner=ms251225\b/.test(location.search)) localStorage.setItem('mh_owner_v1','1');
+    IS_OWNER = localStorage.getItem('mh_owner_v1') === '1';
+  }catch(e){}
   function mergeGB(remote){
     var base = Array.isArray(window.__GB) ? window.__GB : [];
     var seen = {}, out = [];
