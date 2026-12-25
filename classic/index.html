@@ -356,6 +356,27 @@ html.land .roombox img{width:100%; height:auto; max-height:none; display:block;}
 .dyfoot{display:flex;justify-content:flex-end;gap:3px;padding:0 4px 3px;}
 .dyempty{text-align:center;font-size:5px;color:#868e96;padding:14px 4px;border:1px dashed #d6dde5;border-radius:2px;background:#fafbfc;}
 
+
+.pfeditbar{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:4px;font-size:11px;color:#5aa7cb;}
+.pfchip{display:inline-flex;align-items:center;gap:3px;border:1px solid #d5e3ee;background:#f4f9fd;color:#2c6ea6;border-radius:99px;padding:1px 6px;font-size:11px;font-weight:700;}
+.pfedbtn{border:1px solid #d5e3ee;background:#fff;color:#6c757d;border-radius:4px;padding:1px 5px;font-size:10px;cursor:pointer;font-family:inherit;}
+.pfmodal{position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;}
+.pfmodal[hidden]{display:none !important;}
+.pfbox{width:100%;max-width:340px;background:#fff;border:1px solid #c5d6e6;border-radius:10px;padding:14px;box-shadow:0 8px 28px rgba(0,0,0,.22);font-family:"Galmuri11","Apple SD Gothic Neo",sans-serif;}
+.pfbox h3{margin:0 0 10px;font-size:14px;color:#2c6ea6;display:flex;align-items:center;justify-content:space-between;}
+.pfbox label{display:block;font-size:11px;font-weight:700;color:#495057;margin:8px 0 4px;}
+.pfmoods{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;}
+.pfmood{border:1px solid #d2dde8;background:#f7fafd;border-radius:6px;padding:4px 6px;font-size:11px;cursor:pointer;font-family:inherit;color:#333;}
+.pfmood.on{background:#2b7cd3;border-color:#2b7cd3;color:#fff;}
+.pfin,.pfta{width:100%;border:1px solid #c8d2dc;border-radius:6px;padding:7px 8px;font-size:12px;font-family:inherit;color:#222;background:#fff;}
+.pfta{min-height:76px;resize:vertical;line-height:1.5;}
+.pfmsg{font-size:11px;color:#2b7cd3;min-height:15px;margin-top:6px;}
+.pfacts{display:flex;justify-content:flex-end;gap:6px;margin-top:10px;}
+.pfacts button{border:1px solid #c5d6e6;background:#f3f9fd;color:#2c6ea6;border-radius:6px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;}
+.pfacts button.pri{background:#2b7cd3;border-color:#2b7cd3;color:#fff;}
+.todayis{cursor:pointer;}
+.editrow .pfedittrigger{cursor:pointer;}
+
 </style>
 <div id="lightbox"><img src="" alt=""><div class="lclose">닫기</div></div>
 <script>
@@ -1694,6 +1715,149 @@ loadPhotos();
     load();
   }
   window.__dyLoad = load;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
+  else wire();
+})();
+</script>
+
+
+<div class="pfmodal" id="pfModal" hidden>
+  <div class="pfbox">
+    <h3><span>✨ TODAY IS · 상태메시지 수정</span><button type="button" id="pfClose" class="pfedbtn">✕</button></h3>
+    <label>오늘 감정 · 이모지</label>
+    <div class="pfmoods" id="pfMoods"></div>
+    <div style="display:flex;gap:6px;">
+      <input class="pfin" id="pfEmoji" maxlength="4" style="max-width:56px;text-align:center;" placeholder="🌹">
+      <input class="pfin" id="pfMoodText" maxlength="10" placeholder="감정 (예: 행복)">
+    </div>
+    <label>상태메시지 (비워 두면 기본 문구 유지)</label>
+    <textarea class="pfta" id="pfStatusText" maxlength="300" placeholder="화면에 띄울 상태메시지 (엔터로 줄바꿈)"></textarea>
+    <div id="pfPwWrap">
+      <label>민서 암호</label>
+      <input class="pfin" id="pfPw" type="password" autocomplete="new-password" placeholder="민서 암호 입력">
+    </div>
+    <div class="pfmsg" id="pfMsg"></div>
+    <div class="pfacts">
+      <button type="button" id="pfCancel">취소</button>
+      <button type="button" class="pri" id="pfSave">저장</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var PF_URL = 'https://mantledb.sh/v2/minseo-cy-profile-20261226/state';
+  var OWNER_HASH = 'b148941d13e823eaa1b35663ff94a9d6fae696a9d0b435c9017e36eb5d119268';
+  var MOODS = [
+    ['🌹','행복'],['🔥','화력'],['😊','기쁨'],['✨','설렘'],['🤍','평온'],
+    ['😭','슬픔'],['😤','분노'],['🥲','씁쓸'],['😴','피곤'],['💪','투지']
+  ];
+  var CUR = {emoji:'🌹', mood:'행복', msg:''};
+  function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function isOwner(){ try{ return localStorage.getItem('mh_owner_v1') === OWNER_HASH; }catch(e){ return false; } }
+  function sha(s){
+    var b = new TextEncoder().encode(s);
+    return crypto.subtle.digest('SHA-256', b).then(function(buf){
+      var a=new Uint8Array(buf), h='';
+      for(var i=0;i<a.length;i++) h+=('0'+a[i].toString(16)).slice(-2);
+      return h;
+    });
+  }
+  function checkPw(pw){
+    return sha('minseo-gb-' + String(pw||'').trim()).then(function(h){
+      if (h === OWNER_HASH){
+        try{ localStorage.setItem('mh_owner_v1', OWNER_HASH); }catch(e){}
+        return true;
+      }
+      return false;
+    });
+  }
+  function applyUI(){
+    // Classic TODAY IS..
+    var fk = document.querySelector('.todayis .fk');
+    var nk = document.querySelector('.todayis .nick');
+    if (fk) fk.textContent = CUR.emoji || '🌹';
+    if (nk) nk.textContent = CUR.mood || '행복';
+    // Chayeon TODAY IS.. chip
+    var ce = document.getElementById('cyTodayMood');
+    if (ce) ce.textContent = (CUR.emoji || '🌹') + ' ' + (CUR.mood || '행복');
+    // Status message (only overwrite default poetic text when msg is non-empty)
+    if (CUR.msg && String(CUR.msg).trim()){
+      var lines = String(CUR.msg).trim().split(/\r?\n/).map(esc);
+      var tl = document.querySelector('.tagline');
+      if (tl) tl.innerHTML = lines.map(function(l){ return '<span>'+l+'</span>'; }).join('');
+      var pm = document.getElementById('poem');
+      if (pm) pm.innerHTML = lines.join('<br>');
+    }
+  }
+  function load(){
+    fetch(PF_URL, {cache:'no-store'})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){
+        if (d && typeof d === 'object'){
+          CUR = {emoji: d.emoji||'🌹', mood: d.mood||'행복', msg: d.msg||''};
+          applyUI();
+        }
+      }).catch(function(){});
+  }
+  function openModal(){
+    var m = document.getElementById('pfModal');
+    if (!m) return;
+    document.getElementById('pfEmoji').value = CUR.emoji || '🌹';
+    document.getElementById('pfMoodText').value = CUR.mood || '행복';
+    document.getElementById('pfStatusText').value = CUR.msg || '';
+    document.getElementById('pfPw').value = '';
+    document.getElementById('pfPwWrap').style.display = isOwner() ? 'none' : 'block';
+    document.getElementById('pfMsg').textContent = isOwner() ? '민서 인증됨 · 바로 저장할 수 있어요' : '';
+    var box = document.getElementById('pfMoods');
+    box.innerHTML = MOODS.map(function(p){
+      var on = (p[0]===CUR.emoji && p[1]===CUR.mood) ? ' on' : '';
+      return '<button type="button" class="pfmood'+on+'" data-e="'+esc(p[0])+'" data-m="'+esc(p[1])+'">'+esc(p[0])+' '+esc(p[1])+'</button>';
+    }).join('');
+    var btns = box.querySelectorAll('.pfmood');
+    for (var i=0;i<btns.length;i++){
+      btns[i].onclick = function(){
+        for (var j=0;j<btns.length;j++) btns[j].classList.remove('on');
+        this.classList.add('on');
+        document.getElementById('pfEmoji').value = this.getAttribute('data-e');
+        document.getElementById('pfMoodText').value = this.getAttribute('data-m');
+      };
+    }
+    m.hidden = false;
+  }
+  function closeModal(){
+    var m = document.getElementById('pfModal');
+    if (m) m.hidden = true;
+  }
+  function wire(){
+    var ti = document.querySelector('.todayis');
+    if (ti) { ti.title = 'TODAY IS.. 수정 (민서 전용)'; ti.addEventListener('click', openModal); }
+    var er = document.querySelector('.editrow');
+    if (er) { er.title = '상태메시지 수정 (민서 전용)'; er.addEventListener('click', openModal); }
+    var cb = document.getElementById('cyMoodBtn');
+    if (cb) cb.addEventListener('click', openModal);
+    var cl = document.getElementById('pfClose'); if (cl) cl.onclick = closeModal;
+    var cn = document.getElementById('pfCancel'); if (cn) cn.onclick = closeModal;
+    var sv = document.getElementById('pfSave');
+    if (sv){
+      sv.onclick = function(){
+        var em = String(document.getElementById('pfEmoji').value||'🌹').trim() || '🌹';
+        var md = String(document.getElementById('pfMoodText').value||'행복').trim() || '행복';
+        var ms = String(document.getElementById('pfStatusText').value||'').trim();
+        var pw = String((document.getElementById('pfPw')||{}).value||'');
+        var proceed = isOwner() ? Promise.resolve(true) : checkPw(pw);
+        sv.disabled = true;
+        proceed.then(function(ok){
+          if (!ok){ document.getElementById('pfMsg').textContent = '민서 암호가 맞지 않아요.'; return; }
+          var next = {emoji:em, mood:md, msg:ms, ts:Date.now()};
+          return fetch(PF_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(next)})
+            .then(function(r){ if(!r.ok) throw new Error('save'); CUR = next; applyUI(); closeModal(); });
+        }).catch(function(){
+          document.getElementById('pfMsg').textContent = '잠시 뒤 다시 시도해 주세요.';
+        }).finally(function(){ sv.disabled = false; });
+      };
+    }
+    load();
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
   else wire();
 })();
