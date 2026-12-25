@@ -703,8 +703,8 @@ fit();
   }
   renderBoard(D.items || []);
   function show(v){
-    var home=document.getElementById('homeView'), board=document.getElementById('boardView'), vid=document.getElementById('videoView'), pf=document.getElementById('profView'), ph=document.getElementById('photoView'), gb=document.getElementById('gbookView'), tc=document.getElementById('tchinView');
-    home.hidden = (v!=='home'); board.hidden = (v!=='board'); if (vid) vid.hidden = (v!=='video'); if (pf) pf.hidden = (v!=='prof'); if (ph) ph.hidden = (v!=='photo'); var ce=document.getElementById('certView'); if (ce) ce.hidden = (v!=='cert'); if (gb) gb.hidden = (v!=='gbook'); if (tc) tc.hidden = (v!=='tchin');
+    var home=document.getElementById('homeView'), dy=document.getElementById('diaryView'), board=document.getElementById('boardView'), vid=document.getElementById('videoView'), pf=document.getElementById('profView'), ph=document.getElementById('photoView'), gb=document.getElementById('gbookView'), tc=document.getElementById('tchinView');
+    home.hidden = (v!=='home'); if (dy) dy.hidden = (v!=='diary'); board.hidden = (v!=='board'); if (vid) vid.hidden = (v!=='video'); if (pf) pf.hidden = (v!=='prof'); if (ph) ph.hidden = (v!=='photo'); var ce=document.getElementById('certView'); if (ce) ce.hidden = (v!=='cert'); if (gb) gb.hidden = (v!=='gbook'); if (tc) tc.hidden = (v!=='tchin');
     if (v==='diary' && window.__dyLoad) window.__dyLoad();
     if (v==='gbook' && window.__gbLoad) window.__gbLoad();
     if (v==='tchin' && window.__tcLoad) window.__tcLoad();
