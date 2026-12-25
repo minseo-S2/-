@@ -337,14 +337,20 @@ html.land .roombox img{width:100%; height:auto; max-height:none; display:block;}
 </style>
 <div id="lightbox"><img src="" alt=""><div class="lclose">닫기</div></div>
 <script>
-function fit(w, h){
+var _lastFitW = 0, _lastFitH = 0, _lastLand = null;
+function fit(w, h, force){
   var vw = w || window.innerWidth || document.documentElement.clientWidth || 390;
   var vh = h || window.innerHeight || document.documentElement.clientHeight || 844;
   var st = document.getElementById('stage');
   if(!st) return;
   var land = vw > vh;
+  /* 스크롤할 때 주소창 높이만 살짝 변한 건 무시해서 화면이 위로 튀지 않게 방지 */
+  if (!force && _lastFitW > 0 && land === _lastLand && Math.abs(vw - _lastFitW) < 4 && Math.abs(vh - _lastFitH) < 120) return;
+  _lastFitW = vw; _lastFitH = vh; _lastLand = land;
   document.documentElement.classList.toggle('land', land);
   if(land){
+    var sc = document.getElementById('centerScroll') || document.querySelector('.center');
+    var keepY = sc ? sc.scrollTop : 0;
     st.style.zoom = 1;
     st.style.width = '390px';
     var sh = st.offsetHeight || 314;
@@ -352,6 +358,7 @@ function fit(w, h){
     st.style.zoom = z;
     st.style.width = (vw / z) + 'px';
     st.style.height = (vh / z) + 'px';
+    if (sc && keepY) sc.scrollTop = keepY;
   } else {
     st.style.height = '';
     st.style.width = '390px';
@@ -360,10 +367,8 @@ function fit(w, h){
 }
 window.fit = fit;
 window.addEventListener('resize', function(){ fit(); });
-window.addEventListener('orientationchange', function(){ fit(); setTimeout(function(){ fit(); }, 60); setTimeout(function(){ fit(); }, 300); });
+window.addEventListener('orientationchange', function(){ _lastFitW = 0; fit(0, 0, true); setTimeout(function(){ fit(0, 0, true); }, 120); setTimeout(function(){ fit(0, 0, true); }, 320); });
 window.addEventListener('message', function(e){ if (e.data && e.data.__fit) fit(e.data.__fit); });
-if (window.visualViewport) window.visualViewport.addEventListener('resize', function(){ fit(); });
-setInterval(function(){ fit(); }, 500);
 </script>
 </head>
 <body>
