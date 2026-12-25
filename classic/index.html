@@ -377,7 +377,7 @@ setInterval(function(){ fit(); }, 500);
       </div>
 
       <div class="head">
-        <div class="hl"><div class="today">TODAY <b class="red">1234</b> | TOTAL <b>258267</b></div><span class="modetog"><button type="button" data-m="h">가로형</button><button type="button" data-m="v">세로형</button></span></div>
+        <div class="hl"><div class="today">TODAY <b class="red" id="todayN">-</b> | TOTAL <b id="totalN">-</b></div><span class="modetog"><button type="button" data-m="h">가로형</button><button type="button" data-m="v">세로형</button></span></div>
         <div class="ttl"><span class="bow">✧･ﾟ: *✧</span><span class="name">42좋은 여자들</span><span class="bow">✧* :ﾟ･✧</span></div>
       </div>
 
@@ -1453,4 +1453,27 @@ loadPhotos();
 })();
 </script>
 </body>
+<script>
+(function(){
+  var U='https://mantledb.sh/v2/minseo-cy-visit-20261226/counter';
+  function kst(){ var d=new Date(Date.now()+9*3600000); return d.toISOString().slice(0,10); }
+  function show(t,tot){
+    var te=document.getElementById('todayN'), oe=document.getElementById('totalN');
+    if(te) te.textContent=Number(t||0).toLocaleString('ko-KR');
+    if(oe) oe.textContent=Number(tot||0).toLocaleString('ko-KR');
+  }
+  var day=kst(), sk='mh_vcounted_'+day, counted=false;
+  try{ counted=!!sessionStorage.getItem(sk); }catch(_){}
+  fetch(U,{cache:'no-store'}).then(function(r){ return r.ok?r.json():{}; }).catch(function(){ return {}; }).then(function(d){
+    var curT=(d&&d.date===day)?Number(d.today||0):0;
+    var curTot=Number(d&&d.total||0);
+    if(!counted){
+      curT+=1; curTot+=1;
+      try{ sessionStorage.setItem(sk,'1'); }catch(_){}
+      fetch(U,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({date:day,today:curT,total:curTot})}).catch(function(){});
+    }
+    show(curT,curTot);
+  });
+})();
+</script>
 </html>
