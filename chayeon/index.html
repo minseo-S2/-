@@ -249,7 +249,8 @@ a.undchk[aria-disabled="true"]{opacity:.45;}
 .gbhead em::after{content:')'; }
 .gbtog{margin-left:auto; border:0; background:none; padding:0; font-family:inherit; font-size:10.5px; color:#6d6a62; cursor:pointer;}
 .gbafter{font-size:10.5px; color:#8d887d;}
-.gbrepbtn{border:0; background:none; padding:0 2px; font-family:inherit; font-size:10.5px; font-weight:700; color:#2f90c4; cursor:pointer;}
+.gbrepbtn,.gbedbtn,.gbdelbtn{border:0; background:none; padding:0 2px; font-family:inherit; font-size:10.5px; font-weight:700; color:#2f90c4; cursor:pointer;}
+.gbedbtn{color:#5b768f;} .gbdelbtn{color:#8d887d;}
 .gbrepbox{display:flex; gap:6px; align-items:center; padding:6px 8px 8px; background:#f8fafc; border-top:1px dashed #d8cbb0;}
 .gbrepin{flex:1; min-width:0; font-family:inherit; font-size:13px; padding:7px 10px; border:1px solid #d0dae5; border-radius:8px; background:#fff; color:#333;}
 .gbrepsave{flex:0 0 auto; border:0; border-radius:8px; background:var(--blue); color:#fff; font-family:inherit; font-size:12px; font-weight:700; padding:7px 11px; cursor:pointer;}
@@ -264,7 +265,13 @@ a.undchk[aria-disabled="true"]{opacity:.45;}
 .tchin-head{display:flex; align-items:center; gap:6px; font-size:12.5px; flex-wrap:wrap;}
 .tchin-head b{color:#2f6fb0; font-size:13.5px;}
 .tchin-head em{font-style:normal; font-size:11px; color:var(--sub);}
-.tchin-del{margin-left:auto; border:0; background:none; font-family:inherit; font-size:11px; color:#8d887d; cursor:pointer; padding:0;}
+.tchin-del,.tchin-edit{border:0; background:none; font-family:inherit; font-size:11px; color:#8d887d; cursor:pointer; padding:0;}
+.tchin-acts{margin-left:auto; display:flex; gap:8px; align-items:center;}
+.tchin-edit{color:#2f6fb0; font-weight:700;}
+.tchin-ebox{margin-top:7px; display:flex; flex-direction:column; gap:5px; background:#f6f9fc; padding:7px; border-radius:8px;}
+.tchin-plbl{flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; padding:9px 11px; border:1px solid #d0dae5; border-radius:10px; background:#f5f9fc; color:#4a6b88; font-size:12.5px; font-weight:700; cursor:pointer; white-space:nowrap;}
+.tchin-plbl.on{background:#e6f4ff; border-color:var(--blue); color:var(--blue2);}
+.tchin-img{display:block; max-width:100%; max-height:280px; margin-top:7px; border-radius:8px; border:1px solid #e2eaf2; cursor:pointer;}
 .tchin-link{display:inline-block; margin-top:5px; font-size:12px; color:#1892d6; font-weight:700; text-decoration:none; word-break:break-all;}
 .tchin-link:hover{text-decoration:underline;}
 .tchin-body{margin-top:6px; font-size:13.5px; line-height:1.5; white-space:pre-wrap; word-break:break-word; color:#333;}
@@ -483,13 +490,17 @@ a.undchk[aria-disabled="true"]{opacity:.45;}
     <div class="backbar"><button class="back" data-view="home">← 처음으로</button></div>
     <div class="card">
       <div class="sechead"><h2>트친소</h2><span class="r">자유 홍보 게시판</span></div>
-      <div class="tchin-intro">너의 계정을 홍보해! (트위터·유튜브·인스타 다 환영)</div>
+      <div class="tchin-intro">너의 계정을 홍보해! (트위터·유튜브·인스타·청원 사진도 올려도 돼!)</div>
       <form class="tchin-form" id="tchinForm" autocomplete="off">
         <div class="tchin-row">
           <input class="tchin-in" id="tcName" maxlength="16" placeholder="닉네임" required>
-          <input class="tchin-in" id="tcPw" type="password" maxlength="20" placeholder="삭제용 암호" required>
+          <input class="tchin-in" id="tcPw" type="password" maxlength="20" placeholder="수정·삭제 암호" required>
         </div>
-        <input class="tchin-in" id="tcLink" maxlength="200" placeholder="계정 주소나 @아이디 (예: @minseo__S2)">
+        <div class="tchin-row">
+          <input class="tchin-in" id="tcLink" maxlength="200" placeholder="계정 주소나 @아이디 (예: @minseo__S2)">
+          <label class="tchin-plbl" id="tcPhotoLbl">사진<input type="file" id="tcPhoto" accept="image/*" hidden></label>
+        </div>
+        <div id="tcPrev" hidden style="display:flex;align-items:center;gap:6px;font-size:12px;color:#555;"><img id="tcPrevImg" alt="" style="max-height:56px;border-radius:6px;border:1px solid #d0dae5;"><button type="button" id="tcPrevClear" style="border:0;background:none;color:#888;cursor:pointer;font-size:12px;">빼기</button></div>
         <div class="tchin-row">
           <textarea class="tchin-ta" id="tcText" maxlength="300" placeholder="자기소개나 홍보글을 자유롭게 적어 줘!" required></textarea>
           <button class="tchin-btn" type="submit">올리기</button>
@@ -527,6 +538,7 @@ a.undchk[aria-disabled="true"]{opacity:.45;}
       <form class="gbform" id="gbForm" autocomplete="off">
         <div class="gbline">
           <input id="gbName" class="gbin" placeholder="이름" maxlength="16">
+          <input id="gbPw" class="gbin" type="password" placeholder="암호" maxlength="20" style="max-width:68px;">
           <div class="gbsex">
             <label><input type="radio" name="gbg" value="f" checked><span>여</span></label>
             <label><input type="radio" name="gbg" value="m"><span>남</span></label>
@@ -869,7 +881,7 @@ function renderGB(){
     const e = GB[i];
     const av = e.photo ? esc(e.photo) : GB_DEF[e.gender==='m'?'m':'f'];
     html += '<div class="gbitem" data-id="'+esc(e.id)+'">'
-      + '<div class="gbhead"><span class="gbno">NO.'+(GB.length-i)+'</span><b>'+esc(e.name||'이름 없음')+'</b><em>'+esc(gbWhen(e.ts))+'</em><span class="gbafter"><button type="button" class="gbrepbtn" data-id="'+esc(e.id)+'">답글</button> | 삭제 | 신고</span></div>'
+      + '<div class="gbhead"><span class="gbno">NO.'+(GB.length-i)+'</span><b>'+esc(e.name||'이름 없음')+'</b><em>'+esc(gbWhen(e.ts))+'</em><span class="gbafter"><button type="button" class="gbrepbtn" data-id="'+esc(e.id)+'">답글</button> | <button type="button" class="gbedbtn" data-id="'+esc(e.id)+'">수정</button> | <button type="button" class="gbdelbtn" data-id="'+esc(e.id)+'">삭제</button></span></div>'
       + '<div class="gbrow">'
       + '<img class="gbav" src="'+av+'" alt="">'
       + '<div class="gbmain">'
@@ -879,6 +891,7 @@ function renderGB(){
       html += '<div class="gbreply"><b>민서</b>'+esc(e.reply)+'</div>';
     }
     html += '<div class="gbrepbox" data-for="'+esc(e.id)+'" hidden><input class="gbrepin" type="text" maxlength="120" placeholder="민서 답글 입력" value="'+esc(e.reply||'')+'"><button type="button" class="gbrepsave" data-id="'+esc(e.id)+'">저장</button></div>';
+    html += '<div class="gbrepbox" data-edit="'+esc(e.id)+'" hidden><input class="gbrepin" type="text" maxlength="200" placeholder="방명록 내용 수정" value="'+esc(e.text||'')+'"><button type="button" class="gbrepsave" data-editsave="'+esc(e.id)+'">저장</button></div>';
     html += '</div>';
   }
   box.innerHTML = html;
@@ -896,6 +909,45 @@ function renderGB(){
       if (!bx) return;
       bx.hidden = !bx.hidden;
       if (!bx.hidden){ var inp = bx.querySelector('.gbrepin'); if (inp) inp.focus(); }
+    };
+  }
+  var ebs = box.querySelectorAll('.gbedbtn');
+  for (var ei=0; ei<ebs.length; ei++){
+    ebs[ei].onclick = async function(){
+      var id = this.getAttribute('data-id');
+      var entry = GB.find(function(x){ return x.id === id; });
+      if (!entry) return;
+      var pw = window.prompt('작성할 때 넣은 암호(또는 운영자 암호)를 입력해 주세요.');
+      if (pw === null) return;
+      var ok = await verifyGBPw(pw.trim(), entry.delHash);
+      if (!ok){ gbNotice('암호가 맞지 않아요.'); return; }
+      var bx = box.querySelector('.gbrepbox[data-edit="'+id+'"]');
+      if (!bx) return;
+      bx.hidden = !bx.hidden;
+      if (!bx.hidden){ var inp = bx.querySelector('.gbrepin'); if (inp) inp.focus(); }
+    };
+  }
+  var esv = box.querySelectorAll('[data-editsave]');
+  for (var esi=0; esi<esv.length; esi++){
+    esv[esi].onclick = function(){
+      var id = this.getAttribute('data-editsave');
+      var bx = box.querySelector('.gbrepbox[data-edit="'+id+'"]');
+      var inp = bx && bx.querySelector('.gbrepin');
+      if (!inp || !inp.value.trim()) return;
+      editGB(id, inp.value.trim());
+    };
+  }
+  var dbs = box.querySelectorAll('.gbdelbtn');
+  for (var di=0; di<dbs.length; di++){
+    dbs[di].onclick = async function(){
+      var id = this.getAttribute('data-id');
+      var entry = GB.find(function(x){ return x.id === id; });
+      if (!entry) return;
+      var pw = window.prompt('삭제할 암호(또는 운영자 암호)를 입력해 주세요.');
+      if (pw === null) return;
+      var ok = await verifyGBPw(pw.trim(), entry.delHash);
+      if (!ok){ gbNotice('암호가 맞지 않아요.'); return; }
+      delGB(id);
     };
   }
   var rsv = box.querySelectorAll('.gbrepsave');
@@ -937,6 +989,36 @@ function loadGB(){
     .then(r=>{ if(!r.ok) throw new Error('err'); return r.json(); })
     .then(d=>{ GB = mergeGB(d && d.entries); renderGB(); })
     .catch(()=>{ GB = mergeGB([]); renderGB(); });
+}
+async function gbHash(s){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(s||'')));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function verifyGBPw(pw, delHash){
+  if (await checkOwnerPin(pw)) return true;
+  if (!delHash) return false;
+  return (await gbHash('gb-' + String(pw||''))) === delHash;
+}
+function editGB(id, text){
+  fetch(GB_REMOTE, {cache:'no-store'}).then(r=>r.json()).then(d=>{
+    const cur = (d && Array.isArray(d.entries)) ? d.entries : [];
+    let found = false;
+    const next = cur.map(e=>{ if (e && e.id === id){ found = true; return Object.assign({}, e, {text:text}); } return e; });
+    if (!found){ gbNotice('기본 환영글은 수정할 수 없어.'); return null; }
+    return fetch(GB_REMOTE, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({entries:next})})
+      .then(r=>{ if(!r.ok) throw new Error('save'); return next; });
+  }).then(next=>{ if (next){ GB = mergeGB(next); renderGB(); gbNotice('방명록 수정했어!'); } })
+    .catch(()=>{ gbNotice('잠시 뒤 다시 시도해 줘!'); });
+}
+function delGB(id){
+  fetch(GB_REMOTE, {cache:'no-store'}).then(r=>r.json()).then(d=>{
+    const cur = (d && Array.isArray(d.entries)) ? d.entries : [];
+    const next = cur.filter(e=>e && e.id !== id);
+    if (next.length === cur.length){ gbNotice('기본 환영글은 삭제할 수 없어.'); return null; }
+    return fetch(GB_REMOTE, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({entries:next})})
+      .then(r=>{ if(!r.ok) throw new Error('save'); return next; });
+  }).then(next=>{ if (next){ GB = mergeGB(next); renderGB(); gbNotice('방명록 삭제했어!'); } })
+    .catch(()=>{ gbNotice('잠시 뒤 다시 시도해 줘!'); });
 }
 function replyGB(id, text){
   fetch(GB_REMOTE, {cache:'no-store'})
@@ -999,18 +1081,22 @@ function gbNotice(msg){
     const text = document.getElementById('gbText').value.trim();
     const g = (document.querySelector('input[name="gbg"]:checked')||{}).value || 'f';
     if (!name || !text) return;
-    const entry = {id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), name:name, gender:g, text:text, reply:'', ts:Date.now()};
+    const pwEl = document.getElementById('gbPw');
+    const pw = pwEl ? pwEl.value.trim() : '';
     const btn = form.querySelector('button[type="submit"]');
     if (btn) btn.disabled = true;
-    fetch(GB_REMOTE, {cache:'no-store'})
-      .then(r=>r.ok?r.json():{entries:[]})
-      .catch(()=>({entries:[]}))
-      .then(d=>{
-        const cur = (d && Array.isArray(d.entries)) ? d.entries : [];
-        const next = [entry].concat(cur).slice(0, 150);
-        return fetch(GB_REMOTE, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({entries:next})})
-          .then(r=>{ if(!r.ok) throw new Error('save'); return next; });
-      })
+    (pw ? gbHash('gb-' + pw) : Promise.resolve('')).then(dh=>{
+      const entry = {id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), name:name, gender:g, text:text, reply:'', delHash:dh, ts:Date.now()};
+      return fetch(GB_REMOTE, {cache:'no-store'})
+        .then(r=>r.ok?r.json():{entries:[]})
+        .catch(()=>({entries:[]}))
+        .then(d=>{
+          const cur = (d && Array.isArray(d.entries)) ? d.entries : [];
+          const next = [entry].concat(cur).slice(0, 150);
+          return fetch(GB_REMOTE, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({entries:next})})
+            .then(r=>{ if(!r.ok) throw new Error('save'); return next; });
+        });
+    })
       .then(next=>{
         GB = mergeGB(next); renderGB();
         document.getElementById('gbText').value = '';
@@ -1293,6 +1379,23 @@ function maybeAutoCert(){
   var TC_URL = 'https://mantledb.sh/v2/minseo-cy-tchin-20261225/entries';
   var ADMIN_HASH = 'b148941d13e823eaa1b35663ff94a9d6fae696a9d0b435c9017e36eb5d119268';
   var POSTS = [];
+  var TC_PHOTO = '';
+  function tcShrink(file, cb){
+    var fr = new FileReader();
+    fr.onload = function(){
+      var im = new Image();
+      im.onload = function(){
+        var M = 520, c = document.createElement('canvas');
+        var r = Math.min(M/im.width, M/im.height, 1);
+        c.width = Math.round(im.width*r); c.height = Math.round(im.height*r);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        cb(c.toDataURL('image/jpeg', 0.68));
+      };
+      im.onerror = function(){ cb(''); };
+      im.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  }
   function esc(s){ return String(s||'').replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function hashStr(s){
     return crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(s||'')))
@@ -1353,10 +1456,16 @@ function maybeAutoCert(){
         var c = cmts[j];
         ch += '<div class="tchin-cmt"><b>'+esc(c.name)+'</b><span>'+esc(c.text)+'</span><button type="button" class="tc-del" data-pid="'+esc(p.id)+'" data-cid="'+esc(c.id)+'">삭제</button></div>';
       }
+      var ph = (p.photo && /^data:image\//.test(p.photo)) ? '<img class="tchin-img" src="'+p.photo+'" alt="첨부 사진">' : '';
       html += '<div class="tchin-item">'
-        + '<div class="tchin-head"><b>'+esc(p.name)+'</b><em>'+esc(when(p.ts))+'</em><button type="button" class="tchin-del" data-pid="'+esc(p.id)+'">삭제</button></div>'
+        + '<div class="tchin-head"><b>'+esc(p.name)+'</b><em>'+esc(when(p.ts))+'</em><span class="tchin-acts"><button type="button" class="tchin-edit" data-pid="'+esc(p.id)+'">수정</button><button type="button" class="tchin-del" data-pid="'+esc(p.id)+'">삭제</button></span></div>'
         + lk
+        + ph
         + '<div class="tchin-body">'+esc(p.text)+'</div>'
+        + '<div class="tchin-ebox" data-eb="'+esc(p.id)+'" hidden>'
+        + '<input class="tchin-in" data-elk="'+esc(p.id)+'" maxlength="200" placeholder="계정 주소나 @아이디" value="'+esc(p.link||'')+'">'
+        + '<textarea class="tchin-ta" data-etx="'+esc(p.id)+'" maxlength="300">'+esc(p.text||'')+'</textarea>'
+        + '<button type="button" class="tchin-btn" data-esv="'+esc(p.id)+'">수정 저장</button></div>'
         + '<div class="tchin-cmts">' + ch
         + '<form class="tchin-cfrm" data-pid="'+esc(p.id)+'" autocomplete="off">'
         + '<input class="tc-nm" name="n" maxlength="14" placeholder="닉네임" required>'
@@ -1365,6 +1474,38 @@ function maybeAutoCert(){
         + '<button type="submit">댓글</button></form></div></div>';
     }
     box.innerHTML = html;
+    box.querySelectorAll('.tchin-edit').forEach(function(btn){
+      btn.onclick = function(){
+        var pid = this.getAttribute('data-pid');
+        var pw = window.prompt('작성할 때 넣은 암호(또는 운영자 암호)를 입력해 주세요.');
+        if (pw === null) return;
+        fetch(TC_URL, {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+          var cur = (d && Array.isArray(d.posts)) ? d.posts : [];
+          var target = cur.find(function(x){ return x.id === pid; });
+          if (!target) return;
+          verifyDel(pw, target.delHash).then(function(ok){
+            if (!ok){ notice('암호가 맞지 않아.'); return; }
+            var eb = box.querySelector('[data-eb="'+pid+'"]');
+            if (eb) eb.hidden = !eb.hidden;
+          });
+        }).catch(function(){ notice('잠시 뒤 다시 시도해 줘.'); });
+      };
+    });
+    box.querySelectorAll('[data-esv]').forEach(function(btn){
+      btn.onclick = function(){
+        var pid = this.getAttribute('data-esv');
+        var lkEl = box.querySelector('[data-elk="'+pid+'"]');
+        var txEl = box.querySelector('[data-etx="'+pid+'"]');
+        var nlk = lkEl ? lkEl.value.trim() : '';
+        var ntx = txEl ? txEl.value.trim() : '';
+        if (!ntx){ notice('소개글을 적어 줘.'); return; }
+        fetch(TC_URL, {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+          var cur = (d && Array.isArray(d.posts)) ? d.posts : [];
+          var next = cur.map(function(x){ return x.id===pid ? Object.assign({}, x, {link:nlk, text:ntx}) : x; });
+          return saveRemote(next);
+        }).then(function(){ notice('트친소 수정했어!'); }).catch(function(){ notice('잠시 뒤 다시 시도해 줘.'); });
+      };
+    });
     box.querySelectorAll('.tchin-del').forEach(function(btn){
       btn.onclick = function(){
         var pid = this.getAttribute('data-pid');
@@ -1416,6 +1557,20 @@ function maybeAutoCert(){
       };
     });
   }
+  var tcPh = document.getElementById('tcPhoto');
+  var tcPv = document.getElementById('tcPrev'), tcPvImg = document.getElementById('tcPrevImg'), tcPvClr = document.getElementById('tcPrevClear'), tcLbl = document.getElementById('tcPhotoLbl');
+  if (tcPh) tcPh.onchange = function(){
+    var f = tcPh.files && tcPh.files[0]; if (!f) return;
+    tcShrink(f, function(url){
+      TC_PHOTO = url;
+      if (tcPvImg) tcPvImg.src = url;
+      if (tcPv) tcPv.hidden = !url;
+      if (tcLbl) tcLbl.classList.toggle('on', !!url);
+    });
+  };
+  if (tcPvClr) tcPvClr.onclick = function(){
+    TC_PHOTO = ''; if (tcPh) tcPh.value = ''; if (tcPv) tcPv.hidden = true; if (tcLbl) tcLbl.classList.remove('on');
+  };
   var form = document.getElementById('tchinForm');
   if (form) form.onsubmit = function(ev){
     ev.preventDefault();
@@ -1426,7 +1581,7 @@ function maybeAutoCert(){
     if (!nm || !pw || !tx){ notice('닉네임, 암호, 소개글을 다 적어 줘.'); return; }
     var btn = form.querySelector('button[type="submit"]'); if (btn) btn.disabled = true;
     hashStr('tchin-' + pw).then(function(h){
-      var post = {id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), name:nm, link:lk, text:tx, delHash:h, ts:Date.now(), comments:[]};
+      var post = {id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), name:nm, link:lk, text:tx, photo:TC_PHOTO||'', delHash:h, ts:Date.now(), comments:[]};
       return fetch(TC_URL, {cache:'no-store'}).then(function(r){ return r.ok ? r.json() : {posts:[]}; }).catch(function(){ return {posts:[]}; }).then(function(d){
         var cur = (d && Array.isArray(d.posts)) ? d.posts : [];
         return saveRemote([post].concat(cur).slice(0, 120));
@@ -1434,6 +1589,7 @@ function maybeAutoCert(){
     }).then(function(){
       document.getElementById('tcLink').value = '';
       document.getElementById('tcText').value = '';
+      TC_PHOTO = ''; if (tcPh) tcPh.value = ''; if (tcPv) tcPv.hidden = true; if (tcLbl) tcLbl.classList.remove('on');
       notice('트친소 올렸어!');
     }).catch(function(){ notice('잠시 뒤 다시 시도해 줘.'); })
     .finally(function(){ if (btn) btn.disabled = false; });
