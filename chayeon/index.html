@@ -327,6 +327,14 @@ a.undchk[aria-disabled="true"]{opacity:.45;}
 .certbtn.ghost{background:#fff; color:#222; border:1px solid #9a9a94;}
 .certbtn.off{opacity:.45; pointer-events:none;}
 .certcap{margin-top:8px; padding:0 4px; font-size:12px; color:#666; text-align:center; line-height:1.6; word-break:keep-all;}
+.certnickrow{margin-top:8px; display:flex; gap:6px; align-items:center;}
+.certnick{flex:1; min-width:0; font-family:inherit; font-size:13.5px; padding:9px 11px; border:1px solid #d0dae5; border-radius:8px; background:#fbfdff; color:#222;}
+.certsharebar{display:flex; gap:6px; margin-top:6px;}
+.certsharebar[hidden]{display:none !important;}
+.certshbtn{flex:1; display:flex; align-items:center; justify-content:center; min-height:38px; border-radius:8px; border:1px solid #d0dae5; background:#f5f9fc; color:#2f6fb0; font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer; text-decoration:none;}
+.certshbtn.tw{background:#111; border-color:#111; color:#fff;}
+.certshbtn.ig{background:linear-gradient(135deg,#f58529,#dd2a7b,#8134af); border:0; color:#fff;}
+.certmsg{margin-top:6px; text-align:center; font-size:12px; color:#2f6fb0; font-weight:700;}
 
 .pgrid .certgen{margin:0; height:100%; font-size:16px; border-radius:10px;}
 .certgen{display:flex; align-items:center; justify-content:center; width:100%; margin:12px 0 4px; min-height:48px; border:0; border-radius:10px; background:#2f6fb0; color:#fff; font-family:inherit; font-weight:800; font-size:16px; cursor:pointer;}
@@ -475,14 +483,26 @@ a.undchk[aria-disabled="true"]{opacity:.45;}
     <div class="card" id="certCard">
       <div class="sechead"><h2>인증 캡처본 만들기</h2><span class="r">동의 완료 화면 첨부</span></div>
       <canvas id="certCv" width="900" height="1200" aria-label="청원 인증 캡처본"></canvas>
+      <div class="certnickrow">
+        <input class="certnick" id="certNick" maxlength="14" placeholder="워터마크 없는 사람은 닉네임만 써 줘!">
+      </div>
       <div class="certbtns">
         <label class="certbtn ghost" for="certIn">청원 사진 첨부</label>
         <input type="file" id="certIn" accept="image/*" hidden>
         <label class="certbtn ghost" for="certIn2">워터마크·사진 첨부</label>
         <input type="file" id="certIn2" accept="image/*" hidden>
-        <a class="certbtn" id="certSave" href="#" download="청원인증.png">저장하기</a>
       </div>
-      <div class="certcap">사진을 붙이면 검은 줄로 한 줄 쭉 가려 줘요. 원하는 워터마크나 사진을 하나 더 붙이면 가운데에 박혀요. 검은 줄은 위아래로 끌어서 옮길 수 있고, 저장할지는 본인이 정해요.</div>
+      <div class="certbtns" style="margin-top:6px;">
+        <a class="certbtn" id="certSave" href="#" download="청원인증.png">이미지 저장</a>
+        <button class="certbtn ghost" id="certShareTog" type="button">공유하기</button>
+      </div>
+      <div class="certsharebar" id="certShareBar" hidden>
+        <button class="certshbtn ig" id="certShIg" type="button">인스타</button>
+        <a class="certshbtn tw" id="certShTw" href="https://twitter.com/intent/tweet" target="_blank" rel="noopener">트위터</a>
+        <button class="certshbtn" id="certShCp" type="button">링크복사</button>
+      </div>
+      <div class="certmsg" id="certMsg" hidden></div>
+      <div class="certcap">사진을 올리면 검은 줄로 한 줄 쭉 가려 줘요. 닉네임만 적으면 귀여운 '참여완' 도장을 꾹 찍어 주고, 본인 워터마크나 사진을 올리면 가운데에 박혀요. 검은 줄은 위아래로 끌어서 옮길 수 있어요.</div>
     </div>
   </div>
 
@@ -1312,9 +1332,33 @@ function maybeAutoCert(){
 (function(){
   var cv=document.getElementById('certCv'); if(!cv) return;
   var ctx=cv.getContext('2d'), inp=document.getElementById('certIn'), inp2=document.getElementById('certIn2'), sv=document.getElementById('certSave');
-  var wmImg=null;
+  var nickEl=document.getElementById('certNick'), shTog=document.getElementById('certShareTog'), shBar=document.getElementById('certShareBar');
+  var shIg=document.getElementById('certShIg'), shTw=document.getElementById('certShTw'), shCp=document.getElementById('certShCp'), msgEl=document.getElementById('certMsg');
+  var HOME_URL='https://minseo-s2.github.io/-/', SHARE_TXT='청원 참여 완료! 같이 연대해 줘 💛\n'+HOME_URL;
+  var wmImg=null, curBlob=null;
   var st=new Image(), img=null, W=900, H=1200, url='', bandY=0.58, bandH=0.17;
   sv.classList.add('off');
+  function say(t){ if(!msgEl) return; msgEl.textContent=t; msgEl.hidden=false; clearTimeout(say._t); say._t=setTimeout(function(){ msgEl.hidden=true; }, 3500); }
+  function drawNickStamp(nick){
+    var cx=W/2, cy=H*0.26, r=Math.round(Math.min(W,H)*0.19);
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(-0.15);
+    ctx.beginPath(); ctx.arc(0,0,r+Math.round(r*0.09),0,Math.PI*2); ctx.fillStyle='rgba(255,255,255,.92)'; ctx.fill();
+    ctx.strokeStyle='#d62828';
+    ctx.lineWidth=Math.max(4, Math.round(r*0.075));
+    ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2); ctx.stroke();
+    ctx.lineWidth=Math.max(2, Math.round(r*0.03));
+    ctx.beginPath(); ctx.arc(0,0,r*0.86,0,Math.PI*2); ctx.stroke();
+    var nf=Math.round(r*(nick.length>7?0.24:nick.length>4?0.29:0.34));
+    ctx.fillStyle='#d62828';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.font='800 '+nf+'px "Galmuri11", -apple-system, "Apple SD Gothic Neo", sans-serif';
+    ctx.fillText('★ '+nick+' ★', 0, -r*0.28);
+    ctx.font='900 '+Math.round(r*0.44)+'px "Galmuri11", -apple-system, "Apple SD Gothic Neo", sans-serif';
+    ctx.fillText('참여완', 0, r*0.22);
+    ctx.restore();
+  }
   function paint(){
     cv.width=W; cv.height=H;
     ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H);
@@ -1327,18 +1371,49 @@ function maybeAutoCert(){
       ctx.fillStyle='#000'; ctx.fillRect(0,0,W,H);
     }
     var hasWm = wmImg && wmImg.complete && wmImg.naturalWidth;
+    var nick = nickEl ? nickEl.value.trim() : '';
     if(hasWm){
       var ww=Math.round(W*0.34), wh=Math.round(ww*wmImg.naturalHeight/wmImg.naturalWidth);
       if(wh>H*0.25){ wh=Math.round(H*0.25); ww=Math.round(wh*wmImg.naturalWidth/wmImg.naturalHeight); }
       ctx.drawImage(wmImg, Math.round((W-ww)/2), Math.round((H-wh)/2), ww, wh);
+    } else if(nick){
+      drawNickStamp(nick);
     }
     var done=function(b){
       if(!b) return;
+      curBlob=b;
       if(url) URL.revokeObjectURL(url);
       url=URL.createObjectURL(b); sv.href=url; sv.classList.remove('off');
     };
     if(cv.toBlob){ cv.toBlob(done,'image/png'); }
   }
+  if(nickEl) nickEl.addEventListener('input', paint);
+  if(shTw) shTw.href='https://twitter.com/intent/tweet?text='+encodeURIComponent(SHARE_TXT);
+  if(shTog && shBar) shTog.addEventListener('click', function(){ shBar.hidden=!shBar.hidden; });
+  if(shCp) shCp.addEventListener('click', function(){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(SHARE_TXT).then(function(){ say('링크랑 문구 복사했어!'); }).catch(function(){ window.prompt('복사해서 붙여 넣어 줘:', SHARE_TXT); });
+    } else { window.prompt('복사해서 붙여 넣어 줘:', SHARE_TXT); }
+  });
+  if(shIg) shIg.addEventListener('click', function(){
+    var f = curBlob ? new File([curBlob], '청원인증.png', {type:'image/png'}) : null;
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(SHARE_TXT).catch(function(){}); }
+    if(f && navigator.canShare && navigator.canShare({files:[f]}) && navigator.share){
+      navigator.share({files:[f], text:SHARE_TXT}).catch(function(){});
+    } else {
+      say('문구 복사해 뒀어! 이미지 저장한 뒤 인스타에 올려 줘.');
+      window.open('https://www.instagram.com/', '_blank', 'noopener');
+    }
+  });
+  sv.addEventListener('click', function(ev){
+    if(sv.classList.contains('off')){ ev.preventDefault(); return; }
+    var isMob = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+    var f = curBlob ? new File([curBlob], '청원인증.png', {type:'image/png'}) : null;
+    if(isMob && f && navigator.canShare && navigator.canShare({files:[f]}) && navigator.share){
+      ev.preventDefault();
+      navigator.share({files:[f], title:'청원 인증'}).catch(function(){});
+    }
+  });
   st.onload=paint;
   st.src='stamp.png';
   if(inp) inp.addEventListener('change',function(){
