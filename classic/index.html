@@ -703,14 +703,14 @@ fit();
       var no=GB.length-i;
       var av = e.photo ? esc(e.photo) : ('avatars/guest_'+(e.gender==='m'?'m':'f')+'.png');
       html += '<div class="gitem" data-id="'+esc(e.id)+'">'
-        + '<div class="gtop"><span class="gno">NO.'+no+'</span><span class="gcy">cy</span><b>'+esc(e.name||'이름 없음')+'</b><em>('+esc(when(e.ts))+')</em><span class="gact">'+(IS_OWNER ? '<button type="button" class="gbrepbtn" data-id="'+esc(e.id)+'">답글</button> | ' : '')+'삭제 | 신고</span></div>'
+        + '<div class="gtop"><span class="gno">NO.'+no+'</span><span class="gcy">cy</span><b>'+esc(e.name||'이름 없음')+'</b><em>('+esc(when(e.ts))+')</em><span class="gact"><button type="button" class="gbrepbtn" data-id="'+esc(e.id)+'">답글</button> | 삭제 | 신고</span></div>'
         + '<div class="gmain">'
         + '<img class="gav" src="'+av+'" alt="">'
         + '<div class="gbody">'
         + '<div class="gmsg">'+gbt(e.text||'')+'</div>'
         + '</div></div>'
         + (e.reply ? '<div class="greply"><b>민서</b>'+esc(e.reply)+'</div>' : '')
-        + (IS_OWNER ? '<div class="gbrepbox" data-for="'+esc(e.id)+'" hidden><input class="gbrepin" type="text" maxlength="120" placeholder="민서 답글 입력" value="'+esc(e.reply||'')+'"><button type="button" class="gbrepsave" data-id="'+esc(e.id)+'">저장</button></div>' : '')
+        + '<div class="gbrepbox" data-for="'+esc(e.id)+'" hidden><input class="gbrepin" type="text" maxlength="120" placeholder="민서 답글 입력" value="'+esc(e.reply||'')+'"><button type="button" class="gbrepsave" data-id="'+esc(e.id)+'">저장</button></div>'
         + '</div>';
     }
     list.innerHTML=html;
@@ -718,10 +718,19 @@ fit();
     for(var ri=0;ri<rbs.length;ri++){
       rbs[ri].onclick=function(){
         var id=this.getAttribute('data-id');
-        var bx=list.querySelector('.gbrepbox[data-for="'+id+'"]');
-        if(!bx) return;
-        bx.hidden=!bx.hidden;
-        if(!bx.hidden){ var inp=bx.querySelector('.gbrepin'); if(inp) inp.focus(); }
+        var openBox=function(){
+          var bx=list.querySelector('.gbrepbox[data-for="'+id+'"]');
+          if(!bx) return;
+          bx.hidden=!bx.hidden;
+          if(!bx.hidden){ var inp=bx.querySelector('.gbrepin'); if(inp) inp.focus(); }
+        };
+        if(IS_OWNER){ openBox(); return; }
+        var pw=window.prompt('운영자만 답글을 쓸 수 있어요.\n비밀번호를 입력해 주세요.');
+        if(pw===null) return;
+        checkOwnerPin(pw.trim()).then(function(ok){
+          if(!ok){ gbNoticeB('운영자만 답글을 쓸 수 있어요.'); return; }
+          openBox();
+        });
       };
     }
     var rsv=list.querySelectorAll('.gbrepsave');
@@ -751,11 +760,17 @@ fit();
       .catch(function(){ gbNoticeB('잠시 뒤 다시 시도해 줘!'); });
   }
   var GB_REMOTE = 'https://mantledb.sh/v2/minseo-cy-gb-20261225/entries';
+  var OWNER_HASH = 'b148941d13e823eaa1b35663ff94a9d6fae696a9d0b435c9017e36eb5d119268';
   var IS_OWNER = false;
-  try{
-    if (/[?&]owner=ms251225\b/.test(location.search)) localStorage.setItem('mh_owner_v1','1');
-    IS_OWNER = localStorage.getItem('mh_owner_v1') === '1';
-  }catch(e){}
+  try{ IS_OWNER = localStorage.getItem('mh_owner_v1') === OWNER_HASH; }catch(e){}
+  function checkOwnerPin(pw){
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode('minseo-gb-' + String(pw||'')))
+      .then(function(buf){
+        var hex = Array.from(new Uint8Array(buf)).map(function(b){ return b.toString(16).padStart(2,'0'); }).join('');
+        if (hex === OWNER_HASH){ IS_OWNER = true; try{ localStorage.setItem('mh_owner_v1', OWNER_HASH); }catch(e){} return true; }
+        return false;
+      });
+  }
   function mergeGB(remote){
     var base = Array.isArray(window.__GB) ? window.__GB : [];
     var seen = {}, out = [];

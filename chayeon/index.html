@@ -818,7 +818,7 @@ function renderGB(){
     const e = GB[i];
     const av = e.photo ? esc(e.photo) : GB_DEF[e.gender==='m'?'m':'f'];
     html += '<div class="gbitem" data-id="'+esc(e.id)+'">'
-      + '<div class="gbhead"><span class="gbno">NO.'+(GB.length-i)+'</span><b>'+esc(e.name||'이름 없음')+'</b><em>'+esc(gbWhen(e.ts))+'</em><span class="gbafter">'+(IS_OWNER ? '<button type="button" class="gbrepbtn" data-id="'+esc(e.id)+'">답글</button> | ' : '')+'삭제 | 신고</span></div>'
+      + '<div class="gbhead"><span class="gbno">NO.'+(GB.length-i)+'</span><b>'+esc(e.name||'이름 없음')+'</b><em>'+esc(gbWhen(e.ts))+'</em><span class="gbafter"><button type="button" class="gbrepbtn" data-id="'+esc(e.id)+'">답글</button> | 삭제 | 신고</span></div>'
       + '<div class="gbrow">'
       + '<img class="gbav" src="'+av+'" alt="">'
       + '<div class="gbmain">'
@@ -827,16 +827,20 @@ function renderGB(){
     if (e.reply){
       html += '<div class="gbreply"><b>민서</b>'+esc(e.reply)+'</div>';
     }
-    if (IS_OWNER){
-      html += '<div class="gbrepbox" data-for="'+esc(e.id)+'" hidden><input class="gbrepin" type="text" maxlength="120" placeholder="민서 답글 입력" value="'+esc(e.reply||'')+'"><button type="button" class="gbrepsave" data-id="'+esc(e.id)+'">저장</button></div>';
-    }
+    html += '<div class="gbrepbox" data-for="'+esc(e.id)+'" hidden><input class="gbrepin" type="text" maxlength="120" placeholder="민서 답글 입력" value="'+esc(e.reply||'')+'"><button type="button" class="gbrepsave" data-id="'+esc(e.id)+'">저장</button></div>';
     html += '</div>';
   }
   box.innerHTML = html;
   var rbs = box.querySelectorAll('.gbrepbtn');
   for (var ri=0; ri<rbs.length; ri++){
-    rbs[ri].onclick = function(){
+    rbs[ri].onclick = async function(){
       var id = this.getAttribute('data-id');
+      if (!IS_OWNER){
+        var pw = window.prompt('운영자만 답글을 쓸 수 있어요.\n비밀번호를 입력해 주세요.');
+        if (pw === null) return;
+        var ok = await checkOwnerPin(pw.trim());
+        if (!ok){ gbNotice('운영자만 답글을 쓸 수 있어요.'); return; }
+      }
       var bx = box.querySelector('.gbrepbox[data-for="'+id+'"]');
       if (!bx) return;
       bx.hidden = !bx.hidden;
@@ -855,11 +859,15 @@ function renderGB(){
   }
 }
 const GB_REMOTE = 'https://mantledb.sh/v2/minseo-cy-gb-20261225/entries';
+const OWNER_HASH = 'b148941d13e823eaa1b35663ff94a9d6fae696a9d0b435c9017e36eb5d119268';
 let IS_OWNER = false;
-try{
-  if (/[?&]owner=ms251225\b/.test(location.search)) localStorage.setItem('mh_owner_v1','1');
-  IS_OWNER = localStorage.getItem('mh_owner_v1') === '1';
-}catch(e){}
+try{ IS_OWNER = localStorage.getItem('mh_owner_v1') === OWNER_HASH; }catch(e){}
+async function checkOwnerPin(pw){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('minseo-gb-' + String(pw||'')));
+  const hex = Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+  if (hex === OWNER_HASH){ IS_OWNER = true; try{ localStorage.setItem('mh_owner_v1', OWNER_HASH); }catch(e){} return true; }
+  return false;
+}
 function mergeGB(remote){
   const base = Array.isArray(window.__GB) ? window.__GB : [];
   const seen = {};
