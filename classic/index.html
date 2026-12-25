@@ -130,9 +130,9 @@ body{font-family:"Galmuri11","Apple SD Gothic Neo",sans-serif; -webkit-text-size
 .rmtip::before,.rmtip::after{content:""; position:absolute; top:50%; transform:translateY(-50%); width:0; height:0; border-style:solid;}
 .rmtip::before{left:-4px; border-width:3px 4px 3px 0; border-color:transparent #5f4b44 transparent transparent;}
 .rmtip::after{left:-2.5px; border-width:2.2px 3.2px 2.2px 0; border-color:transparent #fff transparent transparent;}
-html.land .rmtip{right:2%; top:26%; font-size:6px; padding:2.5px 5px; border-radius:6px; border-width:1px;}
-html.land .rmtip::before{left:-4.5px; border-width:3px 4.5px 3px 0;}
-html.land .rmtip::after{left:-3.2px; border-width:2.3px 3.5px 2.3px 0;}
+html.land .rmtip{right:4%; top:25%; font-size:4.2px; padding:1.5px 4px; border-radius:5px; border-width:0.8px;}
+html.land .rmtip::before{left:-3.8px; border-width:2.5px 3.8px 2.5px 0;}
+html.land .rmtip::after{left:-2.6px; border-width:1.9px 2.9px 1.9px 0;}
 @keyframes rmbob{0%,100%{transform:translateY(0);}50%{transform:translateY(-2px);}}
 .tabs .srlink{margin-left:auto; color:#1892d6; font-size:5px; font-weight:700; text-decoration:none;}
 .tabs .srlink:hover{text-decoration:underline;}
@@ -323,15 +323,9 @@ html.land .roombox img{width:100%; margin-left:0;}
 html.land .rail{padding-top:5px;}
 
 html.land .center .inner[hidden]{display:none !important;}
-html.land .center .inner{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); column-gap:6px; align-content:start;}
-html.land .center .inner > .news{grid-column:1; grid-row:1;}
-html.land .center .inner > .tabs{grid-column:2; grid-row:1; align-self:end; margin-bottom:2px;}
-html.land .center .inner > .roombox{grid-column:2; grid-row:2 / span 4;}
-html.land .center .inner > .sched{grid-column:1; grid-row:2;}
-html.land .center .inner > .wfs{grid-column:1; grid-row:3;}
-html.land .center .inner > #flist{grid-column:1; grid-row:4;}
-html.land .center .inner > .fdots{grid-column:1; grid-row:5;}
-html.land .roombox img{max-height:none;}
+html.land .center .inner{display:block;}
+html.land .roombox{align-self:start; height:auto;}
+html.land .roombox img{width:100%; height:auto; max-height:none; display:block;}
 .gbnotice{font-size:12px; color:#c0392b; padding:4px 0 0;}
 
 /* __weblist: 웹 전용 전체 목록만 */
