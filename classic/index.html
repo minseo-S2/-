@@ -334,6 +334,28 @@ html.land .roombox img{width:100%; height:auto; max-height:none; display:block;}
 .pcard .actions .sel{display:none !important;}
 @keyframes siren{0%,100%{opacity:1}50%{opacity:.25}}.siren{display:inline-block;animation:siren 1s ease-in-out infinite;}
 .ddred{color:#e03131;font-weight:800;margin-right:3px;}
+
+.dyview{padding:0 1px 10px;}
+.dyhead{display:flex;align-items:center;justify-content:space-between;font-size:6px;font-weight:800;color:#2c6ea6;border-bottom:1px solid #d5dbe2;padding-bottom:2px;margin-bottom:4px;}
+.dyhead .dycnt{color:#e03131;font-weight:700;}
+.dyadminbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-size:4.5px;color:#7a828c;}
+.dybtn{border:1px solid #b8cfe0;background:#f3f9fd;color:#2c6ea6;font-size:4.5px;font-weight:700;padding:1.5px 4px;border-radius:2px;cursor:pointer;font-family:inherit;}
+.dybtn.pri{background:#2c6ea6;border-color:#2c6ea6;color:#fff;}
+.dybtn.red{border-color:#e8b4b4;background:#fff5f5;color:#c92a2a;}
+.dyform{border:1px solid #c9d8e6;background:#f7fbff;padding:4px;border-radius:2px;margin-bottom:5px;display:flex;flex-direction:column;gap:3px;}
+.dyform[hidden]{display:none !important;}
+.dyrow{display:flex;gap:3px;align-items:center;}
+.dyin,.dyta{width:100%;border:1px solid #c8d2dc;border-radius:2px;padding:2px 3px;font-size:5px;font-family:inherit;background:#fff;color:#333;}
+.dyta{min-height:46px;resize:vertical;line-height:1.45;}
+.dymsg{font-size:4.5px;color:#2c6ea6;min-height:6px;}
+.dyitem{border:1px solid #dfe4ea;background:#fff;margin-bottom:5px;border-radius:2px;overflow:hidden;}
+.dytop{display:flex;align-items:center;gap:3px;background:#f2f5f8;border-bottom:1px solid #e3e8ee;padding:2px 4px;font-size:4.5px;color:#555;}
+.dytop b{color:#2c6ea6;}
+.dytop .dydate{color:#868e96;margin-left:auto;font-weight:600;}
+.dybody{padding:4px 5px;font-size:5px;line-height:1.55;color:#333;white-space:pre-wrap;word-break:break-word;}
+.dyfoot{display:flex;justify-content:flex-end;gap:3px;padding:0 4px 3px;}
+.dyempty{text-align:center;font-size:5px;color:#868e96;padding:14px 4px;border:1px dashed #d6dde5;border-radius:2px;background:#fafbfc;}
+
 </style>
 <div id="lightbox"><img src="" alt=""><div class="lclose">닫기</div></div>
 <script>
@@ -471,6 +493,8 @@ window.addEventListener('message', function(e){ if (e.data && e.data.__fit) fit(
             <div class="prow"><span class="pn">1</span><span class="pm">청원</span><a href="https://petitions.assembly.go.kr/proceed/onGoingAll/5CB3F592A22F565DE064B49691C6967B" target="_blank" rel="noopener">원하청 간 성희롱·성폭력 및 직장 내 괴롭힘 사각지대 해소와 외국계·대기업 원청 책임 강화를 위한 「남녀고용평등법」·「근로기준법」 등 개정에 관한 청원</a></div>
             <div class="ptitle" style="margin-top:6px;">🗣️ 모두의 광장</div>
             <div class="prow"><span class="pn">1</span><span class="pm">제안</span><a href="https://modu.go.kr/front/propseTalk/propseTalkViewPage.do?menu_id=399&amp;propse_id=46c89cdc09b0429d92a50e6af6c35ff6" target="_blank" rel="noopener">강제추행 피해자 한 명은 퇴사하고 한 명은 전보됐습니다. 하청 노동자는 어디에서 구제받아야 합니까?</a></div>
+<div class="ptitle" style="margin-top:6px;">🔥 화력지원요청</div>
+            <div class="prow"><span class="pn">1</span><span class="pm">네이트판</span><a href="https://pann.nate.com/talk/375794100" target="_blank" rel="noopener">직장내 강제추행 가해자 징계 기다리고 있었는데 내 인사발령이 뜸ㅋㅋ (+임원 실제 녹취)</a></div>
 <div class="ptitle" style="margin-top:6px;">🔗 내 채널</div>
             <div class="prow"><span class="pn">1</span><span class="pm">유튜브</span><a href="https://www.youtube.com/@factnment" target="_blank" rel="noopener">팩트와 멘트</a></div>
             <div class="prow"><span class="pn">2</span><span class="pm">인스타</span><a href="https://www.instagram.com/min_seo__s2/" target="_blank" rel="noopener">인스타그램 @min_seo__s2</a></div>
@@ -525,6 +549,27 @@ window.addEventListener('message', function(e){ if (e.data && e.data.__fit) fit(
       <div class="certcap">사진을 올리면 검은 줄로 한 줄 쭉 가려 줘요. 닉네임만 적으면 귀여운 '참여완' 도장을 꾹 찍어 주고, 본인 워터마크나 사진을 올리면 가운데에 박혀요. 검은 줄은 위아래로 끌어서 옮길 수 있어요.</div>
     </div>
           </div>
+                    <div class="dyview" id="diaryView" hidden>
+            <div class="dyhead"><span>📖 다이어리 · 민서의 일기장</span><span class="dycnt" id="dyCount">0편</span></div>
+            <div class="dyadminbar"><span id="dyAuthState">🔒 민서만 작성할 수 있어요</span><button type="button" class="dybtn" id="dyToggleWrite">민서 글쓰기</button></div>
+            <div class="dyform" id="dyForm" hidden>
+              <div class="dyrow">
+                <input class="dyin" id="dyDate" type="date" style="max-width:90px;">
+                <select class="dyin" id="dyMood" style="max-width:60px;">
+                  <option value="📝">📝</option><option value="🌹">🌹</option><option value="🔥">🔥</option><option value="💧">💧</option><option value="🤍">🤍</option><option value="✨">✨</option>
+                </select>
+              </div>
+              <input class="dyin" id="dyTitle" maxlength="60" placeholder="제목 (예: 오늘의 기록)">
+              <textarea class="dyta" id="dyBody" maxlength="3000" placeholder="오늘 있었던 일, 남기고 싶은 이야기"></textarea>
+              <div class="dyrow" id="dyPwRow"><input class="dyin" id="dyPw" type="password" autocomplete="new-password" placeholder="민서 암호 (작성·수정·삭제용)"></div>
+              <div class="dyrow" style="justify-content:flex-end;">
+                <button type="button" class="dybtn" id="dyCancel">취소</button>
+                <button type="button" class="dybtn pri" id="dySave">일기 올리기</button>
+              </div>
+              <div class="dymsg" id="dyMsg"></div>
+            </div>
+            <div id="dyList"><div class="dyempty">불러오는 중...</div></div>
+          </div>
           <div class="gbview" id="gbookView" hidden>
             <div class="ghead"><span>방명록 · 민서에게 한마디</span><span class="gc" id="gbCount"></span></div>
             <div id="gbList"></div>
@@ -572,6 +617,7 @@ window.addEventListener('message', function(e){ if (e.data && e.data.__fit) fit(
         <div class="rail">
           <div class="rbtn home on" data-view="home">홈</div>
           <div class="rbtn" data-view="prof">프로필</div>
+          <div class="rbtn" data-view="diary">다이어리</div>
           <div class="rbtn" data-view="board">게시판</div>
           <div class="rbtn" data-view="photo">사진첩</div>
           <div class="rbtn" data-view="cert">인증짤</div>
@@ -638,6 +684,7 @@ fit();
   function show(v){
     var home=document.getElementById('homeView'), board=document.getElementById('boardView'), vid=document.getElementById('videoView'), pf=document.getElementById('profView'), ph=document.getElementById('photoView'), gb=document.getElementById('gbookView'), tc=document.getElementById('tchinView');
     home.hidden = (v!=='home'); board.hidden = (v!=='board'); if (vid) vid.hidden = (v!=='video'); if (pf) pf.hidden = (v!=='prof'); if (ph) ph.hidden = (v!=='photo'); var ce=document.getElementById('certView'); if (ce) ce.hidden = (v!=='cert'); if (gb) gb.hidden = (v!=='gbook'); if (tc) tc.hidden = (v!=='tchin');
+    if (v==='diary' && window.__dyLoad) window.__dyLoad();
     if (v==='gbook' && window.__gbLoad) window.__gbLoad();
     if (v==='tchin' && window.__tcLoad) window.__tcLoad();
     if (v==='photo' && window.loadPhotos) loadPhotos();
@@ -1479,6 +1526,179 @@ loadPhotos();
   load();
 })();
 </script>
+
+<script>
+(function(){
+  var DY_URL = 'https://mantledb.sh/v2/minseo-cy-diary-20261226/entries';
+  var OWNER_HASH = 'b148941d13e823eaa1b35663ff94a9d6fae696a9d0b435c9017e36eb5d119268';
+  var ITEMS = [];
+  var EDIT_ID = null;
+  function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function isOwner(){ try{ return localStorage.getItem('mh_owner_v1') === OWNER_HASH; }catch(e){ return false; } }
+  function sha(s){
+    var b = new TextEncoder().encode(s);
+    return crypto.subtle.digest('SHA-256', b).then(function(buf){
+      var a=new Uint8Array(buf), h='';
+      for(var i=0;i<a.length;i++) h+=('0'+a[i].toString(16)).slice(-2);
+      return h;
+    });
+  }
+  function checkPw(pw){
+    return sha('minseo-gb-' + String(pw||'').trim()).then(function(h){
+      if (h === OWNER_HASH){
+        try{ localStorage.setItem('mh_owner_v1', OWNER_HASH); }catch(e){}
+        return true;
+      }
+      return false;
+    });
+  }
+  function todayIso(){
+    var d = new Date(Date.now() + 9*3600000);
+    return d.toISOString().slice(0,10);
+  }
+  function msg(t){ var el=document.getElementById('dyMsg'); if(el) el.textContent=t||''; }
+  function updCount(){
+    var c = document.getElementById('dyCount');
+    if (c) c.textContent = ITEMS.length + '편';
+    var spans = document.querySelectorAll('.crow span');
+    for (var i=0;i<spans.length;i++){
+      if (spans[i].textContent.indexOf('다이어리') === 0) spans[i].textContent = '다이어리 ' + ITEMS.length + '/64';
+    }
+  }
+  function syncAuthUI(){
+    var ok = isOwner();
+    var pwRow = document.getElementById('dyPwRow');
+    var st = document.getElementById('dyAuthState');
+    var tog = document.getElementById('dyToggleWrite');
+    if (pwRow) pwRow.style.display = ok ? 'none' : 'flex';
+    if (st) st.textContent = ok ? '민서 인증됨 · 일기 작성 가능' : '🔒 민서만 작성할 수 있어요';
+    if (tog) tog.textContent = ok ? (EDIT_ID ? '수정 닫기' : '일기 쓰기') : '민서 글쓰기';
+  }
+  function render(){
+    updCount();
+    syncAuthUI();
+    var box = document.getElementById('dyList');
+    if (!box) return;
+    if (!ITEMS.length){
+      box.innerHTML = '<div class="dyempty">아직 작성된 일기가 없어요.</div>';
+      return;
+    }
+    var ok = isOwner();
+    var html = '';
+    for (var i=0;i<ITEMS.length;i++){
+      var e = ITEMS[i];
+      html += '<div class="dyitem" data-id="'+esc(e.id)+'">'
+        + '<div class="dytop"><span>'+esc(e.mood||'📝')+'</span><b>'+esc(e.title||'오늘의 기록')+'</b><span class="dydate">'+esc(e.date||'')+'</span></div>'
+        + '<div class="dybody">'+esc(e.body||'')+'</div>'
+        + (ok ? '<div class="dyfoot"><button type="button" class="dybtn dyedit" data-id="'+esc(e.id)+'">수정</button><button type="button" class="dybtn red dydel" data-id="'+esc(e.id)+'">삭제</button></div>' : '')
+        + '</div>';
+    }
+    box.innerHTML = html;
+    if (ok){
+      var eb = box.querySelectorAll('.dyedit');
+      for (var j=0;j<eb.length;j++){
+        eb[j].onclick = function(){
+          var id = this.getAttribute('data-id');
+          var found = null;
+          for (var k=0;k<ITEMS.length;k++) if (ITEMS[k].id === id) found = ITEMS[k];
+          if (!found) return;
+          EDIT_ID = found.id;
+          var f = document.getElementById('dyForm'); if(f) f.hidden = false;
+          document.getElementById('dyDate').value = found.date || todayIso();
+          document.getElementById('dyMood').value = found.mood || '📝';
+          document.getElementById('dyTitle').value = found.title || '';
+          document.getElementById('dyBody').value = found.body || '';
+          document.getElementById('dySave').textContent = '수정 저장';
+          syncAuthUI();
+          msg('수정 중...');
+        };
+      }
+      var db = box.querySelectorAll('.dydel');
+      for (var m=0;m<db.length;m++){
+        db[m].onclick = function(){
+          var id = this.getAttribute('data-id');
+          if (!confirm('이 일기를 삭제할까요?')) return;
+          var next = ITEMS.filter(function(x){ return x.id !== id; });
+          saveRemote(next).then(function(){ msg('삭제했어요.'); }).catch(function(){ msg('잠시 뒤 다시 시도해 주세요.'); });
+        };
+      }
+    }
+  }
+  function saveRemote(next){
+    return fetch(DY_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({items:next})})
+      .then(function(r){ if(!r.ok) throw new Error('save'); ITEMS = next; render(); });
+  }
+  function load(){
+    fetch(DY_URL, {cache:'no-store'})
+      .then(function(r){ return r.ok ? r.json() : {items:[]}; })
+      .then(function(d){ ITEMS = (d && Array.isArray(d.items)) ? d.items : []; render(); })
+      .catch(function(){ render(); });
+  }
+  function wire(){
+    var tog = document.getElementById('dyToggleWrite');
+    var form = document.getElementById('dyForm');
+    var save = document.getElementById('dySave');
+    var cancel = document.getElementById('dyCancel');
+    var dateEl = document.getElementById('dyDate');
+    if (dateEl && !dateEl.value) dateEl.value = todayIso();
+    if (tog && form){
+      tog.onclick = function(){
+        if (!form.hidden){ form.hidden = true; EDIT_ID = null; syncAuthUI(); return; }
+        EDIT_ID = null;
+        if (dateEl) dateEl.value = todayIso();
+        document.getElementById('dyTitle').value = '';
+        document.getElementById('dyBody').value = '';
+        document.getElementById('dySave').textContent = '일기 올리기';
+        msg('');
+        form.hidden = false;
+        syncAuthUI();
+      };
+    }
+    if (cancel && form){
+      cancel.onclick = function(){ form.hidden = true; EDIT_ID = null; msg(''); syncAuthUI(); };
+    }
+    if (save){
+      save.onclick = function(){
+        var title = String(document.getElementById('dyTitle').value||'').trim();
+        var body = String(document.getElementById('dyBody').value||'').trim();
+        var date = String(document.getElementById('dyDate').value||todayIso()).trim();
+        var mood = String(document.getElementById('dyMood').value||'📝');
+        var pw = String((document.getElementById('dyPw')||{}).value||'');
+        if (!body){ msg('내용을 적어 주세요.'); return; }
+        var proceed = isOwner() ? Promise.resolve(true) : checkPw(pw);
+        save.disabled = true;
+        proceed.then(function(ok){
+          if (!ok){ msg('민서 암호가 맞지 않아요.'); return; }
+          var next = ITEMS.slice();
+          if (EDIT_ID){
+            for (var i=0;i<next.length;i++){
+              if (next[i].id === EDIT_ID){
+                next[i] = {id:EDIT_ID, date:date, mood:mood, title:title||'오늘의 기록', body:body, ts:Date.now()};
+              }
+            }
+          } else {
+            next.unshift({id:'d'+Date.now(), date:date, mood:mood, title:title||'오늘의 기록', body:body, ts:Date.now()});
+          }
+          return saveRemote(next).then(function(){
+            form.hidden = true;
+            EDIT_ID = null;
+            document.getElementById('dyTitle').value = '';
+            document.getElementById('dyBody').value = '';
+            if (document.getElementById('dyPw')) document.getElementById('dyPw').value = '';
+            msg('저장했어요!');
+            syncAuthUI();
+          });
+        }).catch(function(){ msg('잠시 뒤 다시 시도해 주세요.'); }).finally(function(){ save.disabled = false; });
+      };
+    }
+    load();
+  }
+  window.__dyLoad = load;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
+  else wire();
+})();
+</script>
+
 </body>
 <script>
 (function(){
