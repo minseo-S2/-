@@ -409,10 +409,11 @@ window.addEventListener('message', function(e){ if (e.data && e.data.__fit) fit(
               <div>
                 <div class="hblue">Updated news</div>
                 <div id="newsList">
-                  <div class="nline"><span class="tag b">게시판</span>불러오는 중</div>
-                  <div class="nline"><span class="tag b">게시판</span>&nbsp;</div>
-                  <div class="nline"><span class="tag b">게시판</span>&nbsp;</div>
-                  <div class="nline"><span class="tag b">게시판</span>&nbsp;</div>
+                  <div class="nline"><span class="tag" style="background:#e03131;">민서씨사건</span>불러오는 중</div>
+                  <div class="nline"><span class="tag" style="background:#e03131;">민서씨사건</span>&nbsp;</div>
+                  <div class="nline"><span class="tag b">최근청원</span>&nbsp;</div>
+                  <div class="nline"><span class="tag b">최근청원</span>&nbsp;</div>
+                  <div class="nline"><span class="tag b">최근청원</span>&nbsp;</div>
                 </div>
               </div>
             <div class="rside">
@@ -593,13 +594,34 @@ fit();
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function cut(s,n){s=String(s||'');return s.length>n? s.slice(0,n)+'…':s;}
   var D = window.initialData || {};
-  var news = D.new || [];
-  var lines = document.querySelectorAll('#newsList .nline');
-  for (var i=0;i<lines.length;i++){
-    var p = news[i];
-    if (!p) { lines[i].style.display='none'; continue; }
-    lines[i].innerHTML = '<span class="tag b">게시판</span>' + esc(cut(p.title, 18));
+  var MY_PET_URL = 'https://petitions.assembly.go.kr/proceed/onGoingAll/5CB3F592A22F565DE064B49691C6967B';
+  var MY_MODU_URL = 'https://modu.go.kr/front/propseTalk/propseTalkViewPage.do?menu_id=399&propse_id=46c89cdc09b0429d92a50e6af6c35ff6';
+  function renderNews(list){
+    var box = document.getElementById('newsList');
+    if (!box) return;
+    var rows = [
+      {tag:'민서씨사건', pin:true, title:'원하청 성희롱·괴롭힘 사각지대 해소 청원', link:MY_PET_URL},
+      {tag:'민서씨사건', pin:true, title:'모두의광장 원하청 성폭력 제안', link:MY_MODU_URL}
+    ];
+    var src = (list && list.length) ? list.slice() : [];
+    src.sort(function(a,b){ return String(b.reg||'').localeCompare(String(a.reg||'')); });
+    for (var k=0; k<src.length && rows.length<5; k++){
+      var it = src[k];
+      if (!it || !it.link) continue;
+      if (String(it.link).indexOf('5CB3F592A22F565DE064B49691C6967B') !== -1) continue;
+      rows.push({tag:'최근청원', pin:false, title:cut(it.title, 20), link:it.link});
+    }
+    var html = '';
+    for (var i=0; i<rows.length; i++){
+      var r = rows[i];
+      var tstyle = r.pin ? 'background:#e03131;color:#fff;' : '';
+      html += '<div class="nline"><a href="'+esc(r.link)+'" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'
+        + '<span class="tag b" style="'+tstyle+'">'+esc(r.tag)+'</span>'
+        + esc(r.title) + '</a></div>';
+    }
+    box.innerHTML = html;
   }
+  renderNews(D.new || []);
   var bl = document.getElementById('blist');
   function renderBoard(items){
     if (!items || !items.length || !bl) return;
@@ -713,7 +735,7 @@ function fitRows(){
   if (!window.initialData || !(window.initialData.items && window.initialData.items.length)){
     fetch('api/load').then(function(r){return r.json();}).then(function(d){
       if (d.items) renderBoard(d.items);
-      if (d.new){ var L2=document.querySelectorAll('#newsList .nline'); for (var i=0;i<L2.length;i++){ if(d.new[i]) L2[i].innerHTML='<span class="tag b">게시판</span>'+esc(cut(d.new[i].title,18)); } }
+      if (d.new){ renderNews(d.new); }
       renderSoon(d.soon || []);
     }).catch(function(){});
   }
