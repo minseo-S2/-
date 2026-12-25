@@ -390,6 +390,15 @@ html.land .roombox img{width:100%; height:auto; max-height:none; display:block;}
 .dypick.on{background:#2b7cd3;border-color:#2b7cd3;color:#fff;}
 .dypicklbl{font-size:4.5px;font-weight:700;color:#495057;margin-top:1px;}
 
+
+.rmwish{position:absolute;right:3%;bottom:6%;z-index:4;pointer-events:none;display:inline-flex;align-items:center;gap:2.5px;background:#fff;border:1.2px solid #5f4b44;border-radius:8px;padding:3px 5.5px;font-family:"Galmuri11","Apple SD Gothic Neo",sans-serif;font-size:6.2px;font-weight:700;color:#4a3730;line-height:1.2;white-space:nowrap;box-shadow:0 1.5px 4px rgba(74,55,48,.22);}
+.rmwish::before,.rmwish::after{content:"";position:absolute;top:-5px;left:18px;width:0;height:0;border-style:solid;}
+.rmwish::before{border-width:0 4px 5px 4px;border-color:transparent transparent #5f4b44 transparent;}
+.rmwish::after{top:-3.5px;left:19px;border-width:0 3px 4px 3px;border-color:transparent transparent #fff transparent;}
+.rmwish .rmht{width:7px;height:6px;flex:0 0 auto;display:block;}
+html.land .rmwish{font-size:6px;padding:2.5px 5px;border-width:1px;}
+html.land .rmwish .rmht{width:6.5px;height:5.5px;}
+
 </style>
 <div id="lightbox"><img src="" alt=""><div class="lclose">닫기</div></div>
 <script>
@@ -503,7 +512,7 @@ window.addEventListener('message', function(e){ if (e.data && e.data.__fit) fit(
               <a class="srlink" href="https://www.sorinaebom.kr" target="_blank" rel="noopener">연대서명은 소리내봄 ▸</a>
             </div>
 
-            <div class="roombox"><div class="rmwrap"><img src="room_flat2.png" alt="미니룸"><a class="rmspot ms" href="https://www.youtube.com/@factnment" target="_blank" rel="noopener" aria-label="민서 유튜브 팩트와 멘트 열기" title="민서 유튜브 · 팩트와 멘트"></a><a class="rmspot od" href="https://www.sorinaebom.kr" target="_blank" rel="noopener" aria-label="소리내봄 사이트 열기" title="소리내봄"></a><div class="rmtip" aria-hidden="true">미니미를 눌러봐!</div></div></div>
+            <div class="roombox"><div class="rmwrap"><img src="room_flat2.png" alt="미니룸"><a class="rmspot ms" href="https://www.youtube.com/@factnment" target="_blank" rel="noopener" aria-label="민서 유튜브 팩트와 멘트 열기" title="민서 유튜브 · 팩트와 멘트"></a><a class="rmspot od" href="https://www.sorinaebom.kr" target="_blank" rel="noopener" aria-label="소리내봄 사이트 열기" title="소리내봄"></a><div class="rmtip" aria-hidden="true">미니미를 눌러봐!</div><div class="rmwish" aria-hidden="true"><svg class="rmht" viewBox="0 0 7 6" aria-hidden="true" shape-rendering="crispEdges"><g fill="#ff4d94"><rect x="1" y="0" width="2" height="1"/><rect x="4" y="0" width="2" height="1"/><rect x="0" y="1" width="7" height="1"/><rect x="0" y="2" width="7" height="1"/><rect x="1" y="3" width="5" height="1"/><rect x="2" y="4" width="3" height="1"/><rect x="3" y="5" width="1" height="1"/></g><g fill="#ffb3d1"><rect x="1" y="1" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="1" y="2" width="1" height="1"/></g></svg><span>청원하는 여자 건강하고 부자되라</span><svg class="rmht" viewBox="0 0 7 6" aria-hidden="true" shape-rendering="crispEdges"><g fill="#ff4d94"><rect x="1" y="0" width="2" height="1"/><rect x="4" y="0" width="2" height="1"/><rect x="0" y="1" width="7" height="1"/><rect x="0" y="2" width="7" height="1"/><rect x="1" y="3" width="5" height="1"/><rect x="2" y="4" width="3" height="1"/><rect x="3" y="5" width="1" height="1"/></g><g fill="#ffb3d1"><rect x="1" y="1" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="1" y="2" width="1" height="1"/></g></svg></div></div></div>
 
             <div class="sched">
               <div class="shead">일정표</div>
