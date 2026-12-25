@@ -75,7 +75,7 @@ body{
 .rmspot{position:absolute; top:18%; height:80%; display:block; z-index:2; -webkit-tap-highlight-color:rgba(255,255,255,.2);}
 .rmspot.ms{left:32%; width:17%;}
 .rmspot.od{left:49.5%; width:18%;}
-.rmtip{position:absolute; right:3.5%; top:24%; z-index:3; pointer-events:none; background:#fff; border:1.5px solid #5f4b44; border-radius:10px; padding:4px 8px; font-size:10px; font-weight:700; color:#4a3730; line-height:1.25; white-space:nowrap; box-shadow:0 2px 6px rgba(74,55,48,.18); animation:rmbob 2.2s ease-in-out infinite;}
+.rmtip{position:absolute; right:3%; top:42%; display:inline-flex; align-items:center; gap:4px; z-index:3; pointer-events:none; background:#fff; border:1.5px solid #5f4b44; border-radius:10px; padding:4px 8px; font-size:10px; font-weight:700; color:#4a3730; line-height:1.25; white-space:nowrap; box-shadow:0 2px 6px rgba(74,55,48,.18); animation:rmbob 2.2s ease-in-out infinite;}
 .rmtip::before,.rmtip::after{content:""; position:absolute; top:50%; transform:translateY(-50%); width:0; height:0; border-style:solid;}
 .rmtip::before{left:-7px; border-width:5px 7px 5px 0; border-color:transparent #5f4b44 transparent transparent;}
 .rmtip::after{left:-5px; border-width:4px 6px 4px 0; border-color:transparent #fff transparent transparent;}
@@ -422,6 +422,7 @@ a.undchk[aria-disabled="true"]{opacity:.45;}
 .rmwish::after{bottom:-6px;border-width:7px 5px 0 5px;border-color:#fff transparent transparent transparent;}
 .rmwish .rmht{width:13px;height:11px;flex:0 0 auto;display:block;}
 
+.rmtip .rmht2{width:11px;height:9.5px;flex:0 0 auto;display:block;}
 </style>
 </head>
 <body>
@@ -487,7 +488,7 @@ a.undchk[aria-disabled="true"]{opacity:.45;}
         <img src="room_flat2.png" alt="미니룸">
         <a class="rmspot ms" href="https://www.youtube.com/@factnment" target="_blank" rel="noopener" aria-label="민서 유튜브 팩트와 멘트 열기" title="민서 유튜브 · 팩트와 멘트"></a>
         <a class="rmspot od" href="https://www.sorinaebom.kr" target="_blank" rel="noopener" aria-label="소리내봄 사이트 열기" title="소리내봄"></a>
-        <div class="rmtip" aria-hidden="true">미니미를 눌러봐!</div>
+        <div class="rmtip" aria-hidden="true"><span>미니미들을 눌러봐</span><svg class="rmht2" viewBox="0 0 7 6" aria-hidden="true" shape-rendering="crispEdges"><g fill="#ff4d94"><rect x="1" y="0" width="2" height="1"/><rect x="4" y="0" width="2" height="1"/><rect x="0" y="1" width="7" height="1"/><rect x="0" y="2" width="7" height="1"/><rect x="1" y="3" width="5" height="1"/><rect x="2" y="4" width="3" height="1"/><rect x="3" y="5" width="1" height="1"/></g><g fill="#ffb3d1"><rect x="1" y="1" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="1" y="2" width="1" height="1"/></g></svg></div>
         <div class="rmwish" aria-hidden="true"><svg class="rmht" viewBox="0 0 7 6" aria-hidden="true" shape-rendering="crispEdges"><g fill="#ff4d94"><rect x="1" y="0" width="2" height="1"/><rect x="4" y="0" width="2" height="1"/><rect x="0" y="1" width="7" height="1"/><rect x="0" y="2" width="7" height="1"/><rect x="1" y="3" width="5" height="1"/><rect x="2" y="4" width="3" height="1"/><rect x="3" y="5" width="1" height="1"/></g><g fill="#ffb3d1"><rect x="1" y="1" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="1" y="2" width="1" height="1"/></g></svg><span>청원하는 여자 건강하고 부자되라</span><svg class="rmht" viewBox="0 0 7 6" aria-hidden="true" shape-rendering="crispEdges"><g fill="#ff4d94"><rect x="1" y="0" width="2" height="1"/><rect x="4" y="0" width="2" height="1"/><rect x="0" y="1" width="7" height="1"/><rect x="0" y="2" width="7" height="1"/><rect x="1" y="3" width="5" height="1"/><rect x="2" y="4" width="3" height="1"/><rect x="3" y="5" width="1" height="1"/></g><g fill="#ffb3d1"><rect x="1" y="1" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="1" y="2" width="1" height="1"/></g></svg></div>
       </div>
       <div class="srlinkrow"><a class="srlink" href="https://www.sorinaebom.kr" target="_blank" rel="noopener">연대서명은 소리내봄 ▸</a></div>
