@@ -130,9 +130,9 @@ body{font-family:"Galmuri11","Apple SD Gothic Neo",sans-serif; -webkit-text-size
 .rmtip::before,.rmtip::after{content:""; position:absolute; top:50%; transform:translateY(-50%); width:0; height:0; border-style:solid;}
 .rmtip::before{left:-4px; border-width:3px 4px 3px 0; border-color:transparent #5f4b44 transparent transparent;}
 .rmtip::after{left:-2.5px; border-width:2.2px 3.2px 2.2px 0; border-color:transparent #fff transparent transparent;}
-html.land .rmtip{right:3.5%; top:24%; font-size:8px; padding:3px 6px; border-radius:8px; border-width:1.5px;}
-html.land .rmtip::before{left:-6px; border-width:4px 6px 4px 0;}
-html.land .rmtip::after{left:-4.2px; border-width:3px 4.8px 3px 0;}
+html.land .rmtip{right:2%; top:26%; font-size:6px; padding:2.5px 5px; border-radius:6px; border-width:1px;}
+html.land .rmtip::before{left:-4.5px; border-width:3px 4.5px 3px 0;}
+html.land .rmtip::after{left:-3.2px; border-width:2.3px 3.5px 2.3px 0;}
 @keyframes rmbob{0%,100%{transform:translateY(0);}50%{transform:translateY(-2px);}}
 .tabs .srlink{margin-left:auto; color:#1892d6; font-size:5px; font-weight:700; text-decoration:none;}
 .tabs .srlink:hover{text-decoration:underline;}
@@ -276,6 +276,7 @@ html.land .roombox .rmwrap{width:100%; margin-left:0;}
 html.land .roombox img{width:100%; margin-left:0;}
 html.land .rail{padding-top:5px;}
 
+html.land .center .inner[hidden]{display:none !important;}
 html.land .center .inner{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); column-gap:6px; align-content:start;}
 html.land .center .inner > .news{grid-column:1; grid-row:1;}
 html.land .center .inner > .tabs{grid-column:2; grid-row:1; align-self:end; margin-bottom:2px;}
@@ -532,7 +533,7 @@ fit();
     if (v==='gbook' && window.__gbLoad) window.__gbLoad();
     if (v==='photo' && window.loadPhotos) loadPhotos();
     if (v!=='video'){ var vv=document.querySelector('#videoView video'); if (vv) vv.pause(); }
-    if (sc) { sc.scrollTop = 0; updThumb(); }
+    if (sc) { sc.scrollTop = 0; updThumb(); setTimeout(updThumb, 80); }
     var all=document.querySelectorAll('.rail .rbtn');
     for (var i=0;i<all.length;i++){ var dv=all[i].getAttribute('data-view'); all[i].classList.toggle('on', !!dv && dv===v); }
   }
