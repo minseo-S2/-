@@ -642,7 +642,8 @@ a.undchk[aria-disabled="true"]{opacity:.45;}
         <div class="dyadminbar">
           <span>민서 인증됨 · 나만의 일기장</span>
           <div style="display:flex;gap:6px;">
-            <button type="button" class="dybtn" id="dyRelock">잠그기</button>
+            <button type="button" class="dybtn" id="dyPrintBtn">PDF·인쇄</button>
+                  <button type="button" class="dybtn" id="dyRelock">잠그기</button>
             <button type="button" class="dybtn pri" id="dyToggleWrite">일기 쓰기</button>
           </div>
         </div>
@@ -2304,6 +2305,65 @@ function maybeAutoCert(){
     }
     upgradeSelect('dyWeather', '날씨 선택');
     upgradeSelect('dyMood', '감정 이모지');
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
+  else wire();
+})();
+</script>
+
+
+<script>
+(function(){
+  var DY_URL = 'https://mantledb.sh/v2/minseo-cy-diary-20261226/entries';
+  var OWNER_HASH = 'b148941d13e823eaa1b35663ff94a9d6fae696a9d0b435c9017e36eb5d119268';
+  function isOwner(){ try{ return localStorage.getItem('mh_owner_v1') === OWNER_HASH; }catch(e){ return false; } }
+  function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function openPrint(){
+    if (!isOwner()) return;
+    fetch(DY_URL, {cache:'no-store'})
+      .then(function(r){ return r.ok ? r.json() : {items:[]}; })
+      .then(function(d){
+        var items = (d && Array.isArray(d.items)) ? d.items.slice() : [];
+        items.sort(function(a,b){ return String(a.date||'').localeCompare(String(b.date||'')); });
+        var now = new Date(Date.now() + 9*3600000).toISOString().slice(0,10);
+        var body = items.length ? items.map(function(e){
+          var wt = e.weather ? ' · ' + esc(e.weather) : '';
+          return '<article class="entry">'
+            + '<div class="meta"><span class="dt">'+esc(e.date||'')+wt+'</span><span class="md">'+esc(e.mood||'')+'</span></div>'
+            + '<h2>'+esc(e.title||'오늘의 기록')+'</h2>'
+            + '<div class="txt">'+esc(e.body||'')+'</div>'
+            + '</article>';
+        }).join('') : '<p style="text-align:center;color:#777;padding:40px 0;">아직 작성된 일기가 없습니다.</p>';
+        var doc = '<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>민서의 다이어리 ('+now+')</title>'
+          + '<style>'
+          + '@page{size:A4;margin:18mm 16mm;}'
+          + 'body{font-family:"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#222;max-width:720px;margin:0 auto;padding:24px;}'
+          + 'header{border-bottom:2px solid #2b7cd3;padding-bottom:10px;margin-bottom:22px;display:flex;justify-content:space-between;align-items:baseline;}'
+          + 'header h1{margin:0;font-size:20px;color:#2b7cd3;}'
+          + 'header span{font-size:12px;color:#666;}'
+          + '.entry{border:1px solid #d9e2ec;border-radius:8px;padding:14px 16px;margin-bottom:14px;page-break-inside:avoid;}'
+          + '.meta{display:flex;justify-content:space-between;font-size:12px;color:#555;margin-bottom:6px;border-bottom:1px dashed #e2e8f0;padding-bottom:4px;}'
+          + '.entry h2{margin:4px 0 8px;font-size:15px;color:#1f2933;}'
+          + '.txt{font-size:13.5px;line-height:1.7;white-space:pre-wrap;word-break:break-word;}'
+          + '.bar{margin-bottom:16px;text-align:right;}'
+          + '.bar button{padding:8px 14px;border:none;border-radius:6px;background:#2b7cd3;color:#fff;font-size:13px;font-weight:700;cursor:pointer;}'
+          + '@media print{.bar{display:none;}body{padding:0;}}'
+          + '</style></head><body>'
+          + '<div class="bar"><button onclick="window.print()">PDF 저장 · 인쇄</button></div>'
+          + '<header><h1>📖 민서의 다이어리</h1><span>총 '+items.length+'편 · 출력일 '+now+'</span></header>'
+          + body
+          + '<script>setTimeout(function(){try{window.print();}catch(e){}},350);<\/script>'
+          + '</body></html>';
+        var w = window.open('', '_blank');
+        if (!w){ alert('팝업 차단을 풀어 주세요.'); return; }
+        w.document.open();
+        w.document.write(doc);
+        w.document.close();
+      }).catch(function(){ alert('일기를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.'); });
+  }
+  function wire(){
+    var b = document.getElementById('dyPrintBtn');
+    if (b) b.onclick = openPrint;
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
   else wire();
