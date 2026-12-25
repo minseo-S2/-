@@ -121,7 +121,13 @@ body{font-family:"Galmuri11","Apple SD Gothic Neo",sans-serif; -webkit-text-size
 .tabs .r{margin-left:auto; color:#27a8a2; font-size:5px; font-weight:700;}
 
 .roombox{border:1px solid #9d9d97; padding:1px; background:#fff; line-height:0; overflow:hidden;}
-.roombox img{width:116%; margin-left:-8%; display:block;}
+.roombox .rmwrap{position:relative; width:116%; margin-left:-8%; line-height:0;}
+.roombox img{width:100%; margin-left:0; display:block;}
+.rmspot{position:absolute; top:18%; height:80%; display:block; z-index:2; -webkit-tap-highlight-color:rgba(255,255,255,.2);}
+.rmspot.ms{left:32%; width:17%;}
+.rmspot.od{left:49.5%; width:18%;}
+.tabs .srlink{margin-left:auto; color:#1892d6; font-size:5px; font-weight:700; text-decoration:none;}
+.tabs .srlink:hover{text-decoration:underline;}
 
 .links{display:flex; align-items:center; gap:3px; margin:3px 0 0; font-size:4px; color:#4d8fae; white-space:nowrap;}
 .links .pre{margin-left:auto; font-size:4px; color:#5f5f5f; border:1px solid #bfbfba; background:#f7f7f5; padding:1px 3px;}
@@ -258,6 +264,7 @@ html.land .head{flex:0 0 auto;}
 html.land .page{flex:1; min-height:0; grid-template-columns:108px minmax(0,1fr) 25px; column-gap:0;}
 html.land .center{height:auto; flex:1; min-height:0;}
 html.land .leftcard{min-height:0;}
+html.land .roombox .rmwrap{width:100%; margin-left:0;}
 html.land .roombox img{width:100%; margin-left:0;}
 html.land .rail{padding-top:5px;}
 
@@ -379,9 +386,10 @@ setInterval(function(){ fit(); }, 500);
 
             <div class="tabs">
               <span class="on">미니룸</span>
+              <a class="srlink" href="https://www.sorinaebom.kr" target="_blank" rel="noopener">연대서명은 소리내봄 ▸</a>
             </div>
 
-            <div class="roombox"><img src="room_flat2.png" alt="미니룸"></div>
+            <div class="roombox"><div class="rmwrap"><img src="room_flat2.png" alt="미니룸"><a class="rmspot ms" href="https://www.youtube.com/@factnment" target="_blank" rel="noopener" aria-label="민서 유튜브 팩트와 멘트 열기" title="민서 유튜브 · 팩트와 멘트"></a><a class="rmspot od" href="https://www.sorinaebom.kr" target="_blank" rel="noopener" aria-label="소리내봄 사이트 열기" title="소리내봄"></a></div></div>
 
             <div class="sched">
               <div class="shead">일정표</div>
