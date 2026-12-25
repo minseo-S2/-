@@ -333,6 +333,8 @@ html.land .roombox img{max-height:none;}
 /* __weblist: 웹 전용 전체 목록만 */
 .allrow,.bottom{display:none !important;}
 .pcard .actions .sel{display:none !important;}
+@keyframes siren{0%,100%{opacity:1}50%{opacity:.25}}.siren{display:inline-block;animation:siren 1s ease-in-out infinite;}
+.ddred{color:#e03131;font-weight:800;margin-right:3px;}
 </style>
 <div id="lightbox"><img src="" alt=""><div class="lclose">닫기</div></div>
 <script>
@@ -617,7 +619,28 @@ fit();
   }
   /* 일촌평: 마감 임박(3일 이내) 청원 -> D-며칠 제목 한마디 (닉네임) */
   var NICK = ["청원캡터 체리", "청원은 못말려", "청원 탐정 고난", "청원회전", "청원의 거인", "청원! 티니핑", "이웃집 청원로", "청원지밥", "청원져스", "청원의 이름은", "동의의 제왕", "청원포터"];
-  function fitRows(){
+  function shortPetTitle(t){
+  t = String(t || '');
+  var map = [
+    ['불법촬영 및 딥페이크', '불법촬영·딥페이크 처벌 강화'],
+    ['범죄 피해자와 공익적 비판자', '사실적시 명예훼손죄 개정'],
+    ['박주민 의원의 평등법', '박주민 평등법 반대'],
+    ['뉴스의 허위·오인 유발', '성별 편향 뉴스 표기 개선'],
+    ['미성년자 디지털 성범죄', '미성년자 디지털 성범죄 보호'],
+    ['성별정정 제도', '성별정정 제도 재검토 촉구'],
+    ['여성혐오 범죄', '여성혐오 범죄 법적 정의 신설'],
+    ['진실을 알린 피해자', '사실적시 명예훼손죄 폐지'],
+    ['흉악범 영구 격리', '흉악범 영구 격리·형사 개편'],
+    ['증오선동죄 신설 반대', '증오선동죄 신설 반대'],
+    ['문화예술인의 작품', '성범죄 예술인 작품 기준 마련'],
+    ['피의자 신상공개 개정', '피의자 신상공개 개정 요청'],
+    ['원하청 간 성희롱', '원하청 성희롱 원청 책임 강화'],
+    ['정당방위 판단 기준', '정당방위 판단 기준 명문화'],
+  ];
+  for (var i=0; i<map.length; i++){ if (t.indexOf(map[i][0]) >= 0) return map[i][1]; }
+  return t.replace(/에 관한 청원$/,'').replace(/을 위한.*$/,'').replace(/를 위한.*$/,'').trim();
+}
+function fitRows(){
     var rows = document.querySelectorAll('#flist .frow');
     for (var r=0;r<rows.length;r++){
       var row = rows[r], a = row.querySelector('a'), nm = row.querySelector('.fname');
@@ -629,13 +652,13 @@ fit();
       var done = false;
       for (var k=0;k<cuts.length;k++){
         var part = tt.slice(0, cuts[k]).replace(/[\s·,]+$/,'');
-        a.textContent = pre + part + ' ' + tail;
+        a.innerHTML = '<b class="ddred">' + esc(pre.trim()) + '</b> ' + esc((cuts[k] < tt.length ? part + '…' : part) + ' ' + tail);
         if (a.getBoundingClientRect().width <= avail){ done = true; break; }
       }
       if (!done){
         var lo = 2, hi = tt.length;
         while (lo < hi){ var mid = Math.ceil((lo + hi) / 2); a.textContent = pre + tt.slice(0, mid) + '… ' + tail; if (a.getBoundingClientRect().width > avail) hi = mid - 1; else lo = mid; }
-        a.textContent = pre + tt.slice(0, lo) + '… ' + tail;
+        a.innerHTML = '<b class="ddred">' + esc(pre.trim()) + '</b> ' + esc(tt.slice(0, lo) + '… ' + tail);
       }
     }
   }
@@ -667,9 +690,12 @@ fit();
       var i = start + k; if (i >= SOON.length) break;
       var q = SOON[i], nm = NICK[i%NICK.length];
       var dd = q.days<=0 ? 'D-DAY' : 'D-'+q.days;
-      var tail = [' 같이 해요~♡',' 한 표 부탁~',' 서명 부탁해요 ㅠㅠ',' 함께해요♡',' 눌러 주세요~',' 잊지 마세요!',' 한 번만요 ㅠㅠ',' 같이 가요~♡'][i%8];
-      var pre = dd + ' ', tt = q.title || '';
-      var a = q.link ? '<a href="'+esc(q.link)+'" target="_blank" rel="noopener" title="'+esc(tt)+'" data-pre="'+esc(pre)+'" data-tt="'+esc(tt)+'" data-tail="'+esc(tail)+'">'+esc(pre+tt+tail)+'</a>' : esc(pre+tt+tail);
+      var tail = ['동의 부탁~','한 표 부탁~','서명 부탁!','눌러 줘~','잊지 마!','동의해 줘~','한 번만!','참여하자~'][i%8];
+      var isHot = (q.days <= 3);
+      var pre = dd + ' ', tt = shortPetTitle(q.title || '');
+      var sr = '';
+      var sr2 = '';
+      var a = q.link ? sr + '<a href="'+esc(q.link)+'" target="_blank" rel="noopener" title="'+esc(q.title||'')+'" data-pre="'+esc(pre)+'" data-tt="'+esc(tt)+'" data-tail="'+esc(tail)+'">'+esc(pre+tt+' '+tail)+'</a>' + sr2 : sr + esc(pre+tt+' '+tail) + sr2;
       html += '<div class="frow">'+a+' <span class="fname">('+esc(nm)+')</span></div>';
     }
     box.innerHTML = html;
