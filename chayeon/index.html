@@ -1853,7 +1853,7 @@ function maybeAutoCert(){
   var ITEMS = [];
   var EDIT_ID = null;
   function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-  function isOwner(){ try{ return localStorage.getItem('mh_owner_v1') === OWNER_HASH; }catch(e){ return false; } }
+  function isOwner(){ return window._dyUnlocked === true; }
   function sha(s){
     var b = new TextEncoder().encode(s);
     return crypto.subtle.digest('SHA-256', b).then(function(buf){
@@ -1865,7 +1865,7 @@ function maybeAutoCert(){
   function checkPw(pw){
     return sha('minseo-gb-' + String(pw||'').trim()).then(function(h){
       if (h === OWNER_HASH){
-        try{ localStorage.setItem('mh_owner_v1', OWNER_HASH); }catch(e){}
+        window._dyUnlocked = true;
         return true;
       }
       return false;
@@ -1970,7 +1970,7 @@ function maybeAutoCert(){
     if (unBtn) unBtn.onclick = tryUnlock;
     if (unIn) unIn.addEventListener('keydown', function(ev){ if (ev.key === 'Enter'){ ev.preventDefault(); tryUnlock(); } });
     if (lockBtn) lockBtn.onclick = function(){
-      try{ localStorage.removeItem('mh_owner_v1'); }catch(e){}
+      window._dyUnlocked = false;
       var f = document.getElementById('dyForm'); if(f) f.hidden = true;
       EDIT_ID = null;
       syncLock();
@@ -2200,7 +2200,7 @@ function maybeAutoCert(){
 (function(){
   var OWNER_HASH = 'b148941d13e823eaa1b35663ff94a9d6fae696a9d0b435c9017e36eb5d119268';
   var GATE_OPEN_CB = null;
-  function isOwner(){ try{ return localStorage.getItem('mh_owner_v1') === OWNER_HASH; }catch(e){ return false; } }
+  function isOwner(){ return window._dyUnlocked === true; }
   function sha(s){
     var b = new TextEncoder().encode(s);
     return crypto.subtle.digest('SHA-256', b).then(function(buf){
@@ -2232,7 +2232,7 @@ function maybeAutoCert(){
     if (!v){ if(ms) ms.textContent='비밀번호를 입력해 주세요.'; return; }
     sha('minseo-gb-' + v).then(function(h){
       if (h !== OWNER_HASH){ if(ms) ms.textContent='비밀번호가 맞지 않아요.'; return; }
-      try{ localStorage.setItem('mh_owner_v1', OWNER_HASH); }catch(e){}
+      window._dyUnlocked = true;
       var cb = GATE_OPEN_CB;
       closeGate();
       if (cb) cb();
@@ -2316,7 +2316,7 @@ function maybeAutoCert(){
 (function(){
   var DY_URL = 'https://mantledb.sh/v2/minseo-cy-diary-20261226/entries';
   var OWNER_HASH = 'b148941d13e823eaa1b35663ff94a9d6fae696a9d0b435c9017e36eb5d119268';
-  function isOwner(){ try{ return localStorage.getItem('mh_owner_v1') === OWNER_HASH; }catch(e){ return false; } }
+  function isOwner(){ return window._dyUnlocked === true; }
   function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function openPrint(){
     if (!isOwner()) return;
