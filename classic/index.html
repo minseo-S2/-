@@ -461,7 +461,7 @@ setInterval(function(){ fit(); }, 500);
         <input type="file" id="certIn2" accept="image/*" hidden>
         <a class="certbtn" id="certSave" href="#" download="청원인증.png">저장하기</a>
       </div>
-      <div class="certcap">사진을 붙이면 검은 줄로 한 줄 쭉 가리고 가운데에 인증 스티커를 박아 줘요. 워터마크·사진 합치기로 자기 이미지를 하나 더 붙이면 인증 스티커 대신 그 이미지가 가운데에 박혀요. 검은 줄은 위아래로 끌어서 옮길 수 있고, 우측 하단에 @minseo__S2 워터마크가 박혀요. 저장할지는 본인이 정해요.</div>
+      <div class="certcap">사진을 붙이면 검은 줄로 한 줄 쭉 가려 줘요. 원하는 워터마크나 사진을 하나 더 붙이면 가운데에 박혀요. 검은 줄은 위아래로 끌어서 옮길 수 있고, 저장할지는 본인이 정해요.</div>
     </div>
           </div>
           <div class="gbview" id="gbookView" hidden>
@@ -832,15 +832,6 @@ fit();
       var ww=Math.round(W*0.34), wh=Math.round(ww*wmImg.naturalHeight/wmImg.naturalWidth);
       if(wh>H*0.25){ wh=Math.round(H*0.25); ww=Math.round(wh*wmImg.naturalWidth/wmImg.naturalHeight); }
       ctx.drawImage(wmImg, Math.round((W-ww)/2), Math.round((H-wh)/2), ww, wh);
-    }
-    if(img && !hasWm){
-      var fs=Math.max(14, Math.round(Math.min(W,H)*0.045));
-      ctx.font='700 '+fs+'px -apple-system, "Apple SD Gothic Neo", sans-serif';
-      ctx.textAlign='right'; ctx.textBaseline='bottom';
-      ctx.lineWidth=Math.max(2, Math.round(fs/6)); ctx.strokeStyle='rgba(0,0,0,.55)';
-      var wm='@minseo__S2', mx=W-fs*0.4, my=H-fs*0.35;
-      ctx.strokeText(wm, mx, my);
-      ctx.fillStyle='#fff'; ctx.fillText(wm, mx, my);
     }
     var done=function(b){
       if(!b) return;

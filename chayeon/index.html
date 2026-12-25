@@ -221,20 +221,20 @@ a.undchk[aria-disabled="true"]{opacity:.45;}
 
 /* 방명록 화면 */
 .gbform{padding:0 14px 14px;}
-.gbline{display:flex; gap:8px; align-items:center;}
-.gbin{flex:1; min-width:0; font-family:inherit; font-size:14px; padding:11px 12px; border:1px solid #d0dae5; border-radius:10px; background:#fbfdff; color:var(--ink); min-height:44px;}
+.gbline{display:flex; gap:6px; align-items:center;}
+.gbin{flex:1; min-width:0; font-family:inherit; font-size:14px; padding:10px 10px; border:1px solid #d0dae5; border-radius:10px; background:#fbfdff; color:var(--ink); min-height:42px;}
 .gbin:focus,.gbtext:focus{outline:none; border-color:var(--blue); background:#fff;}
 .gbsex{display:flex; border:1px solid #d0dae5; border-radius:10px; overflow:hidden; flex:0 0 auto;}
 .gbsex label{position:relative; cursor:pointer;}
 .gbsex input{position:absolute; opacity:0; pointer-events:none;}
-.gbsex span{display:flex; align-items:center; justify-content:center; min-width:44px; min-height:44px; font-size:13px; font-weight:700; color:#6b859c; background:#f5f9fc;}
+.gbsex span{display:flex; align-items:center; justify-content:center; min-width:36px; min-height:42px; font-size:13px; font-weight:700; color:#6b859c; background:#f5f9fc;}
 .gbsex input:checked + span{background:var(--blue); color:#fff;}
-.gbphoto{flex:0 0 auto; display:flex; align-items:center; justify-content:center; min-height:44px; padding:0 12px; border:1px solid #d0dae5; border-radius:10px; background:#f5f9fc; font-size:12.5px; font-weight:700; color:#4a6b88; cursor:pointer;}
+.gbphoto{flex:0 0 auto; display:flex; align-items:center; justify-content:center; min-height:42px; padding:0 9px; border:1px solid #d0dae5; border-radius:10px; background:#f5f9fc; font-size:12px; font-weight:700; color:#4a6b88; cursor:pointer; white-space:nowrap;}
 .gbphoto input{display:none;}
 .gbphoto.on{background:#e6f4ff; border-color:var(--blue); color:var(--blue2);}
-.gbrow2{display:flex; gap:8px; align-items:flex-start; margin-top:8px;}
-.gbtext{flex:1; min-width:0; font-family:inherit; font-size:14px; line-height:1.5; padding:11px 12px; border:1px solid #d0dae5; border-radius:10px; background:#fbfdff; color:var(--ink); min-height:70px; resize:none;}
-.gbsubmit{flex:0 0 auto; font-family:inherit; font-size:13.5px; font-weight:800; padding:0 14px; min-height:44px; border:0; border-radius:10px; background:var(--blue); color:#fff; cursor:pointer;}
+.gbrow2{display:flex; gap:6px; align-items:flex-start; margin-top:8px;}
+.gbtext{flex:1; min-width:0; font-family:inherit; font-size:14px; line-height:1.5; padding:10px 10px; border:1px solid #d0dae5; border-radius:10px; background:#fbfdff; color:var(--ink); min-height:66px; resize:none;}
+.gbsubmit{flex:0 0 auto; font-family:inherit; font-size:13px; font-weight:800; padding:0 11px; min-height:42px; border:0; border-radius:10px; background:var(--blue); color:#fff; cursor:pointer; white-space:nowrap;}
 .gbsubmit:active{background:var(--blue2);}
 .gbprev{display:flex; gap:8px; align-items:center; margin-top:8px; font-size:12px; color:var(--sub);}
 .gbprev img{width:54px; height:54px; border-radius:8px; object-fit:cover; background:#e9f2fb;}
@@ -444,7 +444,7 @@ a.undchk[aria-disabled="true"]{opacity:.45;}
         <input type="file" id="certIn2" accept="image/*" hidden>
         <a class="certbtn" id="certSave" href="#" download="청원인증.png">저장하기</a>
       </div>
-      <div class="certcap">사진을 붙이면 검은 줄로 한 줄 쭉 가리고 가운데에 인증 스티커를 박아 줘요. 워터마크·사진 합치기로 자기 이미지를 하나 더 붙이면 인증 스티커 대신 그 이미지가 가운데에 박혀요. 검은 줄은 위아래로 끌어서 옮길 수 있고, 우측 하단에 @minseo__S2 워터마크가 박혀요. 저장할지는 본인이 정해요.</div>
+      <div class="certcap">사진을 붙이면 검은 줄로 한 줄 쭉 가려 줘요. 원하는 워터마크나 사진을 하나 더 붙이면 가운데에 박혀요. 검은 줄은 위아래로 끌어서 옮길 수 있고, 저장할지는 본인이 정해요.</div>
     </div>
   </div>
 
@@ -1140,15 +1140,6 @@ function maybeAutoCert(){
       var ww=Math.round(W*0.34), wh=Math.round(ww*wmImg.naturalHeight/wmImg.naturalWidth);
       if(wh>H*0.25){ wh=Math.round(H*0.25); ww=Math.round(wh*wmImg.naturalWidth/wmImg.naturalHeight); }
       ctx.drawImage(wmImg, Math.round((W-ww)/2), Math.round((H-wh)/2), ww, wh);
-    }
-    if(img && !hasWm){
-      var fs=Math.max(14, Math.round(Math.min(W,H)*0.045));
-      ctx.font='700 '+fs+'px -apple-system, "Apple SD Gothic Neo", sans-serif';
-      ctx.textAlign='right'; ctx.textBaseline='bottom';
-      ctx.lineWidth=Math.max(2, Math.round(fs/6)); ctx.strokeStyle='rgba(0,0,0,.55)';
-      var wm='@minseo__S2', mx=W-fs*0.4, my=H-fs*0.35;
-      ctx.strokeText(wm, mx, my);
-      ctx.fillStyle='#fff'; ctx.fillText(wm, mx, my);
     }
     var done=function(b){
       if(!b) return;
