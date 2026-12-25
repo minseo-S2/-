@@ -391,12 +391,12 @@ html.land .roombox img{width:100%; height:auto; max-height:none; display:block;}
 .dypicklbl{font-size:4.5px;font-weight:700;color:#495057;margin-top:1px;}
 
 
-.rmwish{position:absolute;right:3%;bottom:6%;z-index:4;pointer-events:none;display:inline-flex;align-items:center;gap:2.5px;background:#fff;border:1.2px solid #5f4b44;border-radius:8px;padding:3px 5.5px;font-family:"Galmuri11","Apple SD Gothic Neo",sans-serif;font-size:6.2px;font-weight:700;color:#4a3730;line-height:1.2;white-space:nowrap;box-shadow:0 1.5px 4px rgba(74,55,48,.22);}
-.rmwish::before,.rmwish::after{content:"";position:absolute;top:-5px;left:18px;width:0;height:0;border-style:solid;}
-.rmwish::before{border-width:0 4px 5px 4px;border-color:transparent transparent #5f4b44 transparent;}
-.rmwish::after{top:-3.5px;left:19px;border-width:0 3px 4px 3px;border-color:transparent transparent #fff transparent;}
+.rmwish{position:absolute;top:4%;left:50%;transform:translateX(-50%);z-index:4;pointer-events:none;display:inline-flex;align-items:center;gap:2.5px;background:#fff;border:1.2px solid #5f4b44;border-radius:8px;padding:2.5px 5.5px;font-family:"Galmuri11","Apple SD Gothic Neo",sans-serif;font-size:6.2px;font-weight:700;color:#4a3730;line-height:1.2;white-space:nowrap;box-shadow:0 1.5px 4px rgba(74,55,48,.22);}
+.rmwish::before,.rmwish::after{content:"";position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);width:0;height:0;border-style:solid;}
+.rmwish::before{border-width:5px 4px 0 4px;border-color:#5f4b44 transparent transparent transparent;}
+.rmwish::after{bottom:-3.5px;border-width:4px 3px 0 3px;border-color:#fff transparent transparent transparent;}
 .rmwish .rmht{width:7px;height:6px;flex:0 0 auto;display:block;}
-html.land .rmwish{font-size:6px;padding:2.5px 5px;border-width:1px;}
+html.land .rmwish{top:3%;font-size:6px;padding:2.5px 5px;border-width:1px;}
 html.land .rmwish .rmht{width:6.5px;height:5.5px;}
 
 </style>
