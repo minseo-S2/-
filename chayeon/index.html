@@ -520,7 +520,7 @@ a.undchk[aria-disabled="true"]{opacity:.45;}
       <form class="tchin-form" id="tchinForm" autocomplete="off">
         <div class="tchin-row">
           <input class="tchin-in" id="tcName" maxlength="16" placeholder="닉네임" required>
-          <input class="tchin-in" id="tcPw" type="password" maxlength="20" placeholder="수정·삭제 암호" required>
+          <input class="tchin-in" id="tcPw" type="password" autocomplete="new-password" data-lpignore="true" maxlength="20" placeholder="수정·삭제 암호" required>
         </div>
         <div class="tchin-links" id="tcLinksBox">
           <div class="tchin-row">
@@ -567,7 +567,7 @@ a.undchk[aria-disabled="true"]{opacity:.45;}
       <form class="gbform" id="gbForm" autocomplete="off">
         <div class="gbline">
           <input id="gbName" class="gbin" placeholder="이름" maxlength="16">
-          <input id="gbPw" class="gbin" type="password" placeholder="암호" maxlength="20" style="max-width:68px;">
+          <input id="gbPw" class="gbin" type="password" autocomplete="new-password" data-lpignore="true" placeholder="암호" maxlength="20" style="max-width:68px;">
           <div class="gbsex">
             <label><input type="radio" name="gbg" value="f" checked><span>여</span></label>
             <label><input type="radio" name="gbg" value="m"><span>남</span></label>
@@ -1590,7 +1590,7 @@ function maybeAutoCert(){
         + '<form class="tchin-cfrm" data-pid="'+esc(p.id)+'" autocomplete="off">'
         + '<input class="tc-nm" name="n" maxlength="14" placeholder="닉네임" required>'
         + '<input class="tc-tx" name="t" maxlength="160" placeholder="댓글 남기기" required>'
-        + '<input class="tc-pw" name="p" type="password" maxlength="20" placeholder="암호" required>'
+        + '<input class="tc-pw" name="p" type="password" autocomplete="new-password" data-lpignore="true" maxlength="20" placeholder="암호" required>'
         + '<button type="submit">댓글</button></form></div></div>';
     }
     box.innerHTML = html;
