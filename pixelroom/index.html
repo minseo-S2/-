@@ -1164,7 +1164,17 @@ function renderPostDetail(p){
   $('pdCat').textContent = CAT_LABEL[p.cat] || '기타';
   $('pdWho').textContent = p.who; $('pdTime').textContent = p.time;
   $('pdTitle').textContent = p.title; $('pdBody').textContent = p.body;
-  if ($('pdLinkWrap') && $('pdLinkBtn')) { $('pdLinkWrap').hidden = !p.url; if (p.url) $('pdLinkBtn').href = p.url; }
+  if ($('pdLinkWrap')) {
+    if (p.links && p.links.length){
+      $('pdLinkWrap').hidden = false;
+      $('pdLinkWrap').innerHTML = p.links.map(l => `<a class="link-go-btn" style="display:block;margin:6px 0;text-align:left" href="${esc(l.url)}" target="_blank" rel="noopener">🔗 ${esc(l.label)}</a>`).join('');
+    } else if (p.url) {
+      $('pdLinkWrap').hidden = false;
+      $('pdLinkWrap').innerHTML = `<a class="link-go-btn" href="${esc(p.url)}" target="_blank" rel="noopener">🔗 해당 사이트 바로가기</a>`;
+    } else {
+      $('pdLinkWrap').hidden = true;
+    }
+  }
   $('pdLikeBtn').textContent = `💖 추천 ${p.likes}`;
   const cmts = p.comments || [];
   $('pdCmtCount').textContent = cmts.length;
