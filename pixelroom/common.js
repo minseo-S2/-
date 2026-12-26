@@ -158,6 +158,12 @@ const SHOP_ITEMS = [
   { id:'fit_ribbon', kind:'outfit', name:'🎀 핑크 리본 헤어핀', desc:'머리 위에 올리는 큼직한 리본', price:10 },
   { id:'fit_shades', kind:'outfit', name:'🕶️ 힙한 선글라스', desc:'얼굴에 끼우는 반짝 선글라스', price:10 },
   { id:'fit_halo',   kind:'outfit', name:'😇 반짝 천사 고리', desc:'머리 위에 둥실 뜬 천사 고리', price:20 },
+  { id:'hair_shortcut', kind:'hair', key:'f_shortcut', name:'✂️ 숏컷 머리', desc:'산뜻한 여성 숏컷 스타일', price:10 },
+  { id:'hair_bob',      kind:'hair', key:'f_bob',      name:'💇 단발머리', desc:'귀여운 여성 단발 스타일', price:12 },
+  { id:'hair_long',     kind:'hair', key:'f_long',     name:'💃 긴 생머리', desc:'청순한 여성 긴 생머리', price:15 },
+  { id:'hair_male',     kind:'hair', key:'m_down',     name:'🧑 덮은머리', desc:'부드러운 남성 덮은머리', price:10 },
+  { id:'hair_comma',    kind:'hair', key:'m_comma',    name:'🌀 가르마 펌', desc:'세련된 남성 가르마 펌', price:12 },
+  { id:'hair_short',    kind:'hair', key:'m_short',    name:'💈 짧은 투블럭', desc:'깔끔한 남성 짧은 투블럭', price:10 },
   { id:'vip_chair', kind:'vip',    name:'👑 핑크 힙 회장님 착장', desc:'민서회장님 1명 전용 · 구매 불가', price:0, vipOnly:true },
   { id:'vip_room',  kind:'vip',    name:'🏰 개부자 회장님방',     desc:'민서회장님 1명 전용 · 구매 불가', price:0, vipOnly:true }
 ];

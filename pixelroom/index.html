@@ -220,6 +220,14 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
   background:#ffffff;border:3px solid #b9d5ec;border-radius:16px;overflow:hidden;
   box-shadow:0 14px 44px rgba(24,48,76,.35);
 }
+.shop-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border:1.5px solid #d7e2f2;border-radius:12px;background:#f9fbff}
+.shop-row.owned{background:#fff6fb;border-color:#f0b6d0}
+.shop-thumb{position:relative;width:54px;height:54px;flex-shrink:0;border-radius:10px;background:#fff;border:1.5px solid #e3edf7;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.shop-thumb img{width:100%;height:100%;object-fit:cover;object-position:top}
+.shop-thumb .ovl{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);font-size:22px;line-height:1}
+.shop-thumb .emo{font-size:26px;line-height:1}
+.bubprev{font-size:9px;font-family:'Jua';padding:5px 6px;border-radius:10px;line-height:1;white-space:nowrap}
+.shop-info{flex:1;min-width:0}
 .modal-h{
   display:flex;justify-content:space-between;align-items:center;gap:8px;
   padding:11px 14px;background:linear-gradient(90deg,#ffd7e8,#e8f4ff);
@@ -845,6 +853,7 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
 <script src="common.js"></script>
 <script>
 let S = loadState();
+if (S.loggedIn && S.isChairman && !S.chairCandy10k){ S.candy = 10000; S.chairCandy10k = true; saveState(S); }
 const $ = id => document.getElementById(id);
 
 const CAT_LABEL = {
@@ -1361,6 +1370,56 @@ function applyLinkCode(){
 }
 
 
+function hairShopItem(key){ return SHOP_ITEMS.find(it => it.kind === 'hair' && it.key === key); }
+function hairUnlocked(key){
+  if (S.isChairman) return true;
+  if (key === 'f_bun') return true;
+  const it = hairShopItem(key);
+  return !it || (S.ownedItems || []).includes(it.id);
+}
+function shopThumb(it){
+  const em = s => `<span class="emo">${s}</span>`;
+  if (it.kind === 'hair'){
+    const h = HAIR_STYLES.find(x => x.key === it.key);
+    return h ? `<div class="shop-thumb"><img src="${h.face}" alt=""></div>` : `<div class="shop-thumb">${em('💇')}</div>`;
+  }
+  if (it.kind === 'outfit'){
+    if (it.id === 'fit_xmas') return `<div class="shop-thumb"><img src="img/face_xmas.png" alt=""></div>`;
+    return `<div class="shop-thumb"><img src="img/face_basic.png" alt=""><span class="ovl">${OUTFIT_OVERLAYS[it.id] || ''}</span></div>`;
+  }
+  if (it.kind === 'bubble'){
+    const st = it.id === 'bub_pink' ? 'background:#fff0f7;border:2px solid #ec72ad;color:#942357'
+      : it.id === 'bub_sky' ? 'background:#eef8ff;border:2px solid #59a8e8;color:#1d517d'
+      : 'background:#fff9e6;border:2px solid #e0a218;color:#613800';
+    return `<div class="shop-thumb"><span class="bubprev" style="${st}">말풍선</span></div>`;
+  }
+  if (it.kind === 'vip') return `<div class="shop-thumb"><img src="img/face_chairman.png" alt=""></div>`;
+  const icon = it.kind === 'ticket' ? '📝' : it.kind === 'badge' ? '🌟' : it.kind === 'promo' ? '📌' : '🎁';
+  return `<div class="shop-thumb">${em(icon)}</div>`;
+}
+function shopRowHTML(it){
+  const owned = S.ownedItems || [];
+  const has = owned.includes(it.id);
+  if (it.vipOnly){
+    return `<div class="shop-row" style="border:1.5px dashed #d49a24;background:#fff9e6">
+      ${shopThumb(it)}
+      <div class="shop-info"><b>${it.name}</b><div style="font-size:11px;color:#805a10">회장님 전용 · 보유중</div></div>
+      <span style="font-size:11px;color:#996300;white-space:nowrap">👑 회장님</span>
+    </div>`;
+  }
+  const worn = (it.kind === 'hair' && S.hair === it.key) || (it.kind === 'outfit' && S.outfit === it.id) || (it.kind === 'bubble' && S.bubbleSkin === it.id);
+  const label = worn ? '착용중' : (has ? '입기/적용' : `🍬 ${it.price}`);
+  return `<div class="shop-row ${has ? 'owned' : ''}">
+    ${shopThumb(it)}
+    <div class="shop-info"><b>${it.name}</b><div style="font-size:11px;color:#5a6e85">${it.desc}</div></div>
+    <button class="btn sm ${has ? '' : 'pink'}" style="white-space:nowrap;flex-shrink:0" onclick="buyShopItem('${it.id}')">${label}</button>
+  </div>`;
+}
+function renderShopList(){
+  const sl = $('shopItemList');
+  if (!sl) return;
+  sl.innerHTML = SHOP_ITEMS.filter(it => !it.vipOnly || S.isChairman).map(shopRowHTML).join('');
+}
 function renderEditModal(){
   if ($('shopCandyNum')) $('shopCandyNum').textContent = S.candy || 0;
   const pv = $('shopPreviewChar'), pvs = $('shopPreviewStage'), pvn = $('shopPreviewName');
@@ -1377,7 +1436,10 @@ function renderEditModal(){
   if ($('bubInp')) $('bubInp').value = S.bubbleText || '';
   const hg = $('hairGrid');
   if (hg){
-    let btns = HAIR_STYLES.map(h => `<button class="btn sm ${(S.hair||'')===h.key ? 'pink':''}" onclick="pickHair('${h.key}')">${h.g==='f'?'여':'남'} · ${h.label}</button>`);
+    let btns = HAIR_STYLES.map(h => {
+      const un = hairUnlocked(h.key), hs = hairShopItem(h.key);
+      return `<button class="btn sm ${(S.hair||'')===h.key ? 'pink':''}" onclick="pickHair('${h.key}')">${h.g==='f'?'여':'남'} · ${h.label}${un ? '' : ` 🔒🍬${hs.price}`}</button>`;
+    });
     if (S.isChairman) btns.unshift(`<button class="btn sm ${!S.hair?'pink':''}" onclick="pickHair('')">👑 회장님 착장(핑크 힙)</button>`);
     hg.innerHTML = btns.join('');
   }
@@ -1388,23 +1450,7 @@ function renderEditModal(){
       return `<button class="btn sm ${((S.roomBg || (S.isChairman ? 'chairman' : 'sky'))===r.key ? 'pink':'')}" onclick="pickRoomBg('${r.key}')">${r.label}</button>`;
     }).join('');
   }
-  const sl = $('shopItemList');
-  if (sl){
-    const owned = S.ownedItems || [];
-    sl.innerHTML = SHOP_ITEMS.filter(it => !it.vipOnly || S.isChairman).map(it => {
-      if (it.vipOnly){
-        return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:1.5px dashed #d49a24;border-radius:10px;background:#fff9e6">
-          <div><b>${it.name}</b><div style="font-size:11px;color:#805a10">회장님 착용 중</div></div>
-          <span style="font-size:11px;color:#996300;white-space:nowrap">보유중</span>
-        </div>`;
-      }
-      const has = owned.includes(it.id);
-      return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:1.5px solid #d7e2f2;border-radius:10px;background:#f9fbff">
-        <div><b>${it.name}</b><div style="font-size:11px;color:#5a6e85">${it.desc}</div></div>
-        <button class="btn sm ${has ? '' : 'pink'}" style="white-space:nowrap;flex-shrink:0" onclick="buyShopItem('${it.id}')">${has ? '적용/보유' : `🍬 ${it.price}`}</button>
-      </div>`;
-    }).join('');
-  }
+  renderShopList();
 }
 
 function openEditModal(){
@@ -1413,23 +1459,7 @@ function openEditModal(){
 }
 function openShopModal(){
   if ($('shopCandyNum')) $('shopCandyNum').textContent = S.candy || 0;
-  const sl = $('shopItemList');
-  if (sl){
-    const owned = S.ownedItems || [];
-    sl.innerHTML = SHOP_ITEMS.filter(it => !it.vipOnly || S.isChairman).map(it => {
-      if (it.vipOnly){
-        return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:1.5px dashed #d49a24;border-radius:10px;background:#fff9e6">
-          <div><b>${it.name}</b><div style="font-size:11px;color:#805a10">회장님 착용 중</div></div>
-          <span style="font-size:11px;color:#996300;white-space:nowrap">보유중</span>
-        </div>`;
-      }
-      const has = owned.includes(it.id);
-      return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:1.5px solid #d7e2f2;border-radius:10px;background:#f9fbff">
-        <div><b>${it.name}</b><div style="font-size:11px;color:#5a6e85">${it.desc}</div></div>
-        <button class="btn sm ${has ? '' : 'pink'}" style="white-space:nowrap;flex-shrink:0" onclick="buyShopItem('${it.id}')">${has ? '적용/보유' : `🍬 ${it.price}`}</button>
-      </div>`;
-    }).join('');
-  }
+  renderShopList();
   openOv('shopOv');
 }
 
@@ -1441,6 +1471,12 @@ function pickHair(key){
   }
   const h = HAIR_STYLES.find(x => x.key === key);
   if (!h) return;
+  if (!hairUnlocked(key)){
+    const it = hairShopItem(key);
+    toast(`🔒 ${h.label}은 별사탕 상점에서 🍬${it.price}에 살 수 있어요!`);
+    openShopModal();
+    return;
+  }
   S.hair = h.key;
   S.gender = h.g;
   saveState(S);
@@ -1484,6 +1520,7 @@ function buyShopItem(id){
   if (it.kind !== 'ticket' && S.ownedItems.includes(id)){
     if (it.kind === 'bubble'){ S.bubbleSkin = id; saveState(S); applyRoomVisuals(); toast(`${it.name} 적용 완료!`); }
     else if (it.kind === 'outfit'){ S.outfit = id; saveState(S); syncAllAvatars(); applyRoomVisuals(); renderIdCard(); openShopModal(); toast(`${it.name} 착용 완료!`); }
+    else if (it.kind === 'hair'){ const h = HAIR_STYLES.find(x => x.key === it.key); if (h){ S.hair = h.key; S.gender = h.g; } saveState(S); syncAllAvatars(); applyRoomVisuals(); renderIdCard(); openShopModal(); toast(`${it.name} 머리 적용 완료!`); }
     return;
   }
   if ((S.candy || 0) < it.price){
@@ -1498,6 +1535,7 @@ function buyShopItem(id){
     S.ownedItems.push(id);
     if (it.kind === 'bubble') S.bubbleSkin = id;
     if (it.kind === 'outfit') S.outfit = id;
+    if (it.kind === 'hair'){ const h = HAIR_STYLES.find(x => x.key === it.key); if (h){ S.hair = h.key; S.gender = h.g; } }
     toast(`${it.name} 구매·적용 완료!`);
   }
   saveState(S);
