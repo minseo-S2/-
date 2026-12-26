@@ -754,7 +754,7 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
         <option value="daily">일상글</option>
         <option value="promo">홍보글</option>
         <option value="qna">Q&amp;A</option>
-        <option value="aitip">🤖 AI별 게시판 (꿀팁 · 프롬프트공유)</option>
+        <option value="aitip">🤖 AI별 게시판 (꿀팁 전용)</option>
         <option value="prompt">💡 프롬프트 공유</option>
         <option value="bugfix">🛠️ 오류제보&amp;개선요청</option>
       </select>
@@ -1404,7 +1404,7 @@ function syncWriteAi(){
   const isAiBoard = (c === 'aitip');
   const isPromptBoard = (c === 'prompt');
   if ($('wAiWrap')) $('wAiWrap').hidden = !(isAiBoard || isPromptBoard);
-  if ($('wAiTypeWrap')) $('wAiTypeWrap').hidden = !isAiBoard;
+  if ($('wAiTypeWrap')) $('wAiTypeWrap').hidden = true;
   if ($('wAiChecksWrap')) $('wAiChecksWrap').hidden = !(isAiBoard || isPromptBoard);
   if ($('wAiSelectWrap')) $('wAiSelectWrap').hidden = true;
   if (isPromptBoard) renderWriteAiChecks(curPromptPrefix !== 'all' ? [curPromptPrefix] : ['ai_common'], true);
@@ -1471,8 +1471,7 @@ function submitPost(){
     ais = Array.from(document.querySelectorAll('#wAiChecksBox .w-ai-chk:checked')).map(el => el.value);
     if (!ais.length){ toast('올릴 AI 게시판을 1개 이상 체크해 줘!'); return; }
     ai = ais[0];
-    const kindEl = document.querySelector('input[name="wAiKind"]:checked');
-    finalCat = (kindEl && kindEl.value === 'prompt') ? 'prompt' : 'aitip';
+    finalCat = 'aitip';
   }
   const title = $('wTitle').value.trim();
   const body = $('wBody').value.trim();
