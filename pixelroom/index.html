@@ -443,7 +443,6 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
     <div class="topnav">
       <button class="navbtn on" data-view="room" onclick="switchView('room')">🏠 픽셀룸</button>
       <button class="navbtn" id="msgNavBtn" onclick="toggleMessenger()">💬 뽀글톡</button>
-      <button class="navbtn" id="btnInviteTop" onclick="openInviteModal()" style="background:linear-gradient(180deg,#ffe4f0,#ffc2dd);border-color:#e06b9b;color:#8a124a;font-weight:700">💌 초대장 공유</button>
       <button class="navbtn" data-view="plaza" onclick="switchView('plaza')">🌐 광장</button>
       <button class="navbtn" data-view="games" onclick="switchView('games')">🎮 미니게임</button>
       <button class="navbtn" onclick="visitRandom()">🎲 놀러가기</button>
@@ -638,7 +637,6 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
       </div>
       <div class="row" style="margin-top:6px;justify-content:space-between;gap:4px">
         <span class="chip">내 코드 <b>#7724</b></span>
-        <button class="btn sm pink" style="padding:5px 10px;font-weight:700" onclick="openInviteModal()">💌 초대장</button>
         <button class="btn sm pink" id="authSideBtn" onclick="openAuth()">가입·로그인</button>
       </div>
     </div>
@@ -851,12 +849,12 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
         </div>
         <div class="barcode"></div>
         <div class="row" style="margin-top:10px;gap:8px;width:100%">
-          <button class="btn pink" style="flex:1;min-height:42px;font-size:13.5px;font-weight:700" onclick="saveIdCardImage()">🖼️ 이미지 저장</button>
-          <button class="btn" style="flex:1;min-height:42px;font-size:13.5px;font-weight:700;background:#eef5ff;border-color:#6b9ed4;color:#17477a" onclick="copyIdShareText()">🔗 초대링크 복사</button>
+          <button class="btn pink" style="flex:1;min-height:44px;font-size:13.5px;font-weight:700" onclick="saveIdCardImage()">🖼️ 사원증 이미지 저장</button>
+          <button class="btn" style="flex:1;min-height:44px;font-size:13.5px;font-weight:700;background:#eef5ff;border-color:#6b9ed4;color:#17477a" onclick="copyIdShareText()">🔗 초대링크 복사</button>
         </div>
         <div id="idSavedImgWrap" style="display:none;margin-top:10px;padding:8px;border:1.5px solid #e7b6cc;border-radius:10px;background:#fff7fb;text-align:center">
-          <div class="tiny" style="font-size:11px;color:#9e2a5b;font-weight:700;margin-bottom:6px">📌 아래 이미지를 길게 눌러 사진첩에 저장하세요!</div>
-          <img id="idSavedImgPreview" alt="저장용 사원증 이미지" style="max-width:100%;border-radius:10px;border:1px solid #d9c2ce">
+          <div class="tiny" style="font-size:11px;color:#9e2a5b;font-weight:700;margin-bottom:6px">📌 완성된 사원증 전체 이미지! 길게 눌러 저장하세요!</div>
+          <img id="idSavedImgPreview" alt="사원증 전체 이미지" style="max-width:100%;border-radius:10px;border:1px solid #d9c2ce">
         </div>
         <div class="row" style="margin-top:6px;gap:6px;flex-wrap:wrap;justify-content:center">
           <button class="btn sm" onclick="closeOv('idZoomOv');openProfileModal()">사진 바꾸기</button>
@@ -1285,12 +1283,25 @@ function drawIdCardCanvas(){
     const bg = ctx.createLinearGradient(0, 0, W, H);
     if (isGold){ bg.addColorStop(0, '#fffdf0'); bg.addColorStop(1, '#ffe49e'); }
     else { bg.addColorStop(0, '#ffffff'); bg.addColorStop(1, '#e6f1ff'); }
+    const r = ctx.roundRect ? 1 : 0;
+    function rr(x,y,w,h,rad){
+      ctx.beginPath();
+      if (r){ ctx.roundRect(x,y,w,h,rad); }
+      else {
+        const a = Array.isArray(rad) ? rad[0] : rad;
+        ctx.moveTo(x+a,y); ctx.lineTo(x+w-a,y); ctx.quadraticCurveTo(x+w,y,x+w,y+a);
+        ctx.lineTo(x+w,y+h-a); ctx.quadraticCurveTo(x+w,y+h,x+w-a,y+h);
+        ctx.lineTo(x+a,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-a);
+        ctx.lineTo(x,y+a); ctx.quadraticCurveTo(x,y,x+a,y);
+      }
+      ctx.closePath();
+    }
     ctx.fillStyle = bg;
-    ctx.beginPath(); ctx.roundRect(14, 14, W-28, H-28, 28); ctx.fill();
+    rr(14, 14, W-28, H-28, 28); ctx.fill();
     ctx.lineWidth = 5; ctx.strokeStyle = isGold ? '#d4a017' : cur.accent; ctx.stroke();
     // top bar
     ctx.fillStyle = isGold ? '#d4a017' : cur.accent;
-    ctx.beginPath(); ctx.roundRect(14, 14, W-28, 72, [28,28,0,0]); ctx.fill();
+    rr(14, 14, W-28, 72, 24); ctx.fill();
     ctx.fillStyle = '#fff'; ctx.font = 'bold 28px Jua, sans-serif';
     ctx.fillText(cur.org || '픽셀룸 × 뽀글톡', 40, 60);
     ctx.textAlign = 'right'; ctx.fillText(isGold ? '회장증 VIP' : (cur.card || '신분증'), W-40, 60); ctx.textAlign = 'left';
@@ -1299,7 +1310,7 @@ function drawIdCardCanvas(){
     const code = S.code || '0000';
     ctx.fillStyle = '#1f3b5c'; ctx.font = 'bold 42px Jua, sans-serif';
     ctx.fillText(nick, 272, 168);
-    ctx.fillStyle = cur.accent; ctx.beginPath(); ctx.roundRect(272, 186, 128, 36, 12); ctx.fill();
+    ctx.fillStyle = cur.accent; rr(272, 186, 128, 36, 12); ctx.fill();
     ctx.fillStyle = '#fff'; ctx.font = 'bold 20px Jua, sans-serif';
     ctx.fillText(cur.label || '회원', 292, 211);
     ctx.fillStyle = '#3d5c78'; ctx.font = '26px Jua, sans-serif';
@@ -1319,16 +1330,16 @@ function drawIdCardCanvas(){
     const imgEl = $('cardAvatar');
     const finish = () => resolve(cv);
     if (imgEl && imgEl.src){
-      const im = new Image(); im.crossOrigin = 'anonymous';
+      const im = new Image();
       im.onload = () => {
-        ctx.save(); ctx.beginPath(); ctx.roundRect(42, 118, 200, 264, 18); ctx.clip();
+        ctx.save(); rr(42, 118, 200, 264, 18); ctx.clip();
         ctx.fillStyle = '#fff'; ctx.fillRect(42, 118, 200, 264);
         const r = Math.max(200 / im.width, 264 / im.height);
         const dw = im.width * r, dh = im.height * r;
         ctx.drawImage(im, 42 + (200 - dw) / 2, 118, dw, dh);
         ctx.restore();
         ctx.lineWidth = 4; ctx.strokeStyle = isGold ? '#d4a017' : '#9eb8d4';
-        ctx.beginPath(); ctx.roundRect(42, 118, 200, 264, 18); ctx.stroke();
+        rr(42, 118, 200, 264, 18); ctx.stroke();
         finish();
       };
       im.onerror = finish;
