@@ -480,6 +480,7 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
             <span class="chip">오늘 48</span>
           </div>
           <div class="row" style="justify-content:center;flex-wrap:wrap">
+            <a class="btn sm" id="btnOpenWebProfile" href="https://minseo-s2.github.io/-/pixelroom/" rel="noopener" style="text-decoration:none;background:linear-gradient(180deg,#e4f5ff,#bde3ff);color:#0e3e6e;border-color:#2b7cc4;font-weight:700">🌐 웹 열기</a>
             <button class="btn sm pink" onclick="openProfileModal()">🖼️ 프사 등록</button>
             <button class="btn sm" onclick="openNoteCompose('1031')">✉️ 쪽지 쓰기</button>
           </div>
@@ -493,7 +494,6 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
           <div style="position:absolute;right:10px;top:10px;z-index:8;display:flex;flex-direction:column;gap:5px;align-items:flex-end">
             <button class="btn sm pink edit-room-btn" style="position:static" onclick="openEditModal()">✏️ 캐릭터·미니룸 수정</button>
             <button class="btn sm" style="background:linear-gradient(180deg,#ff7fb0,#f04e8e);color:#fff;border-color:#d43877;font-weight:700;box-shadow:0 3px 9px rgba(0,0,0,.18)" onclick="openInviteModal()">💌 친구 초대하기</button>
-            <a class="btn sm" id="btnOpenWeb" href="https://minseo-s2.github.io/-/pixelroom/" rel="noopener" style="text-decoration:none;background:linear-gradient(180deg,#e4f5ff,#bde3ff);color:#0e3e6e;border-color:#2b7cc4;font-weight:700;box-shadow:0 3px 9px rgba(0,0,0,.18)">🌐 웹 열기</a>
           </div>
           <div class="poster"><span>★</span><span>오늘도</span><span>행복해</span></div>
           <div class="window"></div>
@@ -633,6 +633,7 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
           <div class="tiny" id="sideStatus" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px;color:#4a6785;margin-top:1px">오늘 기분 최고 ♪</div>
           <div style="font-size:9px;color:#7a93ad;margin-top:2px">🪪 탭해서 사원증 크게 보기</div>
         </div>
+        <a href="https://minseo-s2.github.io/-/pixelroom/" rel="noopener" onclick="event.stopPropagation()" style="flex-shrink:0;text-decoration:none;padding:6px 10px;border-radius:10px;background:linear-gradient(180deg,#e4f5ff,#bde3ff);border:1.5px solid #2b7cc4;color:#0e3e6e;font-size:11px;font-weight:800;white-space:nowrap;box-shadow:0 2px 5px rgba(30,90,160,.15)">🌐 웹</a>
       </div>
       <div class="row" style="margin-top:6px;gap:4px">
         <select id="moodSel" onchange="saveQuickMood()" title="감정표현 아이콘" style="font-size:13px;padding:3px 2px;border:1px solid #c9d8e8;border-radius:7px;background:#f8fbff;flex-shrink:0">
@@ -2549,7 +2550,7 @@ async function globalRefresh(){
       .then(txt => {
         if (!txt) return;
         const m = txt.match(/\/\*\s*PR_VER:(\d+)\s*\*\//);
-        if (m && Number(m[1]) > 84){
+        if (m && Number(m[1]) > 85){
           location.replace(location.pathname + '?v=' + m[1]);
         }
       }).catch(()=>{});
@@ -2558,7 +2559,7 @@ async function globalRefresh(){
     if (btn){ btn.disabled = false; btn.textContent = '🔄 새로고침'; }
   }, 600);
 }
-/* PR_VER:84 */
+/* PR_VER:85 */
 function openGamePlay(url, title){
   if (!url) return;
   let ov = $('gamePlayOv');
