@@ -1227,7 +1227,7 @@ function getIdShareMessage(){
   const nick = (typeof myName === 'function' ? myName() : (S.nick || '회원'));
   const code = S.code || '0000';
   const url = getIdShareUrl();
-  return `계정 홍보도 하고 AI 꿀팁·프롬프트도 공유하는 새 커뮤니티!!\n🫧 픽셀룸 × 뽀글톡에서 바로 친구 해요!\n\n🔒 가입 시 개인정보 전혀 필요 없어요! (아이디·닉네임만으로 바로 시작)\n내 정보: ${nick} (#${code})\n⚡ 아래 초대 링크로 가입하면 #${code}랑 바로 자동 단짝 + 둘 다 별사탕 +3🍬!\n\n📌 이용 · 바로 친구 되는 법\n1) 피클 앱 유저: 아래 스토어 링크에서 [받기]\n   (피클 없어도 웹 주소로 바로 이용 OK!)\n2) 초대 링크로 들어와 가입·로그인 → #${code} 바로 자동 단짝 완료!\n   (안 뜨면 뽀글톡 [단짝 추가]에 #${code} 입력)\n\n🍬 별사탕 얻는 법 · 쓰는 법\n• 얻기: 가입인사 +10 (중딩 학생증 승급) · 글 작성 +2 · AI 질문 추천 +1 · 답글 추천 +2 · 친구 초대 둘 다 +3\n• 쓰기: 미니룸 상점에서 헤어·말풍선 스킨·천사 고리·꾸밈 아이템 구매!\n\n🔗 바로 친구 초대 링크: ${url}\n📱 피클 앱 다운: https://pickle.com/s/KCuElpZpUxVLNFNnTXYxOw`;
+  return `계정 홍보도 하고\nAI 꿀팁·프롬프트도 공유하는\n새 커뮤니티!!\n\n🫧 픽셀룸 × 뽀글톡에서\n바로 친구 해요!\n\n🔒 가입 시 개인정보 필요 X\n(아이디·닉네임만으로 시작)\n\n내 정보: ${nick} (#${code})\n⚡ 초대 링크로 가입하면\n#${code}랑 바로 자동 단짝!\n(둘 다 별사탕 +3🍬)\n\n📌 이용 · 바로 친구 되는 법\n1) 피클 앱 유저\n스토어 링크에서 [받기]\n(웹 주소로 바로 이용 OK!)\n\n2) 초대 링크로 가입·로그인\n→ #${code} 바로 단짝 완료!\n(안 뜨면 [단짝 추가]에 #${code})\n\n🍬 별사탕 얻는 법\n• 가입인사 +10 (중딩 승급)\n• 글 작성 +2\n• AI 질문 추천 +1 / 답글 +2\n• 친구 초대 둘 다 +3\n\n🛍️ 별사탕 쓰는 법\n미니룸 상점에서 헤어·말풍선\n스킨·천사 고리·아이템 구매!\n\n🔗 바로 친구 초대 링크\n${url}\n\n📱 피클 앱 다운\nhttps://pickle.com/s/KCuElpZpUxVLNFNnTXYxOw`;
 }
 function toggleIdShare(){
   const p = $('idSharePanel'); if (!p) return;
