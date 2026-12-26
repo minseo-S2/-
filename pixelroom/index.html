@@ -2545,7 +2545,7 @@ async function globalRefresh(){
       .then(txt => {
         if (!txt) return;
         const m = txt.match(/\/\*\s*PR_VER:(\d+)\s*\*\//);
-        if (m && Number(m[1]) > 80){
+        if (m && Number(m[1]) > 81){
           location.replace(location.pathname + '?v=' + m[1]);
         }
       }).catch(()=>{});
@@ -2554,7 +2554,7 @@ async function globalRefresh(){
     if (btn){ btn.disabled = false; btn.textContent = '🔄 새로고침'; }
   }, 600);
 }
-/* PR_VER:80 */
+/* PR_VER:81 */
 function openGamePlay(url, title){
   if (!url) return;
   let ov = $('gamePlayOv');
@@ -2601,6 +2601,34 @@ async function visitFriendRoom(code, name){
   if ($('vrBgImg')) $('vrBgImg').src = _vrRankBg(code, rank);
   const cEl = $('vrCharImg');
   if (cEl){ cEl.src = _vrRankChar(code, rank); cEl.style.filter = ''; }
+  // Render friend's ID card inside visited miniroom
+  const cardEl = $('vrIdCard'), faceEl = $('vrIdFace'), idName = $('vrIdName'), idBadge = $('vrIdBadge'), idNo = $('vrIdNo');
+  if (cardEl && faceEl && idName && idBadge && idNo){
+    const isChair = (String(code) === '0001');
+    const isRina = (String(code) === '4841' || String(code) === '7724');
+    const isCeo = isRina || rank === 'ceo';
+    const isExec = rank === 'exec';
+    faceEl.src = isChair ? 'img/face_chairman.png' : isRina ? 'img/face_rina.png' : (isCeo || isExec) ? 'img/face_ceo.png' : 'img/face_basic.png';
+    idName.textContent = name;
+    idNo.textContent = `NO. ${code}`;
+    if (isChair){
+      cardEl.style.background = 'linear-gradient(135deg,#fff6c2,#f2c94c)';
+      cardEl.style.borderColor = '#b8860b'; cardEl.style.color = '#3b2500';
+      idBadge.textContent = '👑 회장'; idBadge.style.background = 'rgba(139,90,0,.18)';
+    } else if (isCeo){
+      cardEl.style.background = 'linear-gradient(135deg,#1f2a44,#36476d)';
+      cardEl.style.borderColor = '#d4af37'; cardEl.style.color = '#ffe89c';
+      idBadge.textContent = '💼 사장 (CEO)'; idBadge.style.background = 'rgba(212,175,55,.22)';
+    } else if (isExec){
+      cardEl.style.background = 'linear-gradient(135deg,#3b2659,#603a8f)';
+      cardEl.style.borderColor = '#d7b4ff'; cardEl.style.color = '#f8efff';
+      idBadge.textContent = '⭐ 임원'; idBadge.style.background = 'rgba(255,255,255,.18)';
+    } else {
+      cardEl.style.background = 'linear-gradient(135deg,#eef6ff,#d6e9ff)';
+      cardEl.style.borderColor = '#7da9d9'; cardEl.style.color = '#1e3552';
+      idBadge.textContent = '픽셀 주민'; idBadge.style.background = 'rgba(40,90,150,.12)';
+    }
+  }
   const vrMsg = (f && (f.m || f.status)) ? (f.m || f.status) : '';
   if ($('vrBubble')){
     if (vrMsg){ $('vrBubble').style.display = ''; $('vrBubble').textContent = vrMsg; }
@@ -3335,10 +3363,21 @@ renderAll();
       <button type="button" class="win-x" onclick="closeOv('visitRoomOv')">×</button>
     </div>
     <div class="modal-b" style="padding:12px;display:flex;flex-direction:column;gap:10px">
-      <div id="vrStage" style="position:relative;width:100%;aspect-ratio:4/3;border-radius:14px;overflow:hidden;border:2px solid #f0b6d0;background:#e8f4ff">
+      <div id="vrStage" style="position:relative;width:100%;aspect-ratio:4/3;border-radius:14px;overflow:hidden;border:2px solid #f0b6d0;background:#e8f4ff;flex-shrink:0">
         <img id="vrBgImg" src="img/room_basic_sky.png" style="width:100%;height:100%;object-fit:cover;display:block">
-        <div id="vrBubble" style="position:absolute;top:14px;left:50%;transform:translateX(-50%);background:#fff;border:2px solid #8ab4f8;border-radius:14px;padding:5px 12px;font-size:11.5px;font-weight:700;color:#2b3a4a;max-width:86%;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.1)">놀러 와서 반가워! ♪</div>
+        <div id="vrBubble" style="position:absolute;top:14px;left:50%;transform:translateX(-50%);background:#fff;border:2px solid #8ab4f8;border-radius:14px;padding:5px 12px;font-size:11.5px;font-weight:700;color:#2b3a4a;max-width:86%;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.1)"></div>
         <img id="vrCharImg" src="img/char_basic.png" style="position:absolute;bottom:4px;left:50%;transform:translateX(-50%);height:76%;width:auto;object-fit:contain;pointer-events:none">
+      </div>
+      <div id="vrIdCard" style="flex-shrink:0;display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;border:2px solid #d4af37;background:linear-gradient(135deg,#fff9e6,#ffeeb8);color:#3a2b08;box-shadow:0 2px 8px rgba(0,0,0,.08)">
+        <img id="vrIdFace" src="img/face_basic.png" style="width:48px;height:48px;border-radius:10px;object-fit:cover;background:#fff;border:1.5px solid rgba(0,0,0,.15);flex-shrink:0">
+        <div style="min-width:0;flex:1">
+          <div style="font-size:9.5px;font-weight:800;letter-spacing:.6px;opacity:.75">별빛그룹 · ID CARD</div>
+          <div id="vrIdName" style="font-size:14px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">유저</div>
+          <div style="display:flex;align-items:center;gap:6px;margin-top:2px">
+            <span id="vrIdBadge" style="font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:99px;background:rgba(0,0,0,.1)">직원</span>
+            <span id="vrIdNo" style="font-size:10.5px;font-weight:700;opacity:.8">NO. 0000</span>
+          </div>
+        </div>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">
         <button type="button" class="btn sm pink" id="vrNoteBtn" onclick="vrSendNote()">💌 쪽지 보내기</button>
