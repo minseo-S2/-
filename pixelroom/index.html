@@ -1363,6 +1363,17 @@ function applyLinkCode(){
 
 function openShopModal(){
   if ($('shopCandyNum')) $('shopCandyNum').textContent = S.candy || 0;
+  const pv = $('shopPreviewChar'), pvs = $('shopPreviewStage'), pvn = $('shopPreviewName');
+  if (pv){
+    const av = curAvatarInfo(S);
+    const hl = HAIR_STYLES.find(x => x.key === S.hair);
+    const avName = hl ? hl.label : (S.isChairman ? CHAIRMAN_AVATAR.label : '기본 캐릭터');
+    pv.src = av.full;
+    const bgKey = S.isChairman ? 'chairman' : (S.roomBg || 'sky');
+    const bgObj = ROOM_BGS.find(r => r.key === bgKey) || ROOM_BGS[0];
+    if (pvs) pvs.style.backgroundImage = `url('${bgObj.img}')`;
+    if (pvn) pvn.textContent = avName + ' · ' + bgObj.label;
+  }
   if ($('bubInp')) $('bubInp').value = S.bubbleText || '';
   const hg = $('hairGrid');
   if (hg){
@@ -1720,6 +1731,12 @@ renderAll();
     <div class="modal-h">
       <span>🎨 미니룸 · 캐릭터 수정 상점 (보유 <b id="shopCandyNum">0</b>개)</span>
       <button class="btn sm" onclick="closeOv('shopOv')">닫기</button>
+    </div>
+    <div id="shopPreview" style="display:flex;gap:12px;align-items:center;padding:10px 14px;border-bottom:2px dashed #f0b6d0;background:#fff8fb">
+      <div id="shopPreviewStage" style="position:relative;width:92px;height:132px;border-radius:12px;background:#ffe9f3 center/cover no-repeat;overflow:hidden;flex-shrink:0;border:2px solid #f0b6d0">
+        <img id="shopPreviewChar" alt="미리보기" style="position:absolute;left:50%;bottom:4px;transform:translateX(-50%);height:118px">
+      </div>
+      <div style="font-size:12px;color:#8a4966;line-height:1.6">고르면 여기서 바로 바뀌어요!<br><b id="shopPreviewName" style="font-size:13px;color:#5b1f41"></b></div>
     </div>
     <div style="padding:14px;max-height:70vh;overflow:auto;display:flex;flex-direction:column;gap:14px;font-size:13px">
       <div>
