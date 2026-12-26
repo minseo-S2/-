@@ -117,6 +117,76 @@ const DB_CONFIG = {
 function isCloudReady(){
   return !!(DB_CONFIG.url && DB_CONFIG.anonKey);
 }
+function _sbHeaders(){
+  return {
+    'apikey': DB_CONFIG.anonKey,
+    'Authorization': 'Bearer ' + DB_CONFIG.anonKey,
+    'Content-Type': 'application/json'
+  };
+}
+async function sbKvGet(k){
+  if (!isCloudReady() || !location.protocol.startsWith('http')) return null;
+  try {
+    const r = await fetch(`${DB_CONFIG.url}/rest/v1/pr_kv?k=eq.${encodeURIComponent(k)}&select=v&order=id.desc&limit=1`, { headers: _sbHeaders() });
+    if (!r.ok) return null;
+    const rows = await r.json();
+    if (!rows || !rows.length) return null;
+    return JSON.parse(rows[0].v);
+  } catch(e){ return null; }
+}
+async function sbKvSet(k, obj){
+  if (!isCloudReady() || !location.protocol.startsWith('http')) return false;
+  try {
+    const hdr = _sbHeaders();
+    await fetch(`${DB_CONFIG.url}/rest/v1/pr_kv?k=eq.${encodeURIComponent(k)}`, { method: 'DELETE', headers: hdr });
+    const r = await fetch(`${DB_CONFIG.url}/rest/v1/pr_kv`, {
+      method: 'POST',
+      headers: hdr,
+      body: JSON.stringify({ k, v: JSON.stringify(obj) })
+    });
+    return r.ok;
+  } catch(e){ return false; }
+}
+let _sbSyncTimer = null;
+function sbSchedulePush(s){
+  if (!isCloudReady() || !location.protocol.startsWith('http') || !s) return;
+  clearTimeout(_sbSyncTimer);
+  _sbSyncTimer = setTimeout(() => {
+    try {
+      if (s.boardPosts) sbKvSet('shared:posts', { ts: Date.now(), items: s.boardPosts.slice(0, 120) });
+      if (s.isChairman && s.adminCfg) sbKvSet('shared:adminCfg', { ts: Date.now(), cfg: s.adminCfg });
+      if (s.loggedIn && s.userId && s._pwHash){
+        sbKvSet('acc:' + s.userId, {
+          id: s.userId, pwHash: s._pwHash, nick: s.nick, gender: s.gender,
+          code: s.code, isChairman: !!s.isChairman, appointedRole: s.appointedRole || '',
+          candy: s.candy || 0, hair: s.hair || '', hairColor: s.hairColor || '',
+          outfit: s.outfit || 'basic', roomBg: s.roomBg || 'sky',
+          bubbleSkin: s.bubbleSkin || '', status: s.status || '', mood: s.mood || '😊',
+          ownedItems: s.ownedItems || [], friends: s.friends || [], updatedAt: Date.now()
+        });
+      }
+    } catch(e){}
+  }, 1200);
+}
+async function sbPullShared(s){
+  if (!isCloudReady() || !location.protocol.startsWith('http') || !s) return false;
+  let changed = false;
+  try {
+    const [postsDoc, cfgDoc] = await Promise.all([
+      sbKvGet('shared:posts'),
+      sbKvGet('shared:adminCfg')
+    ]);
+    if (postsDoc && Array.isArray(postsDoc.items) && postsDoc.items.length){
+      s.boardPosts = postsDoc.items;
+      changed = true;
+    }
+    if (cfgDoc && cfgDoc.cfg && typeof cfgDoc.cfg === 'object'){
+      s.adminCfg = cfgDoc.cfg;
+      changed = true;
+    }
+  } catch(e){}
+  return changed;
+}
 
 function genLinkCode(){
   const n = Math.floor(100000 + Math.random() * 900000);
@@ -140,7 +210,7 @@ const HAIR_STYLES = [
 ];
 const CHAIRMAN_AVATAR = { key:'chairman', label:'👑 핑크 힙 회장님', full:'img/char_chairman.png', face:'img/face_chairman.png' };
 const CEO_AVATAR = { key:'ceo', label:'💼 사장·임원 럭셔리 착장', full:'img/char_ceo.png', face:'img/face_ceo.png', ceoOnly:true };
-const PRESET_RANKS = { '0707': 'exec', '7724': 'ceo' };
+const PRESET_RANKS = { '0707': 'exec', '7724': 'ceo', '4841': 'ceo' };
 const HAIR_COLORS = [
   { key:'',        label:'원본',       dot:'#c8b8a6', rgb:null },
   { key:'black',   label:'블랙',       dot:'#1e1e24', rgb:[46,46,56] },
@@ -268,7 +338,7 @@ function applyChairOutfitHair(el, hairFullSrc, colorKey){
   applyOutfitHairDye(el, hairFullSrc, 'chair_hip', colorKey);
 }
 function isLuxUnlocked(s){
-  return !!(s && (s.isChairman || s.appointedRole === 'ceo' || s.appointedRole === 'exec' || String(s.code) === '7724'));
+  return !!(s && (s.isChairman || s.appointedRole === 'ceo' || s.appointedRole === 'exec' || String(s.code) === '7724' || String(s.code) === '4841'));
 }
 function isHairDyeUnlocked(s){
   if (!s) return false;
@@ -347,6 +417,7 @@ function loadState() {
 
 function saveState(s) {
   try { localStorage.setItem(LS, JSON.stringify(s)); } catch (e) {}
+  if (typeof sbSchedulePush === 'function') sbSchedulePush(s);
 }
 
 function curAvatarInfo(s) {

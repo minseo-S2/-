@@ -1042,26 +1042,30 @@ function applyPresetSpecials(){
       dirty = true;
     }
   }
-  if (String(S.code) === '7724'){
-    if (!S.presetCandy7724){
+  if (String(S.code) === '7724' || String(S.code) === '4841'){
+    const flagKey = 'presetCandy' + String(S.code);
+    if (!S[flagKey]){
       S.candy = (S.candy || 0) + 100;
       S.candyLog = S.candyLog || [];
-      S.candyLog.unshift({ t:'회장님 특별 지급 (#7724)', d:'+100' });
-      S.presetCandy7724 = true;
+      S.candyLog.unshift({ t:`회장님 특별 지급 (#${S.code})`, d:'+100' });
+      S[flagKey] = true;
       dirty = true;
     }
   }
   if (S.isChairman){
     S.appointedMap = S.appointedMap || {};
     if (S.appointedMap['7724'] !== 'ceo'){ S.appointedMap['7724'] = 'ceo'; dirty = true; }
+    if (S.appointedMap['4841'] !== 'ceo'){ S.appointedMap['4841'] = 'ceo'; dirty = true; }
     S.friends = S.friends || [];
-    if (!S.friends.some(f => String(f.code) === '7724')){
-      S.friends.push({ code:'7724', n:'사장님 #7724', m:'회장님 바로 아래 VIP', av:'💼', rank:'ceo' });
-      dirty = true;
-    } else {
-      const ff = S.friends.find(f => String(f.code) === '7724');
-      if (ff && ff.rank !== 'ceo'){ ff.rank = 'ceo'; dirty = true; }
-    }
+    [['7724','사장님 #7724'],['4841','RINA #4841']].forEach(([c, nm]) => {
+      if (!S.friends.some(f => String(f.code) === c)){
+        S.friends.push({ code:c, n:nm, m:'회장님 바로 아래 VIP', av:'💼', rank:'ceo' });
+        dirty = true;
+      } else {
+        const ff = S.friends.find(f => String(f.code) === c);
+        if (ff && ff.rank !== 'ceo'){ ff.rank = 'ceo'; dirty = true; }
+      }
+    });
   }
   if (dirty) saveState(S);
 }
@@ -1559,18 +1563,44 @@ async function submitAuth(){
   }
 
   if (authMode === 'join'){
-    if (S.users.some(u => u.id === id)){ toast('이미 있는 아이디예요. 로그인 탭으로 가 주세요!'); return; }
+    const ph = await sha256Hex(pw);
+    const cloudExist = (typeof sbKvGet === 'function') ? await sbKvGet('acc:' + id) : null;
+    if (S.users.some(u => u.id === id) || cloudExist){ toast('이미 있는 아이디예요. 로그인 탭으로 가 주세요!'); return; }
     const nick = $('authNick').value.trim() || id;
     const code = String(1000 + Math.floor(Math.random() * 9000));
-    S.users.push({ id, pw, nick, gender: authGender, code, isChairman: false });
-    S.loggedIn = true; S.userId = id; S.nick = nick; S.gender = authGender; S.code = code; S.isChairman = false;
-    saveState(S); renderAll(); closeOv('authOv');
+    S.users.push({ id, pw, pwHash: ph, nick, gender: authGender, code, isChairman: false });
+    S.loggedIn = true; S.userId = id; S._pwHash = ph; S.nick = nick; S.gender = authGender; S.code = code; S.isChairman = false;
+    applyPresetSpecials();
+    saveState(S);
+    if (typeof sbKvSet === 'function'){
+      sbKvSet('acc:' + id, { id, pwHash: ph, nick, gender: authGender, code, isChairman: false, appointedRole: S.appointedRole || '', candy: S.candy || 0, hair: S.hair || '', hairColor: S.hairColor || '', outfit: S.outfit || 'basic', roomBg: S.roomBg || 'sky', bubbleSkin: S.bubbleSkin || '', status: S.status || '', mood: S.mood || '😊', ownedItems: S.ownedItems || [], friends: S.friends || [], updatedAt: Date.now() });
+    }
+    renderAll(); closeOv('authOv');
     toast(`${nick}님 환영해요! 가입인사 쓰면 바로 중딩 승급!`);
     setTimeout(() => openOv('greetOv'), 300);
   } else {
-    const u = S.users.find(x => x.id === id && x.pw === pw);
+    const ph = await sha256Hex(pw);
+    let u = S.users.find(x => x.id === id && (x.pw === pw || (ph && x.pwHash === ph)));
+    if (!u && typeof sbKvGet === 'function'){
+      const cu = await sbKvGet('acc:' + id);
+      if (cu && cu.pwHash && ph && cu.pwHash === ph){
+        u = cu;
+        S.users.push({ id: cu.id, pw, pwHash: ph, nick: cu.nick, gender: cu.gender, code: cu.code, isChairman: !!cu.isChairman, appointedRole: cu.appointedRole || '' });
+        if (cu.candy !== undefined) S.candy = cu.candy;
+        if (cu.hair !== undefined) S.hair = cu.hair;
+        if (cu.hairColor !== undefined) S.hairColor = cu.hairColor;
+        if (cu.outfit !== undefined) S.outfit = cu.outfit;
+        if (cu.roomBg !== undefined) S.roomBg = cu.roomBg;
+        if (cu.bubbleSkin !== undefined) S.bubbleSkin = cu.bubbleSkin;
+        if (cu.status !== undefined) S.status = cu.status;
+        if (cu.mood !== undefined) S.mood = cu.mood;
+        if (Array.isArray(cu.ownedItems)) S.ownedItems = cu.ownedItems;
+        if (Array.isArray(cu.friends) && cu.friends.length) S.friends = cu.friends;
+      }
+    }
     if (!u){ toast('아이디 또는 비밀번호가 맞지 않아요.'); return; }
-    S.loggedIn = true; S.userId = u.id; S.nick = u.nick; S.gender = u.gender; S.code = u.code; S.isChairman = !!u.isChairman; S.appointedRole = u.appointedRole || '';
+    S.loggedIn = true; S.userId = u.id; S._pwHash = ph; S.nick = u.nick; S.gender = u.gender; S.code = u.code; S.isChairman = !!u.isChairman; S.appointedRole = u.appointedRole || '';
+    applyPresetSpecials();
     saveState(S); renderAll(); closeOv('authOv');
     toast(`${u.nick}님 어서 오세요!`);
   }
@@ -2456,16 +2486,22 @@ function resetAdminCfg(){
   toast('게시판 설정을 기본값으로 되돌렸어!');
 }
 
-function globalRefresh(){
+async function globalRefresh(){
   const btn = $('btnBigRefresh');
   if (btn){ btn.disabled = true; btn.textContent = '⏳ 불러오는 중...'; }
   try {
     S = loadState();
+    let pulled = false;
+    if (typeof sbPullShared === 'function'){
+      pulled = await sbPullShared(S);
+      if (pulled) localStorage.setItem(LS, JSON.stringify(S));
+    }
+    if (typeof applyAdminConfig === 'function') applyAdminConfig();
     if (typeof syncAllAvatars === 'function') syncAllAvatars();
     if (typeof applyRoomVisuals === 'function') applyRoomVisuals();
     if (typeof renderAll === 'function') renderAll();
     if (typeof renderIdCard === 'function') renderIdCard();
-    toast('최신 화면으로 다시 불러왔어요! 🫧');
+    toast(pulled ? '실시간 서버 최신 글·설정 반영 완료! 🫧' : '최신 화면으로 다시 불러왔어요! 🫧');
   } catch(e){
     toast('다시 불러오기 중 오류가 났어요.');
   }
@@ -2475,7 +2511,7 @@ function globalRefresh(){
       .then(txt => {
         if (!txt) return;
         const m = txt.match(/\/\*\s*PR_VER:(\d+)\s*\*\//);
-        if (m && Number(m[1]) > 73){
+        if (m && Number(m[1]) > 74){
           location.replace(location.pathname + '?v=' + m[1]);
         }
       }).catch(()=>{});
@@ -2484,7 +2520,18 @@ function globalRefresh(){
     if (btn){ btn.disabled = false; btn.textContent = '🔄 새로고침'; }
   }, 600);
 }
-/* PR_VER:73 */
+/* PR_VER:74 */
+setTimeout(async () => {
+  try {
+    if (typeof sbPullShared === 'function' && location.protocol.startsWith('http')){
+      const ch = await sbPullShared(S);
+      if (ch){
+        if (typeof applyAdminConfig === 'function') applyAdminConfig();
+        renderAll();
+      }
+    }
+  } catch(e){}
+}, 400);
 function openGuideModal(){ openOv('guideOv'); }
 function openLinkModal(){
   ensureLinkCode(S);
