@@ -367,6 +367,7 @@ const OUTFIT_ACC = { fit_halo:'halo' };
 function withAcc(path, outfit) {
   const acc = OUTFIT_ACC[outfit];
   if (!acc) return path;
+  if (/char_ceo\.png|face_ceo\.png/.test(path)) return path;
   return path.replace(/\.png$/, '_' + acc + '.png');
 }
 function avatarSrc(s) {
