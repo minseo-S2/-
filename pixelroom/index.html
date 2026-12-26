@@ -762,6 +762,11 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
       <input id="wTitle" placeholder="제목을 입력해 주세요" style="margin-bottom:8px">
       <div class="tiny" style="margin-bottom:3px">내용 (프롬프트 공유는 복사할 문구 그대로!)</div>
       <textarea id="wBody" rows="5" placeholder="내용을 입력해 주세요"></textarea>
+      <div id="wLinksWrap" hidden style="margin-top:8px;padding:8px;border-radius:8px;background:#fff4f8;border:1.5px dashed #ef9ebc">
+        <div class="tiny" style="font-family:'Jua';color:#b83b6e;margin-bottom:4px" id="wLinksLabel">🔗 홍보 링크 첨부 (최대 5개 · 동일 링크 하루 1회 제한)</div>
+        <div id="wLinksBox" style="display:flex;flex-direction:column;gap:5px"></div>
+        <button class="btn sm" type="button" style="margin-top:5px" id="wAddLinkBtn" onclick="addWriteLinkRow()">+ 링크 추가</button>
+      </div>
       <div class="row" style="margin-top:6px;gap:6px;justify-content:flex-start">
         <button class="btn sm" type="button" onclick="applyY2K('title')">✨ 제목 글씨 변환</button>
         <button class="btn sm" type="button" onclick="applyY2K('body')">✨ 본문 글씨 변환</button>
@@ -819,16 +824,24 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
     <div class="hdr"><span>👑 관리자 모드 · 게시판 관리</span><button class="win-x" onclick="closeOv('adminOv')">×</button></div>
     <div class="body modal-b" style="display:flex;flex-direction:column;gap:10px">
       <div class="tiny" style="background:#fff8e6;border:1px solid #e5a93c;border-radius:8px;padding:7px 9px;color:#7a4d00;line-height:1.45">
-        회장님 계정 전용이야! <b>⠿ 손잡이를 드래그</b>해서 게시판 순서를 바꾸고, <b>표시/숨김</b>·<b>글쓰기·댓글 권한</b>을 바로 조절할 수 있어.<br>
+        회장님 계정 전용이야! <b>⠿ 손잡이 드래그</b>로 순서 변경, <b>이름 수정</b>, <b>추가·삭제</b>, <b>표시/숨김</b>·<b>권한</b>을 바로 조절할 수 있어.<br>
         <span style="opacity:.8">※ 서버 DB 연동 전까지는 현재 기기(브라우저)에 저장돼.</span>
       </div>
       <div>
-        <div class="tiny" style="font-family:'Jua';font-size:13px;color:#2c4d6c;margin-bottom:5px">📂 기본 게시판 순서 · 표시 · 권한</div>
+        <div class="tiny" style="font-family:'Jua';font-size:13px;color:#2c4d6c;margin-bottom:5px">📂 기본 게시판 순서 · 이름 · 삭제 · 권한</div>
         <div id="adminCatList" style="display:flex;flex-direction:column;gap:5px"></div>
+        <div class="row" style="gap:5px;margin-top:6px">
+          <input id="admNewCatIn" placeholder="새 기본 게시판 이름" onkeydown="if(event.key==='Enter')addAdminBoard('cat')" style="flex:1;padding:6px 8px;font-size:12px">
+          <button class="btn sm pink" onclick="addAdminBoard('cat')">+ 추가</button>
+        </div>
       </div>
       <div>
-        <div class="tiny" style="font-family:'Jua';font-size:13px;color:#2c4d6c;margin-bottom:5px">🤖 AI별 게시판 순서 · 표시</div>
+        <div class="tiny" style="font-family:'Jua';font-size:13px;color:#2c4d6c;margin-bottom:5px">🤖 AI별 게시판 순서 · 이름 · 삭제</div>
         <div id="adminAiList" style="display:flex;flex-direction:column;gap:5px"></div>
+        <div class="row" style="gap:5px;margin-top:6px">
+          <input id="admNewAiIn" placeholder="새 AI 게시판 이름" onkeydown="if(event.key==='Enter')addAdminBoard('ai')" style="flex:1;padding:6px 8px;font-size:12px">
+          <button class="btn sm pink" onclick="addAdminBoard('ai')">+ 추가</button>
+        </div>
       </div>
       <div class="row" style="justify-content:space-between;gap:8px;margin-top:4px">
         <button class="btn sm" onclick="resetAdminCfg()">기본값 복원</button>
@@ -1278,9 +1291,50 @@ function renderBoard(){
   }).join('') || '<div class="tiny" style="padding:28px;text-align:center">아직 등록된 글이 없어요.<br>오른쪽 위 <b>글쓰기</b> 버튼으로 첫 글을 남겨 보세요!</div>';
 }
 
+function normPromoUrl(u){
+  try {
+    const raw = /^https?:\/\//i.test(u) ? u : 'https://' + u;
+    const x = new URL(raw);
+    const host = x.hostname.toLowerCase().replace(/^www\./, '');
+    const path = x.pathname.replace(/\/+$/, '');
+    return (host + path + (x.search || '')).toLowerCase();
+  } catch (e) {
+    return u.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/+$/, '');
+  }
+}
+function extractUrls(text){
+  const m = String(text || '').match(/https?:\/\/[^\s"'<>]+/gi);
+  return m ? m.map(s => s.replace(/[.,);!?]+$/, '')) : [];
+}
+function getTodayPromoLinks(){
+  const tk = todayKey();
+  const log = (S.promoLinkLog && S.promoLinkLog[tk]) ? S.promoLinkLog[tk] : [];
+  const set = new Set(log);
+  (S.boardPosts || []).forEach(p => {
+    if (p.dateKey === tk){
+      (p.links || []).forEach(l => { if (l && l.url) set.add(normPromoUrl(l.url)); });
+      if (p.url) set.add(normPromoUrl(p.url));
+    }
+  });
+  return set;
+}
+function addWriteLinkRow(val){
+  const box = $('wLinksBox'); if (!box) return;
+  const max = S.isChairman ? 20 : 5;
+  if (box.children.length >= max){ toast(`링크는 최대 ${max}개까지 첨부할 수 있어!`); return; }
+  const row = document.createElement('div');
+  row.className = 'row w-link-row';
+  row.style.gap = '4px';
+  row.innerHTML = `<input class="w-link-in" placeholder="https://..." value="${esc(val || '')}" style="flex:1;padding:5px 7px;font-size:12px"><button class="btn sm" type="button" style="padding:4px 7px" onclick="this.parentElement.remove()">×</button>`;
+  box.appendChild(row);
+}
 function syncWriteAi(){
   const c = $('wCat') ? $('wCat').value : '';
   if ($('wAiWrap')) $('wAiWrap').hidden = !(c === 'aitip' || c === 'prompt');
+  const showLinks = (c === 'promo' || !!S.isChairman);
+  if ($('wLinksWrap')) $('wLinksWrap').hidden = !showLinks;
+  if ($('wLinksLabel')) $('wLinksLabel').textContent = S.isChairman ? '🔗 링크 첨부 (회장님은 자유!)' : '🔗 홍보 링크 첨부 (최대 5개 · 동일 링크 하루 1회 제한)';
+  if ($('wLinksBox') && showLinks && $('wLinksBox').children.length === 0) addWriteLinkRow('');
 }
 function openWrite(){
   if (!S.loggedIn){ openAuth(); toast('글 쓰기 전에 아이디부터 만들어 주세요!'); return; }
@@ -1296,6 +1350,7 @@ function openWrite(){
   if (curCat === 'all' || (!S.isChairman && cfg.writeChairOnly[curCat]) || cfg.hiddenCats[curCat]) $('wCat').value = firstAllowed;
   else if (curCat.startsWith('ai_')){ $('wCat').value = 'aitip'; if ($('wAi')) $('wAi').value = curCat; }
   else $('wCat').value = curCat;
+  if ($('wLinksBox')) $('wLinksBox').innerHTML = '';
   syncWriteAi();
   $('wTitle').value = ''; $('wBody').value = '';
   const lim = getDailyLimit(S), used = getTodayPostCount(S);
@@ -1336,11 +1391,53 @@ function submitPost(){
     return;
   }
   if (!body){ toast('내용을 입력해 주세요.'); return; }
+  const inputLinks = Array.from(document.querySelectorAll('#wLinksBox .w-link-in'))
+    .map(el => el.value.trim())
+    .filter(Boolean);
+  const bodyUrls = extractUrls(body);
+  const allUrls = inputLinks.concat(bodyUrls);
+  if (!S.isChairman){
+    if (cat !== 'promo' && allUrls.length > 0){
+      toast('링크 홍보는 홍보글 게시판에서만 올릴 수 있어요!');
+      return;
+    }
+    if (inputLinks.length > 5 || (cat === 'promo' && allUrls.length > 5)){
+      toast('링크는 최대 5개까지만 첨부할 수 있어요!');
+      return;
+    }
+    const seenToday = getTodayPromoLinks();
+    const seenHere = new Set();
+    for (const rawUrl of allUrls){
+      const key = normPromoUrl(rawUrl);
+      if (seenHere.has(key)){
+        toast('같은 링크를 한 글에 중복으로 넣을 수 없어요!');
+        return;
+      }
+      if (seenToday.has(key)){
+        toast('동일 링크는 하루에 1회만 올릴 수 있어요! (어뷰징 방지)');
+        return;
+      }
+      seenHere.add(key);
+    }
+  }
+  const links = inputLinks.map(u => {
+    const full = /^https?:\/\//i.test(u) ? u : 'https://' + u;
+    return { label: full.replace(/^https?:\/\//i, '').slice(0, 48), url: full };
+  });
+  const tk = todayKey();
+  if (!S.isChairman && allUrls.length > 0){
+    if (!S.promoLinkLog || typeof S.promoLinkLog !== 'object') S.promoLinkLog = {};
+    if (!Array.isArray(S.promoLinkLog[tk])) S.promoLinkLog[tk] = [];
+    allUrls.forEach(u => {
+      const key = normPromoUrl(u);
+      if (!S.promoLinkLog[tk].includes(key)) S.promoLinkLog[tk].push(key);
+    });
+  }
   {
     S.boardPosts = S.boardPosts || [];
-    S.boardPosts.unshift({ id: Date.now(), cat, ai, title, body, who: myName(), time: '방금', likes: 0, like: 0, comments: [] });
+    S.boardPosts.unshift({ id: Date.now(), cat, ai, title, body, links, dateKey: tk, who: myName(), time: '방금', likes: 0, like: 0, comments: [] });
     if (cat === 'greet' && !S.greetDone){ S.greetDone = true; S.totalLikes = Math.max(S.totalLikes || 0, 5); S.candy = (S.candy || 0) + 10; toast('가입인사 완료! 중딩 학생증 승급 + 별사탕 10개!'); }
-    else { S.candy = (S.candy || 0) + 2; S.totalPosts = (S.totalPosts || 0) + 1; const tk = todayKey(); if (S.postCountDate !== tk){ S.postCountDate = tk; S.todayPosts = 0; } S.todayPosts++; }
+    else { S.candy = (S.candy || 0) + 2; S.totalPosts = (S.totalPosts || 0) + 1; if (S.postCountDate !== tk){ S.postCountDate = tk; S.todayPosts = 0; } S.todayPosts++; }
   }
   saveState(S); closeOv('writeOv'); setCat(ai || cat); toast('게시글을 등록했어요!');
 }
@@ -1450,11 +1547,19 @@ function likeComment(idx){
 
 const DEFAULT_CAT_ORDER = ['notice','greet','free','daily','promo','qna','aitip','prompt','bugfix'];
 const DEFAULT_AI_ORDER = ['ai_pickle','ai_claude','ai_gpt','ai_gemini','ai_pplx','ai_grok','ai_mj','ai_suno','ai_cursor'];
+const BASE_CAT_LABEL = Object.assign({}, CAT_LABEL);
+let admEditingKey = null;
+let admConfirmDelKey = null;
+let admConfirmTimer = null;
+
 function makeDefaultAdminCfg(){
   return {
     catOrder: DEFAULT_CAT_ORDER.slice(),
     aiOrder: DEFAULT_AI_ORDER.slice(),
     hiddenCats: {},
+    deletedCats: {},
+    labels: {},
+    customCats: [],
     writeChairOnly: { notice: true },
     replyChairOnly: { bugfix: true }
   };
@@ -1462,83 +1567,197 @@ function makeDefaultAdminCfg(){
 function ensureAdminCfg(){
   if (!S.adminCfg || typeof S.adminCfg !== 'object') S.adminCfg = makeDefaultAdminCfg();
   const c = S.adminCfg;
+  if (!c.deletedCats || typeof c.deletedCats !== 'object') c.deletedCats = {};
+  if (!c.labels || typeof c.labels !== 'object') c.labels = {};
+  if (!Array.isArray(c.customCats)) c.customCats = [];
   if (!Array.isArray(c.catOrder)) c.catOrder = DEFAULT_CAT_ORDER.slice();
-  DEFAULT_CAT_ORDER.forEach(k => { if (!c.catOrder.includes(k)) c.catOrder.push(k); });
-  c.catOrder = c.catOrder.filter(k => DEFAULT_CAT_ORDER.includes(k));
   if (!Array.isArray(c.aiOrder)) c.aiOrder = DEFAULT_AI_ORDER.slice();
-  DEFAULT_AI_ORDER.forEach(k => { if (!c.aiOrder.includes(k)) c.aiOrder.push(k); });
-  c.aiOrder = c.aiOrder.filter(k => DEFAULT_AI_ORDER.includes(k));
+  const validCat = new Set(DEFAULT_CAT_ORDER.concat(c.customCats.filter(x => x && x.kind === 'cat').map(x => x.key)));
+  const validAi = new Set(DEFAULT_AI_ORDER.concat(c.customCats.filter(x => x && x.kind === 'ai').map(x => x.key)));
+  validCat.forEach(k => { if (!c.deletedCats[k] && !c.catOrder.includes(k)) c.catOrder.push(k); });
+  c.catOrder = c.catOrder.filter(k => validCat.has(k) && !c.deletedCats[k]);
+  validAi.forEach(k => { if (!c.deletedCats[k] && !c.aiOrder.includes(k)) c.aiOrder.push(k); });
+  c.aiOrder = c.aiOrder.filter(k => validAi.has(k) && !c.deletedCats[k]);
   if (!c.hiddenCats || typeof c.hiddenCats !== 'object') c.hiddenCats = {};
   if (!c.writeChairOnly || typeof c.writeChairOnly !== 'object') c.writeChairOnly = { notice: true };
   if (!c.replyChairOnly || typeof c.replyChairOnly !== 'object') c.replyChairOnly = { bugfix: true };
   return c;
 }
+function getCatDisplayName(k){
+  const cfg = ensureAdminCfg();
+  if (cfg.labels[k]) return cfg.labels[k];
+  const custom = cfg.customCats.find(x => x && x.key === k);
+  if (custom && custom.label) return custom.label;
+  return BASE_CAT_LABEL[k] || k;
+}
 function applyAdminConfig(){
   const cfg = ensureAdminCfg();
+  Object.keys(BASE_CAT_LABEL).forEach(k => { CAT_LABEL[k] = cfg.labels[k] || BASE_CAT_LABEL[k]; });
+  cfg.customCats.forEach(x => { if (x && x.key) CAT_LABEL[x.key] = cfg.labels[x.key] || x.label || x.key; });
   if ($('btnAdmin')) $('btnAdmin').hidden = !(S.loggedIn && S.isChairman);
-  const catBar = $('catBar');
-  if (catBar){
-    const allBtn = catBar.querySelector('[data-cat="all"]');
-    if (allBtn) catBar.appendChild(allBtn);
-    cfg.catOrder.forEach(k => {
-      const btn = catBar.querySelector(`[data-cat="${k}"]`);
-      if (!btn) return;
-      btn.hidden = !!cfg.hiddenCats[k];
-      catBar.appendChild(btn);
+
+  const syncBar = (barEl, order, isAi) => {
+    if (!barEl) return;
+    const allBtn = !isAi ? barEl.querySelector('[data-cat="all"]') : null;
+    if (allBtn) barEl.appendChild(allBtn);
+    barEl.querySelectorAll('[data-cat]').forEach(btn => {
+      const k = btn.dataset.cat;
+      if (k === 'all') return;
+      if (cfg.deletedCats[k] || !order.includes(k)) btn.remove();
     });
-  }
-  const aiBar = $('aiCatBar');
-  if (aiBar){
-    cfg.aiOrder.forEach(k => {
-      const btn = aiBar.querySelector(`[data-cat="${k}"]`);
-      if (!btn) return;
+    order.forEach(k => {
+      let btn = barEl.querySelector(`[data-cat="${k}"]`);
+      if (!btn){
+        btn = document.createElement('button');
+        btn.className = 'catbtn' + (curCat === k ? ' on' : '');
+        btn.dataset.cat = k;
+        btn.setAttribute('onclick', `setCat('${k}')`);
+        btn.textContent = getCatDisplayName(k);
+        btn.dataset.orig = btn.textContent;
+      } else {
+        if (!btn.dataset.orig) btn.dataset.orig = btn.textContent;
+        btn.textContent = cfg.labels[k] || btn.dataset.orig;
+      }
       btn.hidden = !!cfg.hiddenCats[k];
-      aiBar.appendChild(btn);
+      barEl.appendChild(btn);
     });
-  }
+  };
+  syncBar($('catBar'), cfg.catOrder, false);
+  syncBar($('aiCatBar'), cfg.aiOrder, true);
+
   const wCat = $('wCat');
   if (wCat){
+    wCat.querySelectorAll('option').forEach(opt => {
+      if (cfg.deletedCats[opt.value] || !cfg.catOrder.includes(opt.value)) opt.remove();
+    });
     cfg.catOrder.forEach(k => {
-      const opt = wCat.querySelector(`option[value="${k}"]`);
-      if (opt) wCat.appendChild(opt);
+      let opt = wCat.querySelector(`option[value="${k}"]`);
+      if (!opt){
+        opt = document.createElement('option');
+        opt.value = k;
+        opt.textContent = getCatDisplayName(k);
+        opt.dataset.orig = opt.textContent;
+      } else {
+        if (!opt.dataset.orig) opt.dataset.orig = opt.textContent;
+        opt.textContent = cfg.labels[k] || opt.dataset.orig;
+      }
+      wCat.appendChild(opt);
+    });
+  }
+  const wAi = $('wAi');
+  if (wAi){
+    wAi.querySelectorAll('option').forEach(opt => {
+      if (cfg.deletedCats[opt.value] || !cfg.aiOrder.includes(opt.value)) opt.remove();
+    });
+    cfg.aiOrder.forEach(k => {
+      let opt = wAi.querySelector(`option[value="${k}"]`);
+      if (!opt){
+        opt = document.createElement('option');
+        opt.value = k;
+        opt.textContent = getCatDisplayName(k);
+        opt.dataset.orig = opt.textContent;
+      } else {
+        if (!opt.dataset.orig) opt.dataset.orig = opt.textContent;
+        opt.textContent = cfg.labels[k] || opt.dataset.orig;
+      }
+      wAi.appendChild(opt);
     });
   }
 }
 function openAdminModal(){
   if (!S.loggedIn || !S.isChairman){ toast('회장님 전용 메뉴야!'); return; }
+  admEditingKey = null;
+  admConfirmDelKey = null;
   renderAdminModal();
   openOv('adminOv');
 }
 function renderAdminModal(){
   const cfg = ensureAdminCfg();
+  const makeRow = (k, i, kind) => {
+    const hidden = !!cfg.hiddenCats[k];
+    const wOnly = !!cfg.writeChairOnly[k];
+    const rOnly = !!cfg.replyChairOnly[k];
+    const label = getCatDisplayName(k);
+    const isEdit = admEditingKey === k;
+    const isConfirmDel = admConfirmDelKey === k;
+    return `
+    <div class="adm-row" data-kind="${kind}" data-idx="${i}" style="display:flex;align-items:center;gap:4px;padding:6px 7px;border:1px solid #d7e4f2;border-radius:8px;background:${hidden?'#f3f4f6':'#ffffff'};flex-wrap:wrap;touch-action:none;transition:transform .12s,box-shadow .12s">
+      <span class="adm-handle" style="cursor:grab;user-select:none;font-size:15px;line-height:1;padding:2px 4px;color:#6e8aa6;touch-action:none" title="드래그해서 순서 변경">⠿</span>
+      ${isEdit
+        ? `<input id="admEditIn" value="${esc(label)}" onkeydown="if(event.key==='Enter')saveAdminRename('${k}');if(event.key==='Escape')cancelAdminRename()" style="flex:1;min-width:90px;padding:3px 6px;font-size:12px">
+           <button class="btn sm pink" style="padding:2px 6px;font-size:10px" onclick="saveAdminRename('${k}')">저장</button>
+           <button class="btn sm" style="padding:2px 6px;font-size:10px" onclick="cancelAdminRename()">취소</button>`
+        : `<span style="font-family:'Jua';font-size:12px;color:#2c4d6c;min-width:72px;flex:1;opacity:${hidden?0.5:1}">${esc(label)}</span>
+           <button class="btn sm" style="padding:2px 5px;font-size:10px" onclick="startAdminRename('${k}')">이름</button>
+           <button class="btn sm ${hidden?'':'pink'}" style="padding:2px 5px;font-size:10px" onclick="toggleAdminHide('${k}')">${hidden?'숨김':'표시'}</button>
+           ${kind==='cat' ? `<button class="btn sm ${wOnly?'pink':''}" style="padding:2px 5px;font-size:10px" onclick="toggleAdminPerm('write','${k}')">글:${wOnly?'회장':'전체'}</button>
+           <button class="btn sm ${rOnly?'pink':''}" style="padding:2px 5px;font-size:10px" onclick="toggleAdminPerm('reply','${k}')">답:${rOnly?'회장':'전체'}</button>` : ''}
+           <button class="btn sm" style="padding:2px 5px;font-size:10px;background:${isConfirmDel?'#dc2626':'#fff0f0'};color:${isConfirmDel?'#fff':'#b91c1c'};border-color:#e5a5a5" onclick="deleteAdminBoard('${kind}','${k}')">${isConfirmDel?'삭제확인?':'삭제'}</button>`
+      }
+    </div>`;
+  };
   if ($('adminCatList')){
-    $('adminCatList').innerHTML = cfg.catOrder.map((k, i) => {
-      const hidden = !!cfg.hiddenCats[k];
-      const wOnly = !!cfg.writeChairOnly[k];
-      const rOnly = !!cfg.replyChairOnly[k];
-      return `
-      <div class="adm-row" data-kind="cat" data-idx="${i}" style="display:flex;align-items:center;gap:4px;padding:6px 7px;border:1px solid #d7e4f2;border-radius:8px;background:${hidden?'#f3f4f6':'#ffffff'};flex-wrap:wrap;touch-action:none;transition:transform .12s,box-shadow .12s">
-        <span class="adm-handle" style="cursor:grab;user-select:none;font-size:15px;line-height:1;padding:2px 4px;color:#6e8aa6;touch-action:none" title="드래그해서 순서 변경">⠿</span>
-        <span style="font-family:'Jua';font-size:12px;color:#2c4d6c;min-width:86px;flex:1;opacity:${hidden?0.5:1}">${CAT_LABEL[k]||k}</span>
-        <button class="btn sm ${hidden?'':'pink'}" style="padding:2px 6px;font-size:10px" onclick="toggleAdminHide('${k}')">${hidden?'숨김':'표시'}</button>
-        <button class="btn sm ${wOnly?'pink':''}" style="padding:2px 6px;font-size:10px" onclick="toggleAdminPerm('write','${k}')">글:${wOnly?'회장':'전체'}</button>
-        <button class="btn sm ${rOnly?'pink':''}" style="padding:2px 6px;font-size:10px" onclick="toggleAdminPerm('reply','${k}')">답:${rOnly?'회장':'전체'}</button>
-      </div>`;
-    }).join('');
-    bindAdminDrag($('adminCatList'), 'cat');
+    $('adminCatList').innerHTML = cfg.catOrder.map((k, i) => makeRow(k, i, 'cat')).join('') || '<div class="tiny" style="text-align:center;padding:6px">게시판이 없어요. 아래에서 추가해 주세요!</div>';
+    if (!admEditingKey) bindAdminDrag($('adminCatList'), 'cat');
   }
   if ($('adminAiList')){
-    $('adminAiList').innerHTML = cfg.aiOrder.map((k, i) => {
-      const hidden = !!cfg.hiddenCats[k];
-      return `
-      <div class="adm-row" data-kind="ai" data-idx="${i}" style="display:flex;align-items:center;gap:4px;padding:6px 7px;border:1px solid #d7e4f2;border-radius:8px;background:${hidden?'#f3f4f6':'#ffffff'};touch-action:none;transition:transform .12s,box-shadow .12s">
-        <span class="adm-handle" style="cursor:grab;user-select:none;font-size:15px;line-height:1;padding:2px 4px;color:#6e8aa6;touch-action:none" title="드래그해서 순서 변경">⠿</span>
-        <span style="font-family:'Jua';font-size:12px;color:#2c4d6c;flex:1;opacity:${hidden?0.5:1}">${CAT_LABEL[k]||k}</span>
-        <button class="btn sm ${hidden?'':'pink'}" style="padding:2px 6px;font-size:10px" onclick="toggleAdminHide('${k}')">${hidden?'숨김':'표시'}</button>
-      </div>`;
-    }).join('');
-    bindAdminDrag($('adminAiList'), 'ai');
+    $('adminAiList').innerHTML = cfg.aiOrder.map((k, i) => makeRow(k, i, 'ai')).join('') || '<div class="tiny" style="text-align:center;padding:6px">AI 게시판이 없어요. 아래에서 추가해 주세요!</div>';
+    if (!admEditingKey) bindAdminDrag($('adminAiList'), 'ai');
   }
+  if (admEditingKey && $('admEditIn')){ $('admEditIn').focus(); $('admEditIn').select(); }
+}
+function startAdminRename(k){
+  if (!S.isChairman) return;
+  admEditingKey = k; admConfirmDelKey = null;
+  renderAdminModal();
+}
+function cancelAdminRename(){ admEditingKey = null; renderAdminModal(); }
+function saveAdminRename(k){
+  if (!S.isChairman) return;
+  const val = $('admEditIn') ? $('admEditIn').value.trim() : '';
+  if (!val){ toast('게시판 이름을 입력해 줘!'); return; }
+  const cfg = ensureAdminCfg();
+  cfg.labels[k] = val;
+  const custom = cfg.customCats.find(x => x && x.key === k);
+  if (custom) custom.label = val;
+  admEditingKey = null;
+  saveState(S); applyAdminConfig(); renderBoard(); renderAdminModal();
+  toast(`이름을 '${val}'(으)로 바꿨어!`);
+}
+function addAdminBoard(kind){
+  if (!S.isChairman) return;
+  const inEl = kind === 'ai' ? $('admNewAiIn') : $('admNewCatIn');
+  const label = inEl ? inEl.value.trim() : '';
+  if (!label){ toast('새 게시판 이름을 입력해 줘!'); return; }
+  const cfg = ensureAdminCfg();
+  const key = (kind === 'ai' ? 'ai_custom_' : 'custom_') + Date.now().toString(36);
+  cfg.customCats.push({ key, kind, label });
+  cfg.labels[key] = label;
+  if (kind === 'ai') cfg.aiOrder.push(key);
+  else cfg.catOrder.push(key);
+  if (inEl) inEl.value = '';
+  saveState(S); applyAdminConfig(); renderBoard(); renderAdminModal();
+  toast(`'${label}' 게시판을 추가했어!`);
+}
+function deleteAdminBoard(kind, k){
+  if (!S.isChairman) return;
+  if (admConfirmDelKey !== k){
+    admConfirmDelKey = k;
+    clearTimeout(admConfirmTimer);
+    admConfirmTimer = setTimeout(() => { admConfirmDelKey = null; if ($('adminOv') && $('adminOv').classList.contains('show')) renderAdminModal(); }, 3500);
+    renderAdminModal();
+    return;
+  }
+  clearTimeout(admConfirmTimer);
+  admConfirmDelKey = null;
+  const cfg = ensureAdminCfg();
+  const name = getCatDisplayName(k);
+  cfg.deletedCats[k] = true;
+  cfg.catOrder = cfg.catOrder.filter(x => x !== k);
+  cfg.aiOrder = cfg.aiOrder.filter(x => x !== k);
+  if (curCat === k) setCat('all');
+  saveState(S); applyAdminConfig(); renderBoard(); renderAdminModal();
+  toast(`'${name}' 게시판을 삭제했어! (기본값 복원으로 살릴 수 있어)`);
 }
 function bindAdminDrag(listEl, kind){
   if (!listEl) return;
