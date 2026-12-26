@@ -1385,7 +1385,8 @@ function shopThumb(it){
   }
   if (it.kind === 'outfit'){
     if (it.id === 'fit_xmas') return `<div class="shop-thumb"><img src="img/face_xmas.png" alt=""></div>`;
-    return `<div class="shop-thumb"><img src="img/face_basic.png" alt=""><span class="ovl">${OUTFIT_OVERLAYS[it.id] || ''}</span></div>`;
+    const acc = OUTFIT_ACC[it.id];
+    return `<div class="shop-thumb"><img src="img/face_basic_${acc}.png" alt=""></div>`;
   }
   if (it.kind === 'bubble'){
     const st = it.id === 'bub_pink' ? 'background:#fff0f7;border:2px solid #ec72ad;color:#942357'
@@ -1427,7 +1428,7 @@ function renderEditModal(){
     const av = curAvatarInfo(S);
     const hl = HAIR_STYLES.find(x => x.key === S.hair);
     const avName = hl ? hl.label : (S.isChairman ? CHAIRMAN_AVATAR.label : '기본 캐릭터');
-    pv.src = av.full;
+    pv.src = charSrc(S);
     const bgKey2 = S.roomBg || (S.isChairman ? 'chairman' : 'sky');
     const bgObj = ROOM_BGS.find(r => r.key === bgKey2) || ROOM_BGS[0];
     if (pvs) pvs.style.backgroundImage = `url('${bgObj.img}')`;
@@ -1442,6 +1443,18 @@ function renderEditModal(){
     });
     if (S.isChairman) btns.unshift(`<button class="btn sm ${!S.hair?'pink':''}" onclick="pickHair('')">👑 회장님 착장(핑크 힙)</button>`);
     hg.innerHTML = btns.join('');
+  }
+  const ig = $('itemGrid');
+  if (ig){
+    const owned = S.ownedItems || [];
+    const its = SHOP_ITEMS.filter(it => (it.kind === 'outfit' || it.kind === 'bubble') && !it.vipOnly);
+    let htm = `<button class="btn sm ${S.outfit === 'basic' ? 'pink' : ''}" onclick="pickOutfitItem('basic')">기본 착장</button>`;
+    htm += its.map(it => {
+      const has = owned.includes(it.id);
+      const worn = it.kind === 'outfit' ? (S.outfit === it.id) : (S.bubbleSkin === it.id);
+      return `<button class="btn sm ${worn ? 'pink' : ''}" onclick="${it.kind === 'outfit' ? 'pickOutfitItem' : 'pickBubbleItem'}('${it.id}')">${it.name}${has ? '' : ` 🔒🍬${it.price}`}</button>`;
+    }).join('');
+    ig.innerHTML = htm;
   }
   const rg = $('roomGrid');
   if (rg){
@@ -1463,9 +1476,22 @@ function openShopModal(){
   openOv('shopOv');
 }
 
+function pickOutfitItem(id){
+  if (id === 'basic'){ S.outfit = 'basic'; saveState(S); syncAllAvatars(); applyRoomVisuals(); renderIdCard(); openEditModal(); toast('기본 착장으로 바꿨어요!'); return; }
+  const it = SHOP_ITEMS.find(x => x.id === id);
+  if (!it) return;
+  if (!(S.ownedItems || []).includes(id)){ toast(`🔒 ${it.name}은 상점에서 🍬${it.price}에 살 수 있어요!`); openShopModal(); return; }
+  S.outfit = id; saveState(S); syncAllAvatars(); applyRoomVisuals(); renderIdCard(); openEditModal(); toast(`${it.name} 착용 완료!`);
+}
+function pickBubbleItem(id){
+  const it = SHOP_ITEMS.find(x => x.id === id);
+  if (!it) return;
+  if (!(S.ownedItems || []).includes(id)){ toast(`🔒 ${it.name}은 상점에서 🍬${it.price}에 살 수 있어요!`); openShopModal(); return; }
+  S.bubbleSkin = id; saveState(S); applyRoomVisuals(); openEditModal(); toast(`${it.name} 적용 완료!`);
+}
 function pickHair(key){
   if (!key){
-    S.hair = ''; saveState(S);
+    S.hair = ''; if (S.outfit === 'fit_xmas') S.outfit = 'basic'; saveState(S);
     syncAllAvatars(); applyRoomVisuals(); renderIdCard(); openEditModal();
     return;
   }
@@ -1479,6 +1505,7 @@ function pickHair(key){
   }
   S.hair = h.key;
   S.gender = h.g;
+  if (S.outfit === 'fit_xmas') S.outfit = 'basic';
   saveState(S);
   syncAllAvatars(); applyRoomVisuals(); renderIdCard();
   openEditModal();
@@ -1548,9 +1575,7 @@ function buyShopItem(id){
 
 
 function syncAllAvatars(){
-  const av = curAvatarInfo(S);
-  const face = av.face, full = av.full;
-  const srcFace = S.avatarCustom || face;
+  const srcFace = avatarSrc(S);
   ['sideAvatar','cardAvatar','roomAvatar','previewAvatar'].forEach(id => {
     const el = $(id);
     if (el) el.src = srcFace;
@@ -1577,15 +1602,7 @@ function applyRoomVisuals(){
     } else if (np) { np.hidden = true; }
   }
   if (charImg) charImg.src = charSrc(S);
-  const cw = document.querySelector('.room-stage .charwrap');
-  if (cw){
-    let ov = $('charOutfitOverlay');
-    const emo = OUTFIT_OVERLAYS[S.outfit];
-    if (emo){
-      if (!ov){ ov = document.createElement('div'); ov.id = 'charOutfitOverlay'; ov.style.cssText = 'position:absolute;left:50%;top:44px;transform:translate(-50%,-50%);font-size:44px;pointer-events:none;z-index:3;filter:drop-shadow(0 2px 3px rgba(0,0,0,.2))'; cw.appendChild(ov); }
-      ov.textContent = emo; ov.hidden = false;
-    } else if (ov) { ov.hidden = true; }
-  }
+  const ovOld = $('charOutfitOverlay'); if (ovOld) ovOld.hidden = true;
   // Speech bubble overlay right inside .room-stage
   if (stage){
     let b = $('roomSpeechBubble');
@@ -1820,7 +1837,11 @@ renderAll();
         <div id="hairGrid" style="display:flex;flex-wrap:wrap;gap:6px"></div>
       </div>
       <div>
-        <div style="font-weight:bold;margin-bottom:6px">🏠 무료 기본 미니룸 배경 (3종)</div>
+        <div style="font-weight:bold;margin-bottom:6px">🎒 산 아이템 적용 (의상 · 말풍선 스킨)</div>
+        <div id="itemGrid" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+      </div>
+      <div>
+        <div style="font-weight:bold;margin-bottom:6px;font-weight:bold">🏠 무료 기본 미니룸 배경 (3종)</div>
         <div id="roomGrid" style="display:flex;flex-wrap:wrap;gap:6px"></div>
       </div>
       <div>

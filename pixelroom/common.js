@@ -224,14 +224,22 @@ function curAvatarInfo(s) {
   return { full: HAIR_STYLES[0].full, face: HAIR_STYLES[0].face };
 }
 
+const OUTFIT_ACC = { fit_ribbon:'ribbon', fit_shades:'shades', fit_halo:'halo' };
+function withAcc(path, outfit) {
+  const acc = OUTFIT_ACC[outfit];
+  if (!acc) return path;
+  return path.replace(/\.png$/, '_' + acc + '.png');
+}
 function avatarSrc(s) {
+  s = s || (typeof S !== 'undefined' ? S : null);
   if (s && s.customAvatar) return s.customAvatar;
-  return curAvatarInfo(s).face;
+  if (s && s.outfit === 'fit_xmas') return 'img/face_xmas.png';
+  return withAcc(curAvatarInfo(s).face, s && s.outfit);
 }
 
 function charSrc(s) {
   if (s && s.outfit === 'fit_xmas') return 'img/char_xmas.png';
-  return curAvatarInfo(s).full;
+  return withAcc(curAvatarInfo(s).full, s && s.outfit);
 }
 const OUTFIT_OVERLAYS = { fit_ribbon:'🎀', fit_shades:'🕶️', fit_halo:'😇' };
 
