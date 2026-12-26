@@ -38,12 +38,6 @@ const OFFICIAL_GAMES = [
     desc: '음식 먹고 작은 똥을 한 줄씩 쌓는 병맛 오락실 감성 게임!',
     url: 'https://pickle.com/s/e-nZjkdlvbz-RybfPuOr_Q',
     who: '👑 민서 회장', time: '공식', likes: 0, like: 0
-  },
-  {
-    id: 8002, icon: '🪄', title: '루네벨 마법학교',
-    desc: '입학 허가서부터 연회장 로맨스까지, 마법사 육성 미연시 RPG!',
-    url: '',
-    who: '👑 민서 회장', time: '공식', likes: 0, like: 0
   }
 ];
 
@@ -160,6 +154,10 @@ const SHOP_ITEMS = [
   { id:'ticket_1',  kind:'ticket', name:'📝 추가 글쓰기 티켓', desc:'오늘 글 한도 +1회 즉시 추가',      price:5  },
   { id:'nick_glow', kind:'badge',  name:'🌟 반짝 닉네임 테두리', desc:'이름 옆에 반짝이는 꾸밈 테두리', price:25 },
   { id:'promo_pin', kind:'promo',  name:'📌 홍보글 주간 고정권', desc:'홍보게시판 맨 위 고정 슬롯',     price:40 },
+  { id:'fit_xmas',   kind:'outfit', name:'🎅 크리스마스 루돌프룩', desc:'빨간 산타 원피스 + 루돌프 뿔 세트', price:30 },
+  { id:'fit_ribbon', kind:'outfit', name:'🎀 핑크 리본 헤어핀', desc:'머리 위에 올리는 큼직한 리본', price:10 },
+  { id:'fit_shades', kind:'outfit', name:'🕶️ 힙한 선글라스', desc:'얼굴에 끼우는 반짝 선글라스', price:10 },
+  { id:'fit_halo',   kind:'outfit', name:'😇 반짝 천사 고리', desc:'머리 위에 둥실 뜬 천사 고리', price:20 },
   { id:'vip_chair', kind:'vip',    name:'👑 핑크 힙 회장님 착장', desc:'민서회장님 1명 전용 · 구매 불가', price:0, vipOnly:true },
   { id:'vip_room',  kind:'vip',    name:'🏰 개부자 회장님방',     desc:'민서회장님 1명 전용 · 구매 불가', price:0, vipOnly:true }
 ];
@@ -196,7 +194,9 @@ function loadState() {
     const raw = localStorage.getItem(LS);
     if (!raw) return defaultState();
     const s = JSON.parse(raw);
-    return Object.assign(defaultState(), s);
+    const st = Object.assign(defaultState(), s);
+    if (Array.isArray(st.games)) st.games = st.games.filter(g => g.id !== 8002 && g.title !== '루네벨 마법학교' && g.title !== '루네벨 마법학교');
+    return st;
   } catch (e) {
     return defaultState();
   }
@@ -224,8 +224,10 @@ function avatarSrc(s) {
 }
 
 function charSrc(s) {
+  if (s && s.outfit === 'fit_xmas') return 'img/char_xmas.png';
   return curAvatarInfo(s).full;
 }
+const OUTFIT_OVERLAYS = { fit_ribbon:'🎀', fit_shades:'🕶️', fit_halo:'😇' };
 
 function y2kConvert(raw) {
   const map = { '안':'ㅇr', '녕':'녕', '하':'ㅎr', '세':'ㅅㅔ', '요':'요', '반':'ㅂrㄴ', '가':'ㄱr', '워':'워', '사':'ㅅr', '랑':'ㄹrㅇ', '해':'ㅎㅐ', '고':'ㄱㅗ', '마':'ㅁr', '좋':'ㅈㅗㅎ', '아':'ㅇr', '재':'ㅈㅐ', '미':'ㅁㅣ', '기':'ㄱㅣ', '분':'ㅂㅜㄴ', '최':'ㅊㅚ' };

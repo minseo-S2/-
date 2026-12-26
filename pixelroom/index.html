@@ -68,7 +68,7 @@ body{
   border:2px solid #e2a4c2;border-radius:10px;background:#fff7fb;padding:12px;text-align:center;
 }
 .profile-box .av{
-  width:108px;height:108px;border-radius:16px;object-fit:cover;border:2.5px solid #d773a4;
+  width:108px;height:150px;border-radius:16px;object-fit:contain;object-position:top center;border:2.5px solid #d773a4;
   background:#fff;margin:0 auto 8px;display:block;image-rendering:auto;
 }
 .profile-box .nick{font-family:'Jua';font-size:19px;color:#5b1f41}
@@ -158,7 +158,7 @@ body{
 }
 .stcard .top{font-family:'Jua';font-size:14px;color:#7b3fa6;display:flex;justify-content:space-between}
 .stcard .in{display:flex;gap:12px;margin-top:10px;align-items:center}
-.stcard .pic{width:76px;height:76px;border-radius:12px;border:2px solid #9b74bd;object-fit:cover;background:#fff}
+.stcard .pic{width:80px;height:104px;border-radius:12px;border:2px solid #9b74bd;object-fit:contain;object-position:top center;background:#fff}
 .stcard .info{font-size:14px;line-height:1.35}
 .stcard .info b{font-family:'Jua';font-weight:normal;font-size:18px;color:#3c2e58}
 .barcode{height:22px;margin-top:10px;background:repeating-linear-gradient(90deg,#3c2e58 0 2px,transparent 2px 4px,#3c2e58 4px 5px,transparent 5px 8px)}
@@ -167,7 +167,7 @@ body{
 #side-win{position:sticky;top:14px;min-height:708px;display:flex;flex-direction:column}
 .side-me{padding:10px;background:#eef8ff;border-bottom:2px dashed #b4d4ec}
 .side-me .av{
-  width:48px;height:48px;border-radius:12px;object-fit:cover;border:2px solid #6f9cc0;background:#fff;flex:0 0 48px;
+  width:50px;height:58px;border-radius:12px;object-fit:contain;object-position:top center;border:2px solid #6f9cc0;background:#fff;flex:0 0 50px;
 }
 .side-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 10px;border-bottom:2px dashed #b4d4ec;background:#f9fdff}
 .friend-list{flex:1;overflow-y:auto;padding:4px 0}
@@ -434,7 +434,7 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
           <div class="wallpat"></div>
           <div class="floor"></div>
           <span class="room-badge" id="roomBadge">내 아지트 · 기본 올블랙</span>
-          <button class="btn sm pink edit-room-btn" onclick="openShopModal()">✏️ 캐릭터·미니룸 수정</button>
+          <button class="btn sm pink edit-room-btn" onclick="openEditModal()">✏️ 캐릭터·미니룸 수정</button>
           <div class="poster"><span>★</span><span>오늘도</span><span>행복해</span></div>
           <div class="window"></div>
           <span class="deco" style="left:46px;bottom:68px">💻</span>
@@ -576,7 +576,7 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
             <h3>📌 광장 수익 자리 안내</h3>
             <div class="item"><b>상단 고정</b> 홍보글 맨 위 고정 슬롯</div>
             <div class="item"><b>별사탕 샵</b> 한정 의상·배경·테두리</div>
-            <div class="item"><b>미니게임</b> 먹고싸고 · 루네벨 연결</div>
+            <div class="item"><b>미니게임</b> 먹고싸고 연결</div>
           </div>
         </div>
       </div>
@@ -1361,7 +1361,7 @@ function applyLinkCode(){
 }
 
 
-function openShopModal(){
+function renderEditModal(){
   if ($('shopCandyNum')) $('shopCandyNum').textContent = S.candy || 0;
   const pv = $('shopPreviewChar'), pvs = $('shopPreviewStage'), pvn = $('shopPreviewName');
   if (pv){
@@ -1405,14 +1405,38 @@ function openShopModal(){
       </div>`;
     }).join('');
   }
+}
+
+function openEditModal(){
+  renderEditModal();
+  openOv('editOv');
+}
+function openShopModal(){
+  if ($('shopCandyNum')) $('shopCandyNum').textContent = S.candy || 0;
+  const sl = $('shopItemList');
+  if (sl){
+    const owned = S.ownedItems || [];
+    sl.innerHTML = SHOP_ITEMS.filter(it => !it.vipOnly || S.isChairman).map(it => {
+      if (it.vipOnly){
+        return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:1.5px dashed #d49a24;border-radius:10px;background:#fff9e6">
+          <div><b>${it.name}</b><div style="font-size:11px;color:#805a10">회장님 착용 중</div></div>
+          <span style="font-size:11px;color:#996300;white-space:nowrap">보유중</span>
+        </div>`;
+      }
+      const has = owned.includes(it.id);
+      return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:1.5px solid #d7e2f2;border-radius:10px;background:#f9fbff">
+        <div><b>${it.name}</b><div style="font-size:11px;color:#5a6e85">${it.desc}</div></div>
+        <button class="btn sm ${has ? '' : 'pink'}" style="white-space:nowrap;flex-shrink:0" onclick="buyShopItem('${it.id}')">${has ? '적용/보유' : `🍬 ${it.price}`}</button>
+      </div>`;
+    }).join('');
+  }
   openOv('shopOv');
 }
 
 function pickHair(key){
   if (!key){
     S.hair = ''; saveState(S);
-    syncAllAvatars(); applyRoomVisuals(); renderIdCard(); openShopModal();
-    toast('👑 회장님 핑크 힙 착장!');
+    syncAllAvatars(); XX
     return;
   }
   const h = HAIR_STYLES.find(x => x.key === key);
@@ -1421,7 +1445,7 @@ function pickHair(key){
   S.gender = h.g;
   saveState(S);
   syncAllAvatars(); applyRoomVisuals(); renderIdCard();
-  openShopModal();
+  openEditModal();
   toast(`${h.label}로 갈아입었어요!`);
 }
 
@@ -1432,7 +1456,7 @@ function pickRoomBg(key){
   S.roomBg = r.key;
   saveState(S);
   applyRoomVisuals();
-  openShopModal();
+  openEditModal();
   toast(`${r.label} 적용 완료!`);
 }
 
@@ -1442,7 +1466,7 @@ function setBubblePos(pos){
   else if (pos === 'left'){ S.bubbleX = 4; S.bubbleY = 4; }
   else if (pos === 'right'){ S.bubbleX = 66; S.bubbleY = 4; }
   else if (pos === 'bottom'){ S.bubbleX = 50; S.bubbleY = 82; }
-  saveState(S); applyRoomVisuals(); openShopModal();
+  saveState(S); applyRoomVisuals(); openEditModal();
   toast('말풍선 위치를 옮겼어요!');
 }
 
@@ -1459,6 +1483,7 @@ function buyShopItem(id){
   S.ownedItems = S.ownedItems || [];
   if (it.kind !== 'ticket' && S.ownedItems.includes(id)){
     if (it.kind === 'bubble'){ S.bubbleSkin = id; saveState(S); applyRoomVisuals(); toast(`${it.name} 적용 완료!`); }
+    else if (it.kind === 'outfit'){ S.outfit = id; saveState(S); syncAllAvatars(); applyRoomVisuals(); renderIdCard(); openShopModal(); toast(`${it.name} 착용 완료!`); }
     return;
   }
   if ((S.candy || 0) < it.price){
@@ -1472,11 +1497,14 @@ function buyShopItem(id){
   } else {
     S.ownedItems.push(id);
     if (it.kind === 'bubble') S.bubbleSkin = id;
+    if (it.kind === 'outfit') S.outfit = id;
     toast(`${it.name} 구매·적용 완료!`);
   }
   saveState(S);
   if ($('candyNum')) $('candyNum').textContent = S.candy;
+  syncAllAvatars();
   applyRoomVisuals();
+  renderIdCard();
   openShopModal();
 }
 
@@ -1490,7 +1518,7 @@ function syncAllAvatars(){
     if (el) el.src = srcFace;
   });
   const rc = $('roomChar');
-  if (rc) rc.src = full;
+  if (rc) rc.src = charSrc(S);
 }
 
 function applyRoomVisuals(){
@@ -1510,7 +1538,16 @@ function applyRoomVisuals(){
       np.hidden = false;
     } else if (np) { np.hidden = true; }
   }
-  if (charImg) charImg.src = curAvatarInfo(S).full;
+  if (charImg) charImg.src = charSrc(S);
+  const cw = document.querySelector('.room-stage .charwrap');
+  if (cw){
+    let ov = $('charOutfitOverlay');
+    const emo = OUTFIT_OVERLAYS[S.outfit];
+    if (emo){
+      if (!ov){ ov = document.createElement('div'); ov.id = 'charOutfitOverlay'; ov.style.cssText = 'position:absolute;left:50%;top:44px;transform:translate(-50%,-50%);font-size:44px;pointer-events:none;z-index:3;filter:drop-shadow(0 2px 3px rgba(0,0,0,.2))'; cw.appendChild(ov); }
+      ov.textContent = emo; ov.hidden = false;
+    } else if (ov) { ov.hidden = true; }
+  }
   // Speech bubble overlay right inside .room-stage
   if (stage){
     let b = $('roomSpeechBubble');
@@ -1518,7 +1555,7 @@ function applyRoomVisuals(){
       b = document.createElement('div');
       b.id = 'roomSpeechBubble';
       b.style.cssText = 'position:absolute;padding:6px 14px;border-radius:16px;font-size:13px;white-space:nowrap;max-width:88%;overflow:hidden;text-overflow:ellipsis;z-index:5;touch-action:none;box-shadow:0 3px 10px rgba(0,0,0,.12)';
-      b.onclick = openShopModal;
+      b.onclick = openEditModal;
       stage.appendChild(b);
       b.addEventListener('pointerdown', e => {
         e.stopPropagation();
@@ -1726,11 +1763,11 @@ renderAll();
 </div>
 
 
-<div class="ov" id="shopOv">
+<div class="ov" id="editOv">
   <div class="modal" style="max-width:520px">
     <div class="modal-h">
-      <span>🎨 미니룸 · 캐릭터 수정 상점 (보유 <b id="shopCandyNum">0</b>개)</span>
-      <button class="btn sm" onclick="closeOv('shopOv')">닫기</button>
+      <span>✏️ 캐릭터 · 미니룸 수정</span>
+      <button class="btn sm" onclick="closeOv('editOv')">닫기</button>
     </div>
     <div id="shopPreview" style="display:flex;gap:12px;align-items:center;padding:10px 14px;border-bottom:2px dashed #f0b6d0;background:#fff8fb">
       <div id="shopPreviewStage" style="position:relative;width:92px;height:132px;border-radius:12px;background:#ffe9f3 center/cover no-repeat;overflow:hidden;flex-shrink:0;border:2px solid #f0b6d0">
@@ -1738,7 +1775,8 @@ renderAll();
       </div>
       <div style="font-size:12px;color:#8a4966;line-height:1.6">고르면 여기서 바로 바뀌어요!<br><b id="shopPreviewName" style="font-size:13px;color:#5b1f41"></b></div>
     </div>
-    <div style="padding:14px;max-height:70vh;overflow:auto;display:flex;flex-direction:column;gap:14px;font-size:13px">
+    <div style="padding:14px;max-height:64vh;overflow:auto;display:flex;flex-direction:column;gap:14px;font-size:13px">
+
       <div>
         <div style="font-weight:bold;margin-bottom:6px">💇 헤어스타일 선택 (여 4종 · 남 3종)</div>
         <div id="hairGrid" style="display:flex;flex-wrap:wrap;gap:6px"></div>
@@ -1762,10 +1800,19 @@ renderAll();
         </div>
         <div class="tiny" style="margin-top:5px">말풍선을 미니룸에서 직접 끌어 옮겨도 돼요!</div>
       </div>
-      <div>
-        <div style="font-weight:bold;margin-bottom:6px">🛍️ 별사탕으로 살 수 있는 아이템</div>
-        <div id="shopItemList" style="display:flex;flex-direction:column;gap:7px"></div>
-      </div>
+    </div>
+  </div>
+</div>
+
+<div class="ov" id="shopOv">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-h">
+      <span>🍬 별사탕 상점 (보유 <b id="shopCandyNum">0</b>개)</span>
+      <button class="btn sm" onclick="closeOv('shopOv')">닫기</button>
+    </div>
+    <div style="padding:14px;max-height:68vh;overflow:auto;display:flex;flex-direction:column;gap:12px;font-size:13px">
+      <div class="tiny">별사탕으로 의상·말풍선·꾸밈 아이템을 사면 바로 입혀져요! (가입인사 +10 · 글 +2 · Q&A 추천 +2)</div>
+      <div id="shopItemList" style="display:flex;flex-direction:column;gap:7px"></div>
     </div>
   </div>
 </div>
