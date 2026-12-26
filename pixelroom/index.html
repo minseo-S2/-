@@ -2544,7 +2544,7 @@ async function globalRefresh(){
       .then(txt => {
         if (!txt) return;
         const m = txt.match(/\/\*\s*PR_VER:(\d+)\s*\*\//);
-        if (m && Number(m[1]) > 76){
+        if (m && Number(m[1]) > 77){
           location.replace(location.pathname + '?v=' + m[1]);
         }
       }).catch(()=>{});
@@ -2553,7 +2553,29 @@ async function globalRefresh(){
     if (btn){ btn.disabled = false; btn.textContent = '🔄 새로고침'; }
   }, 600);
 }
-/* PR_VER:76 */
+/* PR_VER:77 */
+function openGamePlay(url, title){
+  if (!url) return;
+  let ov = $('gamePlayOv');
+  if (!ov){
+    ov = document.createElement('div');
+    ov.id = 'gamePlayOv';
+    ov.className = 'ov';
+    ov.style.zIndex = '240';
+    ov.innerHTML = `<div class="modal" style="width:98vw;max-width:480px;height:86vh;display:flex;flex-direction:column;overflow:hidden">
+      <div class="hdr"><b id="gpTitle">🎮 게임</b><button type="button" class="win-x" onclick="closeGamePlay()">×</button></div>
+      <iframe id="gpFrame" src="about:blank" style="flex:1;width:100%;border:0;background:#140a24" allow="autoplay"></iframe>
+    </div>`;
+    document.body.appendChild(ov);
+  }
+  $('gpTitle').textContent = '🎮 ' + (title || '미니게임');
+  $('gpFrame').src = url;
+  openOv('gamePlayOv');
+}
+function closeGamePlay(){
+  const f = $('gpFrame'); if (f) f.src = 'about:blank';
+  closeOv('gamePlayOv');
+}
 let _curVisitCode = '';
 let _curVisitName = '';
 function _vrRankBg(code, rank){
@@ -3202,7 +3224,8 @@ function renderGames(){
       <div class="gd">${esc(g.desc)}</div>
       <div class="gm">제작 · ${esc(g.who)} · ${g.time}</div>
       <div class="ga">
-        ${g.url ? `<a class="btn sm pink" href="${esc(g.url)}" target="_blank" rel="noopener">▶ 바로 플레이</a>` : `<button class="btn sm" onclick="toast('스토어 링크 등록 준비 중이에요!')">링크 준비 중</button>`}
+        ${g.url ? (location.protocol.startsWith('http') ? `<button type="button" class="btn sm pink" onclick="openGamePlay('${esc(g.url)}','${esc(g.title)}')">▶ 바로 플레이</button>` : `<a class="btn sm pink" href="${esc(g.url)}" rel="noopener">▶ 바로 플레이</a>`) : `<button class="btn sm" onclick="toast('스토어 링크 등록 준비 중이에요!')">링크 준비 중</button>`}
+        ${g.storeUrl ? `<a class="btn sm" href="${esc(g.storeUrl)}" rel="noopener">스토어</a>` : ''}
         <button class="btn sm ${g.like ? 'pink' : ''}" onclick="likeGame(${g.id})">💖 ${g.likes}</button>
       </div>
     </div>`).join('');

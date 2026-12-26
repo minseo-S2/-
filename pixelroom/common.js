@@ -36,7 +36,8 @@ const OFFICIAL_GAMES = [
   {
     id: 8001, icon: '💩', title: '먹고싸고',
     desc: '음식 먹고 작은 똥을 한 줄씩 쌓는 병맛 오락실 감성 게임!',
-    url: 'https://pickle.com/s/e-nZjkdlvbz-RybfPuOr_Q',
+    url: 'https://minseo-s2.github.io/-/ddong-worm/',
+    storeUrl: 'https://pickle.com/s/e-nZjkdlvbz-RybfPuOr_Q',
     who: '👑 민서 회장', time: '공식', likes: 0, like: 0
   }
 ];
