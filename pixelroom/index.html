@@ -458,6 +458,7 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
     <div class="topnav">
       <button class="navbtn on" data-view="room" onclick="switchView('room')">🏠 픽셀룸</button>
       <button class="navbtn" id="msgNavBtn" onclick="toggleMessenger()">💬 뽀글톡</button>
+      <button class="navbtn" id="btnBigRefresh" onclick="globalRefresh()" title="최신 화면·데이터 불러오기" style="background:linear-gradient(180deg,#e4f5ff,#bde3ff);border-color:#2b7cc4;color:#0e3e6e;font-weight:700;font-size:13.5px;padding:7px 14px;min-height:36px;box-shadow:0 2px 6px rgba(30,90,160,.18)">🔄 새로고침</button>
       <button class="navbtn" data-view="plaza" onclick="switchView('plaza')">🌐 광장</button>
       <button class="navbtn" data-view="games" onclick="switchView('games')">🎮 미니게임</button>
       <button class="navbtn" onclick="visitRandom()">🎲 놀러가기</button>
@@ -2422,6 +2423,35 @@ function resetAdminCfg(){
   toast('게시판 설정을 기본값으로 되돌렸어!');
 }
 
+function globalRefresh(){
+  const btn = $('btnBigRefresh');
+  if (btn){ btn.disabled = true; btn.textContent = '⏳ 불러오는 중...'; }
+  try {
+    S = loadState();
+    if (typeof syncAllAvatars === 'function') syncAllAvatars();
+    if (typeof applyRoomVisuals === 'function') applyRoomVisuals();
+    if (typeof renderAll === 'function') renderAll();
+    if (typeof renderIdCard === 'function') renderIdCard();
+    toast('최신 화면으로 다시 불러왔어요! 🫧');
+  } catch(e){
+    toast('다시 불러오기 중 오류가 났어요.');
+  }
+  if (typeof isCloudReady === 'function' && isCloudReady() && location.protocol.startsWith('http')){
+    fetch(location.pathname + '?r=' + Date.now(), { cache: 'no-store' })
+      .then(r => { if (r.ok) return r.text(); })
+      .then(txt => {
+        if (!txt) return;
+        const m = txt.match(/\/\*\s*PR_VER:(\d+)\s*\*\//);
+        if (m && Number(m[1]) > 67){
+          location.replace(location.pathname + '?v=' + m[1]);
+        }
+      }).catch(()=>{});
+  }
+  setTimeout(() => {
+    if (btn){ btn.disabled = false; btn.textContent = '🔄 새로고침'; }
+  }, 600);
+}
+/* PR_VER:67 */
 function openGuideModal(){ openOv('guideOv'); }
 function openLinkModal(){
   ensureLinkCode(S);
