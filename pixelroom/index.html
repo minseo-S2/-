@@ -1134,6 +1134,18 @@ function saveFriendAlias(code){
   renderFriends();
   toast(val ? `별명을 "${val}"로 저장했어요!` : '별명을 지웠어요!');
 }
+function setFriendRank(code, rank){
+  if (!S.isChairman){ toast('회장님만 직급을 바꿀 수 있어요!'); return; }
+  S.appointedMap = S.appointedMap || {};
+  S.appointedMap[code] = rank;
+  const f = (S.friends || []).find(x => String(x.code) === String(code));
+  if (f) f.rank = rank;
+  saveState(S);
+  renderFriends();
+  const rObj = (typeof CARD_RANKS !== 'undefined' && CARD_RANKS.find(r => r.key === rank)) || { label: rank };
+  const lux = (rank === 'exec' || rank === 'ceo') ? ' (고급방·고급의상 해금!)' : '';
+  toast(`#${code} 직급을 [${rObj.label}]로 바꿨어요!${lux}`);
+}
 function renderFriends(){
   const fl = $('friendList');
   if (!fl) return;
@@ -1162,6 +1174,12 @@ function renderFriends(){
         <button class="btn sm" style="padding:2px 6px;font-size:10px" onclick="cancelEditFriendAlias()">취소</button>
       </div>`;
     }
+    const curFRank = f.rank || (S.appointedMap && S.appointedMap[code]) || '';
+    const rankSel = (S.isChairman && typeof CARD_RANKS !== 'undefined')
+      ? `<select onchange="setFriendRank('${esc(code)}',this.value)" title="직급 임명" style="font-size:9.5px;padding:1px 3px;border:1px solid #d8a62a;border-radius:6px;background:#fff9e6;color:#5a3b00;margin-left:3px;max-width:68px">
+          <option value="">직급</option>
+          ${CARD_RANKS.map(r => `<option value="${r.key}" ${curFRank===r.key?'selected':''}>${r.label}</option>`).join('')}
+        </select>` : '';
     return `
     <div class="fr">
       <div class="fav">${mood || av}</div>
@@ -1171,6 +1189,7 @@ function renderFriends(){
           <span>${esc(disp)}</span>
           ${sub ? `<span style="font-size:10px;color:#5a7594;font-weight:normal">(${esc(sub)})</span>` : ''}
           <button type="button" onclick="startEditFriendAlias('${esc(code)}')" title="이름(별명) 수정" style="border:none;background:none;padding:0 2px;cursor:pointer;font-size:11px;line-height:1">✏️</button>
+          ${rankSel}
         </div>
       </div>
       <button class="btn sm" onclick="openNoteTo('${esc(disp)}','${esc(code)}')">쪽지</button>
@@ -2564,6 +2583,7 @@ function renderEditModal(){
       const un = hairUnlocked(h.key), hs = hairShopItem(h.key);
       return `<button class="btn sm ${(S.hair||'')===h.key ? 'pink':''}" onclick="pickHair('${h.key}')">${h.g==='f'?'여':'남'} · ${h.label}${un ? '' : ` 🔒🍬${hs.price}`}</button>`;
     });
+    if (isLuxUnlocked(S)) btns.unshift(`<button class="btn sm ${S.hair==='ceo'?'pink':''}" onclick="pickHair('ceo')">💼 사장·임원 럭셔리 착장</button>`);
     if (S.isChairman) btns.unshift(`<button class="btn sm ${!S.hair?'pink':''}" onclick="pickHair('')">👑 회장님 착장(핑크 힙)</button>`);
     hg.innerHTML = btns.join('');
   }
@@ -2581,9 +2601,8 @@ function renderEditModal(){
   }
   const rg = $('roomGrid');
   if (rg){
-    rg.innerHTML = ROOM_BGS.filter(r => !r.vipOnly || S.isChairman).map(r => {
-      if (r.vipOnly && !S.isChairman) return '';
-      return `<button class="btn sm ${((S.roomBg || (S.isChairman ? 'chairman' : 'sky'))===r.key ? 'pink':'')}" onclick="pickRoomBg('${r.key}')">${r.label}</button>`;
+    rg.innerHTML = ROOM_BGS.filter(r => (!r.vipOnly || S.isChairman) && (!r.ceoOnly || isLuxUnlocked(S))).map(r => {
+      return `<button class="btn sm ${((S.roomBg || (S.isChairman ? 'chairman' : (isLuxUnlocked(S) ? 'ceo' : 'sky')))===r.key ? 'pink':'')}" onclick="pickRoomBg('${r.key}')">${r.label}</button>`;
     }).join('');
   }
   renderShopList();
@@ -2618,6 +2637,13 @@ function pickHair(key){
     syncAllAvatars(); applyRoomVisuals(); renderIdCard(); openEditModal();
     return;
   }
+  if (key === 'ceo'){
+    if (!isLuxUnlocked(S)){ toast('임원·사장·회장님 전용 럭셔리 착장이에요!'); return; }
+    S.hair = 'ceo'; saveState(S);
+    syncAllAvatars(); applyRoomVisuals(); renderIdCard(); openEditModal();
+    toast('💼 사장·임원 럭셔리 착장으로 갈아입었어요!');
+    return;
+  }
   const h = HAIR_STYLES.find(x => x.key === key);
   if (!h) return;
   if (!hairUnlocked(key)){
@@ -2639,6 +2665,7 @@ function pickRoomBg(key){
   const r = ROOM_BGS.find(x => x.key === key);
   if (!r) return;
   if (r.vipOnly && !S.isChairman){ toast('👑 민서회장님 전용 방이에요!'); return; }
+  if (r.ceoOnly && !isLuxUnlocked(S)){ toast('임원·사장·회장님 전용 고급 집무실이에요!'); return; }
   S.roomBg = r.key;
   saveState(S);
   applyRoomVisuals();

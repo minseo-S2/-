@@ -139,11 +139,16 @@ const HAIR_STYLES = [
   { key:'m_short',    g:'m', label:'짧은 투블럭',  full:'img/char_m_short.png',    face:'img/face_m_short.png' }
 ];
 const CHAIRMAN_AVATAR = { key:'chairman', label:'👑 핑크 힙 회장님', full:'img/char_chairman.png', face:'img/face_chairman.png' };
+const CEO_AVATAR = { key:'ceo', label:'💼 사장·임원 럭셔리 착장', full:'img/char_ceo.png', face:'img/face_ceo.png', ceoOnly:true };
+function isLuxUnlocked(s){
+  return !!(s && (s.isChairman || s.appointedRole === 'ceo' || s.appointedRole === 'exec'));
+}
 
 const ROOM_BGS = [
   { key:'sky',      label:'파스텔 하늘방',  img:'img/room_basic_sky.png',      price:0,  free:true },
   { key:'cozy',     label:'따뜻한 크림방',  img:'img/room_basic_cozy.png',     price:0,  free:true },
   { key:'cafe',     label:'핑크 카페방',    img:'img/room_basic_cafe.png',     price:0,  free:true },
+  { key:'ceo',      label:'💼 사장·임원 집무실', img:'img/room_ceo_bg.png',    price:0,  ceoOnly:true },
   { key:'chairman', label:'👑 회장님 펜트하우스', img:'img/room_chairman_bg.png', price:0, vipOnly:true }
 ];
 
@@ -213,9 +218,11 @@ function saveState(s) {
 
 function curAvatarInfo(s) {
   s = s || (typeof S !== 'undefined' ? S : null);
+  if (s && s.hair === 'ceo' && isLuxUnlocked(s)) return { full: CEO_AVATAR.full, face: CEO_AVATAR.face };
   const h = HAIR_STYLES.find(x => x.key === (s && s.hair));
   if (h) return { full: h.full, face: h.face };
   if (s && s.isChairman) return CHAIRMAN_AVATAR;
+  if (s && (s.appointedRole === 'ceo' || s.appointedRole === 'exec')) return { full: CEO_AVATAR.full, face: CEO_AVATAR.face };
   if (s && s.gender === 'm') {
     const m = HAIR_STYLES.find(x => x.key === 'm_down') || HAIR_STYLES[0];
     return { full: m.full, face: m.face };
