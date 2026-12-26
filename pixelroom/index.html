@@ -1044,8 +1044,10 @@ function applyPresetSpecials(){
       dirty = true;
     }
   }
-  if (String(S.code) === '7724' || String(S.code) === '4841'){
-    if (S.gender !== 'f'){ S.gender = 'f'; dirty = true; }
+  if (String(S.code) === '7724' || String(S.code) === '4841' || String(S.code) === '1031'){
+    if (String(S.code) === '1031' && S.gender !== 'm'){ S.gender = 'm'; dirty = true; }
+    else if (String(S.code) !== '1031' && S.gender !== 'f'){ S.gender = 'f'; dirty = true; }
+    if (String(S.code) === '1031' && S.roomBg !== 'gaming'){ S.roomBg = 'gaming'; dirty = true; }
     const flagKey = 'presetCandy' + String(S.code);
     if (!S[flagKey]){
       S.candy = (S.candy || 0) + 100;
@@ -1059,8 +1061,9 @@ function applyPresetSpecials(){
     S.appointedMap = S.appointedMap || {};
     if (S.appointedMap['7724'] !== 'ceo'){ S.appointedMap['7724'] = 'ceo'; dirty = true; }
     if (S.appointedMap['4841'] !== 'ceo'){ S.appointedMap['4841'] = 'ceo'; dirty = true; }
+    if (S.appointedMap['1031'] !== 'ceo'){ S.appointedMap['1031'] = 'ceo'; dirty = true; }
     S.friends = S.friends || [];
-    [['7724','사장님'],['4841','RINA']].forEach(([c, nm]) => {
+    [['7724','사장님'],['4841','RINA'],['1031','준희']].forEach(([c, nm]) => {
       const ff = S.friends.find(f => String(f.code) === c);
       if (!ff){
         S.friends.push({ code:c, n:nm, m:'', av:'💼', rank:'ceo' });
@@ -2550,7 +2553,7 @@ async function globalRefresh(){
       .then(txt => {
         if (!txt) return;
         const m = txt.match(/\/\*\s*PR_VER:(\d+)\s*\*\//);
-        if (m && Number(m[1]) > 85){
+        if (m && Number(m[1]) > 86){
           location.replace(location.pathname + '?v=' + m[1]);
         }
       }).catch(()=>{});
@@ -2559,7 +2562,7 @@ async function globalRefresh(){
     if (btn){ btn.disabled = false; btn.textContent = '🔄 새로고침'; }
   }, 600);
 }
-/* PR_VER:85 */
+/* PR_VER:86 */
 function openGamePlay(url, title){
   if (!url) return;
   let ov = $('gamePlayOv');
@@ -2586,11 +2589,13 @@ let _curVisitCode = '';
 let _curVisitName = '';
 function _vrRankBg(code, rank){
   if (String(code) === '0001') return 'img/room_chairman_bg.png';
+  if (String(code) === '1031') return 'img/room_junhui_gaming.png';
   if (rank === 'ceo' || rank === 'exec' || String(code) === '7724' || String(code) === '4841') return 'img/room_ceo_bg.png';
   return 'img/room_basic_sky.png';
 }
 function _vrRankChar(code, rank){
   if (String(code) === '0001') return 'img/char_chairman.png';
+  if (String(code) === '1031') return 'img/char_junhui.png';
   if (String(code) === '4841' || String(code) === '7724') return 'img/char_rina.png';
   if (rank === 'ceo' || rank === 'exec') return 'img/char_ceo.png';
   return 'img/char_basic.png';
@@ -2611,10 +2616,11 @@ async function visitFriendRoom(code, name){
   const cardEl = $('vrIdCard'), faceEl = $('vrIdFace'), idName = $('vrIdName'), idBadge = $('vrIdBadge'), idNo = $('vrIdNo');
   if (cardEl && faceEl && idName && idBadge && idNo){
     const isChair = (String(code) === '0001');
+    const isJunhui = (String(code) === '1031');
     const isRina = (String(code) === '4841' || String(code) === '7724');
-    const isCeo = isRina || rank === 'ceo';
+    const isCeo = isJunhui || isRina || rank === 'ceo';
     const isExec = rank === 'exec';
-    faceEl.src = isChair ? 'img/face_chairman.png' : isRina ? 'img/face_rina.png' : (isCeo || isExec) ? 'img/face_ceo.png' : 'img/face_basic.png';
+    faceEl.src = isChair ? 'img/face_chairman.png' : isJunhui ? 'img/face_junhui.png' : isRina ? 'img/face_rina.png' : (isCeo || isExec) ? 'img/face_ceo.png' : 'img/face_basic.png';
     idName.textContent = cleanName;
     idNo.textContent = `NO. ${code}`;
     if (isChair){
@@ -2873,8 +2879,7 @@ function renderEditModal(){
       if (!pb){ pb = document.createElement('div'); pb.id = 'shopPreviewBubble'; pvs.appendChild(pb); }
       const sk2 = S.bubbleSkin || (S.isChairman ? 'bub_gold' : 'default');
       pb.className = sk2 === 'bub_pink' ? 'sk-pink' : sk2 === 'bub_sky' ? 'sk-sky' : sk2 === 'bub_gold' ? 'sk-gold' : 'sk-default';
-      const isExec = (S.appointedRole === 'ceo' || S.appointedRole === 'exec' || (typeof PRESET_RANKS !== 'undefined' && !!PRESET_RANKS[String(S.code)]));
-      const bt2 = S.bubbleText || (S.isChairman ? '오늘도 별빛그룹 출근 완료!' : isExec ? '' : '안녕! 내 픽셀룸에 놀러 와 ♪');
+      const bt2 = S.bubbleText || '';
       pb.textContent = bt2;
       pb.style.display = bt2 ? '' : 'none';
     }
@@ -3150,8 +3155,7 @@ function applyRoomVisuals(){
     const sk = S.bubbleSkin || (S.isChairman ? 'bub_gold' : 'default');
     b.className = sk === 'bub_pink' ? 'sk-pink' : sk === 'bub_sky' ? 'sk-sky' : sk === 'bub_gold' ? 'sk-gold' : 'sk-default';
     b.style.background = ''; b.style.border = ''; b.style.color = '';
-    const isExecRole = (S.appointedRole === 'ceo' || S.appointedRole === 'exec' || (typeof PRESET_RANKS !== 'undefined' && !!PRESET_RANKS[String(S.code)]));
-    const bTxt = S.bubbleText || (S.isChairman ? '오늘도 별빛그룹 출근 완료!' : isExecRole ? '' : '안녕! 내 픽셀룸에 놀러 와 ♪');
+    const bTxt = S.bubbleText || '';
     b.textContent = bTxt;
     b.style.display = bTxt ? '' : 'none';
     const pvs = $('shopPreviewStage');

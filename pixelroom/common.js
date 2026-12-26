@@ -210,9 +210,10 @@ const HAIR_STYLES = [
   { key:'m_short',    g:'m', label:'짧은 투블럭',  full:'img/char_m_short.png',    face:'img/face_m_short.png' }
 ];
 const CHAIRMAN_AVATAR = { key:'chairman', label:'👑 핑크 힙 회장님', full:'img/char_chairman.png', face:'img/face_chairman.png' };
+const JUNHUI_AVATAR = { key:'junhui', label:'🖤 준희 전용 착장', full:'img/char_junhui.png', face:'img/face_junhui.png', ceoOnly:true };
 const RINA_AVATAR = { key:'rina', label:'🎀 리나 전용 세일러 착장', full:'img/char_rina.png', face:'img/face_rina.png', ceoOnly:true };
 const CEO_AVATAR = { key:'ceo', label:'💼 사장·임원 럭셔리 착장', full:'img/char_ceo.png', face:'img/face_ceo.png', ceoOnly:true };
-const PRESET_RANKS = { '0707': 'exec', '7724': 'ceo', '4841': 'ceo' };
+const PRESET_RANKS = { '0707': 'exec', '7724': 'ceo', '4841': 'ceo', '1031': 'ceo' };
 const HAIR_COLORS = [
   { key:'',        label:'원본',       dot:'#c8b8a6', rgb:null },
   { key:'black',   label:'블랙',       dot:'#1e1e24', rgb:[46,46,56] },
@@ -340,7 +341,7 @@ function applyChairOutfitHair(el, hairFullSrc, colorKey){
   applyOutfitHairDye(el, hairFullSrc, 'chair_hip', colorKey);
 }
 function isLuxUnlocked(s){
-  return !!(s && (s.isChairman || s.appointedRole === 'ceo' || s.appointedRole === 'exec' || String(s.code) === '7724' || String(s.code) === '4841'));
+  return !!(s && (s.isChairman || s.appointedRole === 'ceo' || s.appointedRole === 'exec' || String(s.code) === '7724' || String(s.code) === '4841' || String(s.code) === '1031'));
 }
 function isHairDyeUnlocked(s){
   if (!s) return false;
@@ -352,6 +353,7 @@ const ROOM_BGS = [
   { key:'sky',      label:'파스텔 하늘방',  img:'img/room_basic_sky.png',      price:0,  free:true },
   { key:'cozy',     label:'따뜻한 크림방',  img:'img/room_basic_cozy.png',     price:0,  free:true },
   { key:'cafe',     label:'핑크 카페방',    img:'img/room_basic_cafe.png',     price:0,  free:true },
+  { key:'gaming',   label:'🎮 럭셔리 다크 게이밍룸', img:'img/room_junhui_gaming.png', price:0, ceoOnly:true },
   { key:'ceo',      label:'💼 사장·임원 집무실', img:'img/room_ceo_bg.png',    price:0,  ceoOnly:true },
   { key:'chairman', label:'👑 회장님 펜트하우스', img:'img/room_chairman_bg.png', price:0, vipOnly:true }
 ];
@@ -429,6 +431,7 @@ function curAvatarInfo(s) {
   if (h) return { full: h.full, face: h.face };
   if (s && s.isChairman) return CHAIRMAN_AVATAR;
   if (s && (s.appointedRole === 'ceo' || s.appointedRole === 'exec') && s.gender === 'm') return { full: CEO_AVATAR.full, face: CEO_AVATAR.face };
+  if (s && String(s.code) === '1031') return { full: JUNHUI_AVATAR.full, face: JUNHUI_AVATAR.face };
   if (s && (String(s.code) === '4841' || String(s.code) === '7724')) return { full: RINA_AVATAR.full, face: RINA_AVATAR.face };
   if (s && s.gender === 'm') {
     const m = HAIR_STYLES.find(x => x.key === 'm_down') || HAIR_STYLES[0];
