@@ -1127,6 +1127,11 @@ function submitPost(){
   if (!title){ toast('제목을 입력해 주세요.'); return; }
   const lim = getDailyLimit(S);
   const used = getTodayPostCount(S);
+  if (!S.isChairman && cat === 'promo' && !S.greetDone && getCardRank(S).cur.key === 'elem'){
+    toast('홍보글은 중딩부터 쓸 수 있어요! 가입인사 1회만 남기면 바로 열려요.');
+    openOv('greetOv');
+    return;
+  }
   if (!S.isChairman && cat !== 'greet' && used >= lim){
     toast(`오늘 글쓰기 한도(${lim}개)를 다 썼어요! 등업하면 더 쓸 수 있어요.`);
     return;
