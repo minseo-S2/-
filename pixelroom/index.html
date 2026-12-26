@@ -208,12 +208,24 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
 
 /* 버디버디 쪽지 팝업 */
 .ov{
-  position:fixed;inset:0;background:rgba(36,64,92,.38);display:none;align-items:center;justify-content:center;
+  position:fixed;inset:0;background:rgba(28,48,74,.58);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;
   padding:16px;z-index:50;
 }
 .ov.show{display:flex}
 .ov .win{width:420px;max-width:100%;max-height:86vh;display:flex;flex-direction:column}
 .ov .body{padding:12px;overflow-y:auto}
+/* 상점·연동 모달 창 (뽀글톡 창 스타일) */
+.modal{
+  width:560px;max-width:100%;max-height:88vh;display:flex;flex-direction:column;
+  background:#ffffff;border:3px solid #b9d5ec;border-radius:16px;overflow:hidden;
+  box-shadow:0 14px 44px rgba(24,48,76,.35);
+}
+.modal-h{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  padding:11px 14px;background:linear-gradient(90deg,#ffd7e8,#e8f4ff);
+  border-bottom:2.5px solid #b9d5ec;font-family:'Jua';font-size:17px;color:#2c4a67;
+}
+
 .notetabs{display:flex;gap:6px;margin-bottom:10px}
 .notetabs button{flex:1}
 .note{
@@ -1128,7 +1140,7 @@ function renderBoard(){
   const all = S.boardPosts || [];
   let list;
   if (curCat === 'all') list = all;
-  else if (curCat.startsWith('ai_')) list = all.filter(x => x.ai === curCat || x.cat === curCat);
+  else if (curCat.startsWith('ai_')) list = all.filter(x => (x.ai === curCat || x.cat === curCat) && (curAiPrefix === 'all' || (curAiPrefix === 'tip' ? x.cat === 'aitip' : x.cat === 'prompt')));
   else list = all.filter(x => x.cat === curCat);
   $('boardBody').innerHTML = list.map(p => {
     const cls = (p.cat === 'prompt') ? 'prompt' : (p.cat === 'aitip' ? 'ai' : (p.cat.startsWith('ai_') ? 'ai' : p.cat));
@@ -1160,8 +1172,6 @@ function openWrite(){
   $('wTitle').value = ''; $('wBody').value = '';
   const lim = getDailyLimit(S), used = getTodayPostCount(S);
   if (!S.isChairman) toast(`오늘 남은 글쓰기: ${Math.max(0, lim - used)}/${lim}개`);
-  if ($('wAiPrefixWrap')) $('wAiPrefixWrap').hidden = !$('wCat').value.startsWith('ai_');
-  $('wCat').onchange = () => { if ($('wAiPrefixWrap')) $('wAiPrefixWrap').hidden = !$('wCat').value.startsWith('ai_'); };
   openOv('writeOv');
 }
 function applyY2K(target){
