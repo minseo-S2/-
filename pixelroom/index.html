@@ -1317,7 +1317,7 @@ function renderBoard(){
   const all = S.boardPosts || [];
   let list;
   if (curCat === 'all') list = all;
-  else if (curCat === 'prompt') list = all.filter(x => x.cat === 'prompt' && (curPromptPrefix === 'all' || (x.ai || 'ai_common') === curPromptPrefix));
+  else if (curCat === 'prompt') list = all.filter(x => x.cat === 'prompt' && (curPromptPrefix === 'all' || (Array.isArray(x.ais) && x.ais.includes(curPromptPrefix)) || (x.ai || 'ai_common') === curPromptPrefix));
   else if (curCat.startsWith('ai_')) list = all.filter(x => (x.ai === curCat || (Array.isArray(x.ais) && x.ais.includes(curCat)) || x.cat === curCat) && (curAiPrefix === 'all' || (curAiPrefix === 'tip' ? x.cat === 'aitip' : x.cat === 'prompt')));
   else list = all.filter(x => x.cat === curCat);
   const top3 = list.filter(x => (x.likes || 0) > 0).slice().sort((a, b) => (b.likes || 0) - (a.likes || 0) || (b.id || 0) - (a.id || 0)).slice(0, 3);
@@ -1329,7 +1329,9 @@ function renderBoard(){
     const cCount = (p.comments || []).length;
     const pfxTag = curCat.startsWith('ai_')
       ? (p.cat === 'prompt' ? '[프롬프트공유] ' : (p.cat === 'aitip' ? '[꿀팁] ' : ''))
-      : (p.cat === 'prompt' ? `[${CAT_LABEL[p.ai || 'ai_common'] || '범용'}] ` : '');
+      : (p.cat === 'prompt'
+        ? ((Array.isArray(p.ais) && p.ais.length ? p.ais : [p.ai || 'ai_common']).map(k => `[${CAT_LABEL[k] || '범용'}]`).join('') + ' ')
+        : '');
     const lab = (CAT_LABEL[p.cat] || '기타') + (p.cat !== 'prompt' && p.ai && CAT_LABEL[p.ai] ? ' · ' + CAT_LABEL[p.ai] : '');
     const topBadge = topRank ? `<span style="display:inline-block;margin-right:4px;padding:1px 5px;border-radius:6px;background:${topRank===1?'#ff5c8a':(topRank===2?'#ff8c42':'#f0b429')};color:#fff;font-size:10px;font-weight:700;vertical-align:middle">🔥TOP${topRank}</span>` : '';
     return `
@@ -1384,14 +1386,17 @@ function addWriteLinkRow(val){
   row.innerHTML = `<input class="w-link-in" placeholder="https://..." value="${esc(val || '')}" style="flex:1;padding:5px 7px;font-size:12px"><button class="btn sm" type="button" style="padding:4px 7px" onclick="this.parentElement.remove()">×</button>`;
   box.appendChild(row);
 }
-function renderWriteAiChecks(preselect){
+function renderWriteAiChecks(preselect, includeCommon){
   const box = $('wAiChecksBox'); if (!box) return;
   const cfg = ensureAdminCfg();
   const selSet = new Set(Array.isArray(preselect) ? preselect : (preselect ? [preselect] : []));
-  box.innerHTML = cfg.aiOrder.filter(k => !cfg.deletedCats[k]).map(k => {
-    const label = getCatDisplayName(k);
+  const items = [];
+  if (includeCommon) items.push('ai_common');
+  cfg.aiOrder.filter(k => !cfg.deletedCats[k]).forEach(k => items.push(k));
+  box.innerHTML = items.map(k => {
+    const label = k === 'ai_common' ? '🌐 범용' : getCatDisplayName(k);
     const ck = selSet.has(k) ? 'checked' : '';
-    return `<label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;background:#fff;border:1px solid #c9dbec;border-radius:7px;padding:3px 8px;cursor:pointer"><input type="checkbox" class="w-ai-chk" value="${esc(k)}" ${ck}> ${esc(label)}</label>`;
+    return `<label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;background:${k==='ai_common'?'#fff8ec':'#fff'};border:1px solid ${k==='ai_common'?'#e7b86a':'#c9dbec'};border-radius:7px;padding:3px 8px;cursor:pointer"><input type="checkbox" class="w-ai-chk" value="${esc(k)}" ${ck}> ${esc(label)}</label>`;
   }).join('');
 }
 function syncWriteAi(){
@@ -1400,21 +1405,10 @@ function syncWriteAi(){
   const isPromptBoard = (c === 'prompt');
   if ($('wAiWrap')) $('wAiWrap').hidden = !(isAiBoard || isPromptBoard);
   if ($('wAiTypeWrap')) $('wAiTypeWrap').hidden = !isAiBoard;
-  if ($('wAiChecksWrap')) $('wAiChecksWrap').hidden = !isAiBoard;
-  if ($('wAiSelectWrap')) $('wAiSelectWrap').hidden = !isPromptBoard;
-  if (isAiBoard && $('wAiChecksBox') && !$('wAiChecksBox').children.length){
-    renderWriteAiChecks(curCat.startsWith('ai_') ? [curCat] : ['ai_pickle']);
-  }
-  if ($('wAiLabel')){
-    $('wAiLabel').textContent = '🏷️ 프롬프트 앞머리 ([범용], [피클], [Claude] 등 선택)';
-  }
-  const commonOpt = $('wAi') ? $('wAi').querySelector('option[value="ai_common"]') : null;
-  if (commonOpt){
-    commonOpt.hidden = !isPromptBoard;
-    commonOpt.disabled = !isPromptBoard;
-    if (isPromptBoard && !$('wAi').value) $('wAi').value = 'ai_common';
-    if (!isPromptBoard && $('wAi').value === 'ai_common') $('wAi').value = 'ai_pickle';
-  }
+  if ($('wAiChecksWrap')) $('wAiChecksWrap').hidden = !(isAiBoard || isPromptBoard);
+  if ($('wAiSelectWrap')) $('wAiSelectWrap').hidden = true;
+  if (isPromptBoard) renderWriteAiChecks(curPromptPrefix !== 'all' ? [curPromptPrefix] : ['ai_common'], true);
+  else if (isAiBoard) renderWriteAiChecks(curCat.startsWith('ai_') ? [curCat] : ['ai_pickle'], false);
   const showLinks = (c === 'promo' || !!S.isChairman);
   if ($('wLinksWrap')) $('wLinksWrap').hidden = !showLinks;
   if ($('wLinksLabel')) $('wLinksLabel').textContent = S.isChairman ? '🔗 링크 첨부 (회장님은 자유!)' : '🔗 홍보 링크 첨부 (최대 5개 · 동일 링크 하루 1회 제한)';
@@ -1470,8 +1464,9 @@ function submitPost(){
   let ai = '';
   let ais = [];
   if (cat === 'prompt'){
-    ai = $('wAi') ? $('wAi').value : 'ai_common';
-    if (ai && ai !== 'ai_common') ais = [ai];
+    ais = Array.from(document.querySelectorAll('#wAiChecksBox .w-ai-chk:checked')).map(el => el.value);
+    if (!ais.length) ais = ['ai_common'];
+    ai = ais[0];
   } else if (cat === 'aitip'){
     ais = Array.from(document.querySelectorAll('#wAiChecksBox .w-ai-chk:checked')).map(el => el.value);
     if (!ais.length){ toast('올릴 AI 게시판을 1개 이상 체크해 줘!'); return; }
