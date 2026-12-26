@@ -1253,7 +1253,9 @@ function syncWriteAi(){
 }
 function openWrite(){
   if (!S.loggedIn){ openAuth(); toast('글 쓰기 전에 아이디부터 만들어 주세요!'); return; }
-  if (curCat === 'all') $('wCat').value = 'free';
+  const noticeOpt = $('wCat').querySelector('option[value="notice"]');
+  if (noticeOpt){ noticeOpt.hidden = !S.isChairman; noticeOpt.disabled = !S.isChairman; }
+  if (curCat === 'all' || (curCat === 'notice' && !S.isChairman)) $('wCat').value = 'free';
   else if (curCat.startsWith('ai_')){ $('wCat').value = 'aitip'; if ($('wAi')) $('wAi').value = curCat; }
   else $('wCat').value = curCat;
   syncWriteAi();
@@ -1275,6 +1277,10 @@ function applyY2K(target){
 function submitPost(){
   if (!S.loggedIn){ openAuth(); return; }
   const cat = $('wCat').value;
+  if (cat === 'notice' && !S.isChairman){
+    toast('공지사항은 회장님만 쓸 수 있어요!');
+    return;
+  }
   const ai = (cat === 'aitip' || cat === 'prompt') ? ($('wAi') ? $('wAi').value : 'ai_pickle') : '';
   const title = $('wTitle').value.trim();
   const body = $('wBody').value.trim();
