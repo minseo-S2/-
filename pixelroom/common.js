@@ -200,6 +200,21 @@ function applyHairDyeToEl(el, rawSrc, colorKey, isFace){
   img.onerror = () => { el.src = rawSrc; };
   img.src = rawSrc;
 }
+const CHAR_NECK_Y = {
+  'char_chairman.png': 0.375,
+  'char_ceo.png':      0.325,
+  'char_basic.png':    0.375,
+  'char_f_bob.png':    0.334,
+  'char_f_long.png':   0.338,
+  'char_f_shortcut.png': 0.332,
+  'char_m_comma.png':  0.322,
+  'char_m_short.png':  0.316,
+  'char_male.png':     0.324
+};
+function _neckRatio(src){
+  const f = (src || '').split('/').pop().split('?')[0];
+  return CHAR_NECK_Y[f] || 0.355;
+}
 function applyOutfitHairDye(el, hairFullSrc, outfitKey, colorKey){
   if (!el) return;
   el.style.filter = '';
@@ -210,7 +225,7 @@ function applyOutfitHairDye(el, hairFullSrc, outfitKey, colorKey){
     applyHairDyeToEl(el, bodySrc || hairFullSrc, colorKey, false);
     return;
   }
-  const cacheKey = 'comp|' + bodySrc + '|' + hairFullSrc + '|' + (colorKey || '');
+  const cacheKey = 'comp2|' + bodySrc + '|' + hairFullSrc + '|' + (colorKey || '');
   if (_hairDyeCache[cacheKey]){ el.src = _hairDyeCache[cacheKey]; return; }
   const hImg = new Image();
   const bImg = new Image();
@@ -219,16 +234,20 @@ function applyOutfitHairDye(el, hairFullSrc, outfitKey, colorKey){
     loaded++;
     if (loaded < 2) return;
     try {
-      const w = bImg.naturalWidth, h = bImg.naturalHeight;
-      const cv = document.createElement('canvas');
-      cv.width = w; cv.height = h;
-      const ctx = cv.getContext('2d');
-      ctx.drawImage(bImg, 0, 0, w, h);
-      const splitY = Math.floor(h * 0.365);
-      ctx.clearRect(0, 0, w, splitY);
+      const bw = bImg.naturalWidth, bh = bImg.naturalHeight;
       const hw = hImg.naturalWidth, hh = hImg.naturalHeight;
-      const hSplit = Math.floor(hh * 0.365);
-      ctx.drawImage(hImg, 0, 0, hw, hSplit, 0, 0, w, splitY);
+      const bNeck = Math.floor(bh * _neckRatio(bodySrc));
+      const hNeck = Math.floor(hh * _neckRatio(hairFullSrc));
+      const scale = (bw * 0.88) / hw;
+      const nw = Math.round(hw * scale), nh = Math.round(hNeck * scale);
+      const dx = Math.round((bw - nw) / 2);
+      const dy = bNeck - nh + 4;
+      const cv = document.createElement('canvas');
+      cv.width = bw; cv.height = bh;
+      const ctx = cv.getContext('2d');
+      ctx.drawImage(bImg, 0, 0, bw, bh);
+      ctx.clearRect(0, 0, bw, bNeck);
+      ctx.drawImage(hImg, 0, 0, hw, hNeck, dx, Math.max(0, dy), nw, nh);
       const url = cv.toDataURL('image/png');
       if (colorKey){
         applyHairDyeToEl(el, url, colorKey, false);
