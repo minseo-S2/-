@@ -434,6 +434,7 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
   background:linear-gradient(180deg,#f5f9ff,#e6f0fb);
   font-family:'Jua',sans-serif;font-size:15px;color:#1f3b5c;flex-shrink:0;
 }
+.modal-b > *{flex-shrink:0}
 .win-x{
   margin-left:auto;width:36px;height:36px;min-width:36px;
   display:inline-flex;align-items:center;justify-content:center;
@@ -844,7 +845,7 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
   <div class="modal" style="max-width:360px">
     <div class="hdr"><span id="idBoxTitle">🎓 내 학생증 (초딩)</span><button class="win-x" onclick="closeOv('idZoomOv')">×</button></div>
     <div class="body modal-b" style="display:flex;flex-direction:column;gap:10px">
-      <div class="idcard" id="idCardEl">
+      <div class="idcard" id="idCardEl" style="flex-shrink:0">
         <div class="top"><span id="cardOrg">별빛초</span><span id="cardKind">학생증</span></div>
         <div class="in">
           <img class="pic" id="cardAvatar" src="img/face_basic.png" alt="신분증 사진">
@@ -2840,7 +2841,7 @@ function renderIdCard(){
     : (cur.key === 'lead' ? '일반 최고 달성! (임원·사장은 회장님 임명)' : (isGold ? '창립자 · 영구 무제한 · 운영자' : '운영진 · 회장님 직접 임명'));
 
   box.className = 'idcard-lux';
-  box.style.cssText = `background:${pal.bg};border:2.5px solid ${pal.bd};color:${pal.txt};box-shadow:0 10px 26px rgba(30,45,70,.24);position:relative;overflow:hidden;border-radius:16px;padding:0 0 12px;text-align:center;max-width:248px;margin:0 auto`;
+  box.style.cssText = `background:${pal.bg};border:2.5px solid ${pal.bd};color:${pal.txt};box-shadow:0 10px 26px rgba(30,45,70,.24);position:relative;overflow:hidden;border-radius:16px;padding:0 0 12px;text-align:center;max-width:248px;width:100%;margin:0 auto;flex-shrink:0`;
   box.innerHTML = `
     <div style="width:100%;padding:10px 0 6px;background:${pal.top};color:${pal.topC};display:flex;flex-direction:column;align-items:center;gap:4px">
       <div style="width:42px;height:8px;border-radius:99px;background:rgba(255,255,255,.94);border:1.5px solid rgba(0,0,0,.22);box-shadow:inset 0 2px 3px rgba(0,0,0,.25)"></div>
