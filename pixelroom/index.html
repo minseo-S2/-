@@ -380,6 +380,17 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
   box-shadow:0 4px 12px rgba(0,0,0,.35);z-index:6;
 }
 
+
+.edit-room-btn{position:absolute;right:10px;top:10px;z-index:8;box-shadow:0 3px 9px rgba(0,0,0,.18)}
+.subbtn-row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.win.minimized > *:not(.bar){display:none !important}
+.win.closed{display:none !important}
+.win.maxed{position:fixed !important;inset:10px;z-index:80;overflow:auto}
+@media (max-width:920px){
+  #side-win.mob-open{position:fixed;left:8px;right:8px;top:8px;bottom:8px;z-index:75;min-height:0;overflow:auto;box-shadow:0 14px 44px rgba(0,0,0,.4)}
+  .topnav .navbtn, .topnav .urlbar{flex-shrink:0}
+  .topnav{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch}
+}
 </style>
 </head>
 <body>
@@ -389,7 +400,7 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
   <section id="main-win" class="win pink">
     <div class="bar">
       <span class="t">💖 픽셀룸 · 하나의 커뮤니티</span>
-      <span class="b"><i>—</i><i>□</i><i>×</i></span>
+      <span class="b"><i onclick="winCtl(this,'min')">—</i><i onclick="winCtl(this,'max')">□</i><i onclick="winCtl(this,'close')">×</i></span>
     </div>
     <div class="topnav">
       <button class="navbtn on" data-view="room" onclick="switchView('room')">🏠 픽셀룸</button>
@@ -397,6 +408,7 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
       <button class="navbtn" data-view="games" onclick="switchView('games')">🎮 미니게임</button>
       <button class="navbtn" onclick="visitRandom()">🎲 놀러가기</button>
       <button class="navbtn" onclick="openShopModal()">🍬 상점</button>
+      <button class="navbtn" id="msgNavBtn" onclick="toggleMessenger()">💬 뽀글톡</button>
       <span class="urlbar" id="urlbar">pixelroom.app/@하늘하늘</span>
     </div>
 
@@ -415,21 +427,18 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
             <button class="btn sm pink" onclick="openProfileModal()">🖼️ 프사 등록</button>
             <button class="btn sm" onclick="openNoteCompose('1031')">✉️ 쪽지 쓰기</button>
           </div>
-          <div class="gender-row">
-            <button class="btn sm" id="genderFBtn" onclick="setGender('f')">여자 캐릭터</button>
-            <button class="btn sm" id="genderMBtn" onclick="setGender('m')">남자 캐릭터</button>
+          <div class="subbtn-row">
+            <button class="btn sm pink" onclick="openShopModal()">💇 머리 스타일 고르기</button>
+            <button class="btn sm" onclick="openShopModal()">🏠 미니룸 꾸미기</button>
           </div>
-          <div class="outfit-row" id="outfitRow">
-            <button class="btn sm" id="outfitBasicBtn" onclick="setOutfit('basic')">기본 올블랙</button>
-            <button class="btn sm" id="outfitXmasBtn" onclick="setOutfit('xmas')">루돌프 옷</button>
-          </div>
-          <div class="tiny" style="margin-top:6px">얼굴은 기본 고정 · 의상만 변경</div>
+          <div class="tiny" style="margin-top:6px">머리·미니룸 배경·말풍선을 여기서 바꿔요!</div>
         </div>
 
         <div class="room-stage">
           <div class="wallpat"></div>
           <div class="floor"></div>
           <span class="room-badge" id="roomBadge">내 아지트 · 기본 올블랙</span>
+          <button class="btn sm pink edit-room-btn" onclick="openShopModal()">✏️ 미니룸 수정</button>
           <div class="poster"><span>★</span><span>오늘도</span><span>행복해</span></div>
           <div class="window"></div>
           <span class="deco" style="left:46px;bottom:68px">💻</span>
@@ -594,7 +603,7 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
   <aside id="side-win" class="win">
     <div class="bar">
       <span class="t">⭐ 뽀글톡</span>
-      <span class="b"><i>—</i><i>□</i><i>×</i></span>
+      <span class="b"><i onclick="winCtl(this,'min')">—</i><i onclick="winCtl(this,'max')">□</i><i onclick="winCtl(this,'close')">×</i></span>
     </div>
     <div class="side-me">
       <div class="row">
@@ -1021,6 +1030,9 @@ function pickAuthGender(g){
 const FOUNDER_ID = 'minseo_S2';
 const FOUNDER_PW_HASH = 'c356d8945226f7bf825a2f41dce3d8bf26e05c0f61afe42d3b9cd221469e72c2';
 const FOUNDER_NICK = '👑민서회장님👑';
+const STAFF_ACCOUNTS = {
+  '따까리': { pwHash: '6c25c8f454fea8dd5cd0b201b4f739993aebfc454de7b410ee9457c553699a85', nick: '따까리', gender: 'f', code: '0707', appointedRole: 'exec' }
+};
 
 async function sha256Hex(str){
   if (window.crypto && crypto.subtle){
@@ -1042,7 +1054,9 @@ async function submitAuth(){
     const h = await sha256Hex(pw);
     if (h && h === FOUNDER_PW_HASH){
       S.loggedIn = true; S.userId = FOUNDER_ID; S.nick = FOUNDER_NICK;
-      S.gender = 'f'; S.code = '0001'; S.isChairman = true;
+      S.gender = 'f'; S.code = '0001'; S.isChairman = true; S.appointedRole = '';
+      S.friends = S.friends || [];
+      if (!S.friends.some(f => f.code === '0707')) S.friends.push({ n: '따까리', code: '0707', av: '🍥', m: '임원 · 비서 따까리' });
       saveState(S); renderAll(); closeOv('authOv');
       toast('👑민서회장님👑(운영자) 환영해요!');
       return;
@@ -1053,6 +1067,18 @@ async function submitAuth(){
       toast('아이디 또는 비밀번호가 맞지 않아요.');
       return;
     }
+  }
+
+  if (STAFF_ACCOUNTS[id]){
+    const st = STAFF_ACCOUNTS[id];
+    if (authMode === 'join'){ toast('운영진 전용 아이디예요. 로그인 탭에서 접속해 주세요.'); return; }
+    const ph = await sha256Hex(pw);
+    if (!ph || ph !== st.pwHash){ toast('아이디 또는 비밀번호가 맞지 않아요.'); return; }
+    S.loggedIn = true; S.userId = id; S.nick = st.nick; S.gender = st.gender;
+    S.code = st.code; S.isChairman = false; S.appointedRole = st.appointedRole;
+    saveState(S); renderAll(); closeOv('authOv');
+    toast('임원 따까리님 입장!');
+    return;
   }
 
   if (authMode === 'join'){
@@ -1067,7 +1093,7 @@ async function submitAuth(){
   } else {
     const u = S.users.find(x => x.id === id && x.pw === pw);
     if (!u){ toast('아이디 또는 비밀번호가 맞지 않아요.'); return; }
-    S.loggedIn = true; S.userId = u.id; S.nick = u.nick; S.gender = u.gender; S.code = u.code; S.isChairman = !!u.isChairman;
+    S.loggedIn = true; S.userId = u.id; S.nick = u.nick; S.gender = u.gender; S.code = u.code; S.isChairman = !!u.isChairman; S.appointedRole = u.appointedRole || '';
     saveState(S); renderAll(); closeOv('authOv');
     toast(`${u.nick}님 어서 오세요!`);
   }
@@ -1344,8 +1370,8 @@ function openShopModal(){
   if ($('bubInp')) $('bubInp').value = S.bubbleText || '';
   const hg = $('hairGrid');
   if (hg){
-    let btns = HAIR_STYLES.map(h => `<button class="btn sm ${(S.hair||'f_bun')===h.key && !S.isChairman ? 'pink':''}" onclick="pickHair('${h.key}')">${h.g==='f'?'여':'남'} · ${h.label}</button>`);
-    if (S.isChairman) btns.unshift(`<button class="btn sm pink" onclick="toast('👑 민서회장님 전용 핑크 힙 착장 적용 중!')">👑 핑크 힙 회장님</button>`);
+    let btns = HAIR_STYLES.map(h => `<button class="btn sm ${(S.hair||'')===h.key ? 'pink':''}" onclick="pickHair('${h.key}')">${h.g==='f'?'여':'남'} · ${h.label}</button>`);
+    if (S.isChairman) btns.unshift(`<button class="btn sm ${!S.hair?'pink':''}" onclick="pickHair('')">👑 회장님 핑크 힙</button>`);
     hg.innerHTML = btns.join('');
   }
   const rg = $('roomGrid');
@@ -1376,12 +1402,18 @@ function openShopModal(){
 }
 
 function pickHair(key){
+  if (!key){
+    S.hair = ''; saveState(S);
+    syncAllAvatars(); applyRoomVisuals(); renderIdCard(); openShopModal();
+    toast('👑 회장님 핑크 힙 착장!');
+    return;
+  }
   const h = HAIR_STYLES.find(x => x.key === key);
   if (!h) return;
   S.hair = h.key;
   S.gender = h.g;
   saveState(S);
-  applyRoomVisuals();
+  syncAllAvatars(); applyRoomVisuals(); renderIdCard();
   openShopModal();
   toast(`${h.label}로 갈아입었어요!`);
 }
@@ -1395,6 +1427,16 @@ function pickRoomBg(key){
   applyRoomVisuals();
   openShopModal();
   toast(`${r.label} 적용 완료!`);
+}
+
+function setBubblePos(pos){
+  if (pos === 'reset'){ delete S.bubbleX; delete S.bubbleY; }
+  else if (pos === 'top'){ S.bubbleX = 50; S.bubbleY = 4; }
+  else if (pos === 'left'){ S.bubbleX = 4; S.bubbleY = 4; }
+  else if (pos === 'right'){ S.bubbleX = 66; S.bubbleY = 4; }
+  else if (pos === 'bottom'){ S.bubbleX = 50; S.bubbleY = 82; }
+  saveState(S); applyRoomVisuals(); openShopModal();
+  toast('말풍선 위치를 옮겼어요!');
 }
 
 function saveBubbleText(){
@@ -1433,16 +1475,8 @@ function buyShopItem(id){
 
 
 function syncAllAvatars(){
-  let face = 'img/face_basic.png';
-  let full = 'img/char_basic.png';
-  if (S.isChairman){
-    face = CHAIRMAN_AVATAR.face;
-    full = CHAIRMAN_AVATAR.full;
-  } else {
-    const h = (typeof HAIR_STYLES !== 'undefined' && HAIR_STYLES.find(x => x.key === S.hair)) || null;
-    if (h){ face = h.face; full = h.full; }
-    else if (S.gender === 'm'){ face = 'img/face_male.png'; full = 'img/char_male.png'; }
-  }
+  const av = curAvatarInfo(S);
+  const face = av.face, full = av.full;
   const srcFace = S.avatarCustom || face;
   ['sideAvatar','cardAvatar','roomAvatar','previewAvatar'].forEach(id => {
     const el = $(id);
@@ -1469,23 +1503,33 @@ function applyRoomVisuals(){
       np.hidden = false;
     } else if (np) { np.hidden = true; }
   }
-  if (charImg){
-    if (S.isChairman) charImg.src = CHAIRMAN_AVATAR.full;
-    else {
-      const h = HAIR_STYLES.find(x => x.key === S.hair) || HAIR_STYLES[0];
-      charImg.src = h.full;
-    }
-  }
+  if (charImg) charImg.src = curAvatarInfo(S).full;
   // Speech bubble overlay right inside .room-stage
   if (stage){
     let b = $('roomSpeechBubble');
     if (!b){
       b = document.createElement('div');
       b.id = 'roomSpeechBubble';
-      b.style.cssText = 'position:absolute;top:16px;left:50%;transform:translateX(-50%);padding:6px 14px;border-radius:16px;font-size:13px;white-space:nowrap;max-width:88%;overflow:hidden;text-overflow:ellipsis;z-index:5;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.12)';
+      b.style.cssText = 'position:absolute;padding:6px 14px;border-radius:16px;font-size:13px;white-space:nowrap;max-width:88%;overflow:hidden;text-overflow:ellipsis;z-index:5;touch-action:none;box-shadow:0 3px 10px rgba(0,0,0,.12)';
       b.onclick = openShopModal;
       stage.appendChild(b);
+      b.addEventListener('pointerdown', e => {
+        e.stopPropagation();
+        const r = stage.getBoundingClientRect(), br = b.getBoundingClientRect();
+        const ox = e.clientX - br.left, oy = e.clientY - br.top;
+        const mv = ev => {
+          const nx = Math.max(0, Math.min(r.width - br.width, ev.clientX - r.left - ox));
+          const ny = Math.max(0, Math.min(r.height - br.height, ev.clientY - r.top - oy));
+          S.bubbleX = Math.round(nx / r.width * 100); S.bubbleY = Math.round(ny / r.height * 100);
+          b.style.left = S.bubbleX + '%'; b.style.top = S.bubbleY + '%'; b.style.transform = 'none';
+        };
+        const up = () => { b.removeEventListener('pointermove', mv); b.removeEventListener('pointerup', up); saveState(S); };
+        b.addEventListener('pointermove', mv); b.addEventListener('pointerup', up);
+      });
     }
+    b.style.left = (S.bubbleX == null ? 50 : S.bubbleX) + '%';
+    b.style.top = (S.bubbleY == null ? 4 : S.bubbleY) + '%';
+    b.style.transform = S.bubbleX == null ? 'translateX(-50%)' : 'none';
     const sk = S.isChairman ? 'bub_gold' : (S.bubbleSkin || 'default');
     if (sk === 'bub_pink'){ b.style.background='#fff0f7'; b.style.border='2.5px solid #ec72ad'; b.style.color='#942357'; }
     else if (sk === 'bub_sky'){ b.style.background='#eef8ff'; b.style.border='2.5px solid #59a8e8'; b.style.color='#1d517d'; }
@@ -1516,6 +1560,18 @@ function saveProfile(){
   saveState(S); renderAll(); closeOv('pfOv');
   toast('프로필을 저장했어요!');
 }
+function toggleMessenger(){
+  const sw = $('side-win'); if (!sw) return;
+  if (window.innerWidth <= 920) sw.classList.toggle('mob-open');
+  else sw.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+function closeMessenger(){ const sw = $('side-win'); if (sw) sw.classList.remove('mob-open'); }
+function winCtl(el, act){
+  const win = el.closest('.win'); if (!win) return;
+  if (act === 'min') win.classList.toggle('minimized');
+  else if (act === 'max') win.classList.toggle('maxed');
+  else win.classList.toggle('closed');
+}
 function visitRandom(){
   toast('아직 다른 회원 픽셀룸이 없어요. 가입이 쌓이면 놀러가기가 열려요!');
 }
@@ -1545,7 +1601,7 @@ function renderIdCard(){
     chair:  { bg:'linear-gradient(180deg,#fff5b5,#f7c143 38%,#ffeb96 68%,#d49011)', bd:'#fff8cf', top:'linear-gradient(90deg,#6e4300,#b37100,#6e4300)', topC:'#fff4c2', txt:'#4a2c00', pill:'#5c3500', pillC:'#ffe58f' }
   };
   const pal = palettes[cur.key] || palettes.elem;
-  const faceSrc = S.avatarCustom || (S.isChairman ? CHAIRMAN_AVATAR.face : ((HAIR_STYLES.find(x=>x.key===S.hair)||HAIR_STYLES[0]).face));
+  const faceSrc = S.avatarCustom || curAvatarInfo(S).face;
   const condLine = next
     ? (next.key === 'mid' ? '가입인사 1회 작성 시 바로 중딩 승급!' : `다음 ${next.label}: 글${next.minPosts}·댓${next.minCmts}·추천${next.minLikes}`)
     : (cur.key === 'lead' ? '일반 최고 달성! (임원·사장은 회장님 임명)' : (isGold ? '창립자 · 영구 무제한 · 운영자' : '운영진 · 회장님 직접 임명'));
@@ -1559,7 +1615,7 @@ function renderIdCard(){
       <div style="font-size:10.5px;opacity:.9">${cur.card}</div>
     </div>
     ${showChip ? '<div style="position:absolute;left:14px;top:98px;width:28px;height:20px;border-radius:4px;background:linear-gradient(135deg,#ffe9a3,#d6a332 55%,#fff1bd);border:1px solid #996d10"></div>' : ''}
-    <img id="cardAvatar" src="${faceSrc}" style="width:96px;height:108px;border-radius:11px;object-fit:cover;object-position:top center;background:#fff;border:2.5px solid ${pal.bd};margin-top:10px">
+    <img id="cardAvatar" src="${faceSrc}" style="width:104px;height:150px;border-radius:11px;object-fit:contain;object-position:top center;background:#fff;border:2.5px solid ${pal.bd};margin-top:10px">
     <div style="font-size:17px;font-weight:bold;margin-top:8px">${esc(S.loggedIn ? S.nick : '로그인 필요')}</div>
     <div style="display:inline-block;margin-top:4px;padding:2px 10px;border-radius:999px;background:${pal.pill};color:${pal.pillC};font-size:11px">${cur.label}</div>
     <div style="font-size:10.5px;margin:6px 12px 0;padding:5px 8px;border-radius:8px;background:${isDark?'rgba(255,255,255,.14)':'rgba(255,255,255,.68)'};border:1px solid ${isDark?'rgba(255,255,255,.25)':'rgba(0,0,0,.08)'}">${condLine}</div>
@@ -1666,7 +1722,7 @@ renderAll();
 <div class="ov" id="shopOv">
   <div class="modal" style="max-width:520px">
     <div class="modal-h">
-      <span>🍬 별사탕 상점 · 꾸미기 (보유 <b id="shopCandyNum">0</b>개)</span>
+      <span>🎨 미니룸 · 캐릭터 수정 상점 (보유 <b id="shopCandyNum">0</b>개)</span>
       <button class="btn sm" onclick="closeOv('shopOv')">닫기</button>
     </div>
     <div style="padding:14px;max-height:70vh;overflow:auto;display:flex;flex-direction:column;gap:14px;font-size:13px">
@@ -1679,11 +1735,19 @@ renderAll();
         <div id="roomGrid" style="display:flex;flex-wrap:wrap;gap:6px"></div>
       </div>
       <div>
-        <div style="font-weight:bold;margin-bottom:6px">💬 캐릭터 말풍선 문구</div>
+        <div style="font-weight:bold;margin-bottom:6px">💬 캐릭터 말풍선 문구 · 위치</div>
         <div style="display:flex;gap:6px">
           <input id="bubInp" maxlength="32" placeholder="말풍선에 띄울 한마디" style="flex:1;min-width:0">
           <button class="btn pink sm" style="white-space:nowrap;flex-shrink:0" onclick="saveBubbleText()">저장</button>
         </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:7px">
+          <button class="btn sm" onclick="setBubblePos('top')">⬆️ 위 가운데</button>
+          <button class="btn sm" onclick="setBubblePos('left')">⬅️ 왼쪽 위</button>
+          <button class="btn sm" onclick="setBubblePos('right')">➡️ 오른쪽 위</button>
+          <button class="btn sm" onclick="setBubblePos('bottom')">⬇️ 발밑</button>
+          <button class="btn sm pink" onclick="setBubblePos('reset')">🔄 기본 위치</button>
+        </div>
+        <div class="tiny" style="margin-top:5px">말풍선을 미니룸에서 직접 끌어 옮겨도 돼요!</div>
       </div>
       <div>
         <div style="font-weight:bold;margin-bottom:6px">🛍️ 별사탕으로 살 수 있는 아이템</div>

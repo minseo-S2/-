@@ -206,14 +206,25 @@ function saveState(s) {
   try { localStorage.setItem(LS, JSON.stringify(s)); } catch (e) {}
 }
 
+function curAvatarInfo(s) {
+  s = s || (typeof S !== 'undefined' ? S : null);
+  const h = HAIR_STYLES.find(x => x.key === (s && s.hair));
+  if (h) return { full: h.full, face: h.face };
+  if (s && s.isChairman) return CHAIRMAN_AVATAR;
+  if (s && s.gender === 'm') {
+    const m = HAIR_STYLES.find(x => x.key === 'm_down') || HAIR_STYLES[0];
+    return { full: m.full, face: m.face };
+  }
+  return { full: HAIR_STYLES[0].full, face: HAIR_STYLES[0].face };
+}
+
 function avatarSrc(s) {
   if (s && s.customAvatar) return s.customAvatar;
-  return (s && s.gender === 'm') ? 'img/face_male.png' : 'img/face_basic.png';
+  return curAvatarInfo(s).face;
 }
 
 function charSrc(s) {
-  if (s && s.gender === 'm') return 'img/char_male.png';
-  return (s && s.outfit === 'xmas') ? 'img/char_xmas.png' : 'img/char_basic.png';
+  return curAvatarInfo(s).full;
 }
 
 function y2kConvert(raw) {
