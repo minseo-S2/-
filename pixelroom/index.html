@@ -304,6 +304,23 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
 .catbar.ai-tabs .catbtn{font-size:12px;padding:3px 10px;border-color:#b6a2e0;color:#523794;background:#faf7ff}
 .catbar.ai-tabs .catbtn.on{background:#6d4fc4;border-color:#4e3499;color:#fff}
 .ctag.ai{background:#f3efff;border-color:#b8a2e6;color:#52349c}
+
+.gender-row{display:flex;gap:6px;justify-content:center;margin-top:6px}
+.auth-badge{display:inline-block;background:#eefcf1;border:1.5px solid #59b36b;color:#216c33;border-radius:999px;font-family:'Jua';font-size:12px;padding:3px 10px;margin-bottom:10px}
+.auth-tabs{display:flex;gap:6px;margin-bottom:10px}
+.auth-tabs .btn{flex:1}
+.post-body-box{background:#f7fbff;border:1.5px solid #c9dff2;border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.65;color:#2c4257;white-space:pre-wrap;min-height:84px;margin:10px 0}
+.post-meta-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;color:#5d7894;margin-bottom:4px}
+.cmt-list{margin-top:10px;display:flex;flex-direction:column;gap:6px;max-height:160px;overflow-y:auto}
+.cmt-item{background:#fff8fb;border:1px solid #f0cde0;border-radius:8px;padding:7px 10px;font-size:13px}
+.cmt-item .cw{font-family:'Jua';color:#8f3a66;font-size:12px;margin-right:6px}
+.cmt-item .ct{font-size:11px;color:#8aa0b5;margin-left:6px}
+.gender-pick{display:flex;gap:8px;margin:6px 0 8px}
+.gcard{flex:1;border:2px solid #c9dff2;border-radius:12px;padding:8px;text-align:center;cursor:pointer;background:#f8fcff;transition:.12s}
+.gcard.on{border-color:#d85c94;background:#fff2f8}
+.gcard img{height:68px;object-fit:contain;image-rendering:pixelated;display:block;margin:0 auto 4px}
+.gcard span{font-family:'Jua';font-size:13px;color:#3c5670}
+.mainbody[hidden],[hidden]{display:none !important}
 </style>
 </head>
 <body>
@@ -337,7 +354,11 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
             <button class="btn sm pink" onclick="openProfileModal()">🖼️ 프사 등록</button>
             <button class="btn sm" onclick="openNoteCompose('1031')">✉️ 쪽지 쓰기</button>
           </div>
-          <div class="outfit-row">
+          <div class="gender-row">
+            <button class="btn sm" id="genderFBtn" onclick="setGender('f')">여자 캐릭터</button>
+            <button class="btn sm" id="genderMBtn" onclick="setGender('m')">남자 캐릭터</button>
+          </div>
+          <div class="outfit-row" id="outfitRow">
             <button class="btn sm" id="outfitBasicBtn" onclick="setOutfit('basic')">기본 올블랙</button>
             <button class="btn sm" id="outfitXmasBtn" onclick="setOutfit('xmas')">루돌프 옷</button>
           </div>
@@ -388,7 +409,7 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
           <div class="subbox" style="margin-bottom:12px">
             <div class="row" style="justify-content:space-between;margin-bottom:8px;flex-wrap:wrap">
               <h3 style="margin:0">💬 광장 커뮤니티 게시판</h3>
-              <button class="btn sm pink" onclick="openWriteModal()">✏️ 글쓰기</button>
+              <button class="btn sm pink" onclick="openWrite()">✏️ 글쓰기</button>
             </div>
             <div class="catrow-label">📂 기본 게시판</div>
             <div class="catbar" id="catBar">
@@ -438,14 +459,7 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
             </div>
           </div>
 
-          <div class="subbox">
-            <h3>🔍 추억의 글씨 변환기</h3>
-            <div class="row">
-              <input id="convIn" value="안녕" oninput="convText()" placeholder="변환할 글씨 입력">
-              <button class="btn sm" onclick="copyConv()">복사</button>
-            </div>
-            <div class="convout" id="convOut">☆★ ㅇr녕 ★☆ ٩(ˊᗜˋ*)و</div>
-          </div>
+          
         </div>
 
         <div style="display:flex;flex-direction:column;gap:12px">
@@ -496,10 +510,11 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
       <div class="row" style="margin-top:8px;justify-content:space-between">
         <span class="chip">내 코드 <b>#7724</b></span>
         <button class="btn sm" onclick="copyCode()">복사</button>
+      <button class="btn sm pink" id="authSideBtn" onclick="openAuth()">가입·로그인</button>
       </div>
     </div>
     <div class="side-actions">
-      <button class="btn sm pink" onclick="openNoteBox('in')">✉️ 쪽지함 <span class="badge" id="unreadBadge">1</span></button>
+      <button class="btn sm pink" onclick="openNoteBox('in')">✉️ 쪽지함 <span class="badge" id="unreadBadge" hidden>0</span></button>
       <button class="btn sm" onclick="openProfileModal()">⚙️ 내 프사</button>
     </div>
     <div class="row" style="padding:8px 10px 4px">
@@ -580,7 +595,7 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
     </div>
     <div class="body">
       <div class="tiny" style="margin-bottom:3px">카테고리</div>
-      <select id="postCat" style="margin-bottom:8px">
+      <select id="wCat" style="margin-bottom:8px">
         <option value="free">자유게시판</option>
         <option value="daily">일상글</option>
         <option value="promo">홍보글</option>
@@ -598,211 +613,88 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
         <option value="ai_cursor">Cursor 게시판</option>
       </select>
       <div class="tiny" style="margin-bottom:3px">제목</div>
-      <input id="postTitle" placeholder="제목을 입력해 주세요" style="margin-bottom:8px">
+      <input id="wTitle" placeholder="제목을 입력해 주세요" style="margin-bottom:8px">
       <div class="tiny" style="margin-bottom:3px">내용 (프롬프트 공유는 복사할 문구 그대로!)</div>
-      <textarea id="postContent" rows="4" placeholder="내용을 입력해 주세요"></textarea>
+      <textarea id="wBody" rows="5" placeholder="내용을 입력해 주세요"></textarea>
+      <div class="row" style="margin-top:6px;gap:6px;justify-content:flex-start">
+        <button class="btn sm" type="button" onclick="applyY2K('title')">✨ 제목 글씨 변환</button>
+        <button class="btn sm" type="button" onclick="applyY2K('body')">✨ 본문 글씨 변환</button>
+      </div>
       <div class="row" style="margin-top:10px;justify-content:flex-end">
         <button class="btn sm" onclick="closeOv('writeOv')">취소</button>
-        <button class="btn pink" onclick="submitPost()">올리기</button>
+        <button class="btn pink" onclick="submitPost()">등록</button>
       </div>
     </div>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
+
+<!-- 간단 회원가입 / 로그인 (개인정보 없음) -->
+<div class="ov" id="authOv">
+  <div class="win" style="max-width:380px">
+    <div class="bar"><span class="t">🔐 아이디 · 비밀번호 시작하기</span><span class="b"><i onclick="closeOv('authOv')">×</i></span></div>
+    <div class="body">
+      <div style="text-align:center"><span class="auth-badge">이메일·전화번호·실명 안 받아요!</span></div>
+      <div class="auth-tabs">
+        <button class="btn sm pink" id="tabJoin" onclick="setAuthTab('join')">회원가입</button>
+        <button class="btn sm" id="tabLogin" onclick="setAuthTab('login')">로그인</button>
+      </div>
+      <input id="authId" maxlength="16" placeholder="아이디 (영문·숫자·한글 2-16자)">
+      <div style="height:6px"></div>
+      <input id="authPw" type="password" maxlength="24" placeholder="비밀번호 (4자 이상)">
+      <div id="joinExtra">
+        <div style="height:6px"></div>
+        <input id="authNick" maxlength="12" placeholder="닉네임 (비우면 아이디 그대로)">
+        <div class="tiny" style="margin-top:8px">내 픽셀 캐릭터 선택</div>
+        <div class="gender-pick">
+          <div class="gcard on" id="gPickF" onclick="pickAuthGender('f')">
+            <img src="img/char_basic.png" alt="여자 캐릭터">
+            <span>여자</span>
+          </div>
+          <div class="gcard" id="gPickM" onclick="pickAuthGender('m')">
+            <img src="img/char_male.png" alt="남자 캐릭터">
+            <span>남자</span>
+          </div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn pink" style="width:100%" id="authSubmitBtn" onclick="submitAuth()">가입하고 시작하기</button>
+      </div>
+      <div class="tiny" style="text-align:center;margin-top:8px">구글·카카오 연동 없이 아이디랑 비밀번호만 있으면 돼요.<br>현재는 이 기기 브라우저에 저장돼요.</div>
+    </div>
+  </div>
+</div>
+
+<!-- 게시글 상세 보기 (제목 · 내용 · 추천 · 댓글) -->
+<div class="ov" id="postOv">
+  <div class="win" style="max-width:480px">
+    <div class="bar"><span class="t" id="pdHeader">게시글 보기</span><span class="b"><i onclick="closeOv('postOv')">×</i></span></div>
+    <div class="body">
+      <div class="post-meta-bar">
+        <span class="ctag" id="pdCat">자유</span>
+        <span id="pdWho">작성자</span>
+        <span id="pdTime">방금</span>
+      </div>
+      <div style="font-family:'Jua';font-size:19px;color:#27445e;line-height:1.35" id="pdTitle">제목</div>
+      <div class="post-body-box" id="pdBody">내용</div>
+      <div class="row" style="justify-content:center;margin-bottom:8px">
+        <button class="btn pink sm" id="pdLikeBtn" onclick="likeOpenPost()">💖 추천 0</button>
+      </div>
+      <div class="tiny" style="font-family:'Jua';font-size:13px;color:#3d5c78">💬 댓글 <span id="pdCmtCount">0</span></div>
+      <div class="cmt-list" id="pdCmtList"></div>
+      <div class="row" style="gap:6px;margin-top:8px">
+        <input id="pdCmtIn" placeholder="댓글을 입력해 주세요" onkeydown="if(event.key==='Enter')addComment()">
+        <button class="btn sm pink" onclick="addComment()">등록</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script src="common.js"></script>
 <script>
 let S = loadState();
 const $ = id => document.getElementById(id);
-
-function renderAll() {
-  const av = avatarSrc(S);
-  const ch = charSrc(S);
-  ['roomAvatar', 'cardAvatar', 'sideAvatar', 'previewAvatar'].forEach(id => { if ($(id)) $(id).src = av; });
-  $('roomChar').src = ch;
-  $('roomNick').textContent = S.nick;
-  $('cardNick').textContent = S.nick;
-  $('sideNick').textContent = S.nick;
-  $('roomStatus').textContent = S.status;
-  $('sideStatus').textContent = S.status;
-  $('candy').textContent = S.candy;
-  $('roomBadge').textContent = '내 아지트 · ' + (S.outfit === 'xmas' ? '루돌프 옷' : '기본 올블랙');
-  $('outfitBasicBtn').className = 'btn sm ' + (S.outfit === 'basic' ? 'pink' : '');
-  $('outfitXmasBtn').className = 'btn sm ' + (S.outfit === 'xmas' ? 'pink' : '');
-  $('urlbar').textContent = 'pixelroom.app/@' + S.nick;
-
-  $('onelineList').innerHTML = S.oneline.slice(-4).reverse().map(([n, t]) =>
-    `<div class="item"><b>${n}</b>${t}</div>`).join('');
-  $('guestList').innerHTML = S.guestbook.slice(-4).reverse().map(([n, t]) =>
-    `<div class="item"><b>${n}</b>${t}</div>`).join('');
-
-  const ST = { online: ['● 접속 중', 'on'], away: ['● 자리비움', 'away'], game: ['● 게임 중', 'game'] };
-  const onCnt = S.friends.filter(f => f.st !== 'away').length;
-  $('onlineCnt').textContent = `👥 단짝 목록 (${onCnt}/${S.friends.length})`;
-  $('friendList').innerHTML = S.friends.map(f => {
-    const [lbl, cls] = ST[f.st] || ST.online;
-    return `<div class="fr" onclick="openNoteCompose('${f.id}')">
-      <div class="av">${f.av || '🙂'}</div>
-      <div style="flex:1;min-width:0">
-        <div class="nm">${f.n} <span class="dot ${cls}">${lbl}</span></div>
-        <div class="st">${f.m}</div>
-      </div>
-      <button class="btn sm" onclick="event.stopPropagation();openNoteCompose('${f.id}')">쪽지</button>
-    </div>`;
-  }).join('');
-
-  const unread = S.notes.filter(n => n.dir === 'in' && !n.read).length;
-  $('unreadBadge').textContent = unread;
-  $('unreadBadge').style.display = unread ? 'inline-block' : 'none';
-
-  renderBoard();
-}
-
-function switchView(v) {
-  $('view-room').hidden = v !== 'room';
-  $('view-plaza').hidden = v !== 'plaza';
-  document.querySelectorAll('.navbtn[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === v));
-  $('urlbar').textContent = v === 'room' ? ('pixelroom.app/@' + S.nick) : 'plaza.pixelroom.app';
-}
-
-function setOutfit(kind) {
-  S.outfit = kind;
-  saveState(S);
-  renderAll();
-  toast(kind === 'xmas' ? '루돌프 옷으로 갈아입었어요!' : '기본 올블랙으로 갈아입었어요!');
-}
-
-function addOneline() {
-  const v = $('onelineIn').value.trim(); if (!v) return toast('내용을 입력해 주세요');
-  S.oneline.push([S.nick, v]); S.candy += 1; $('onelineIn').value = '';
-  saveState(S); renderAll(); toast('한줄톡 등록! 별사탕 +1');
-}
-function addGuest() {
-  const v = $('guestIn').value.trim(); if (!v) return toast('내용을 입력해 주세요');
-  S.guestbook.push([S.nick, v]); $('guestIn').value = '';
-  saveState(S); renderAll(); toast('발자국 남겼어요!');
-}
-function visitRandom() {
-  const f = DEMO[Math.floor(Math.random() * DEMO.length)];
-  switchView('room');
-  toast(`🎲 ${f.n}의 픽셀룸에 놀러 왔어요!`);
-}
-function copyCode() {
-  if (navigator.clipboard) navigator.clipboard.writeText('#' + S.code).catch(() => {});
-  toast('내 친구 코드 #' + S.code + ' 복사!');
-}
-function addFriend() {
-  let v = $('addCode').value.trim().replace(/^#/, '');
-  if (!v) return toast('코드를 입력해 주세요');
-  if (v === S.code) return toast('내 코드예요!');
-  if (S.friends.some(f => f.id === v)) return toast('이미 단짝이에요!');
-  const d = DEMO.find(x => x.id === v);
-  S.friends.unshift({ id: v, n: d ? d.n : '단짝_' + v, st: d ? d.st : 'online', av: d ? d.av : '🐣', m: d ? d.m : '뽀글뽀글' });
-  S.candy += 5; $('addCode').value = '';
-  saveState(S); renderAll(); toast('단짝 추가 완료! 별사탕 +5');
-}
-
-const Y2K = { '안': 'ㅇr', '아': 'ㅇr', '어': 'ㅇㅓ', '이': 'ㅇl', '오': 'ㅇㅗ', '우': 'ㅇㅜ', '니': 'zl', '하': 'ㅎr', '세': 'ㅅㅔ', '요': 'ㅇㅛ' };
-function convText() {
-  const v = $('convIn').value;
-  const out = [...v].map(c => Y2K[c] || c).join('').trim();
-  $('convOut').textContent = out ? `☆★ ${out} ★☆ ٩(ˊᗜˋ*)و` : '☆★ ★☆ ٩(ˊᗜˋ*)و';
-}
-function copyConv() {
-  if (navigator.clipboard) navigator.clipboard.writeText($('convOut').textContent).catch(() => {});
-  toast('복사했어요!');
-}
-function likePost(i) {
-  const p = S.posts[i]; if (p.like) return toast('이미 별사탕을 줬어요!');
-  p.like = 1; p.l++; S.candy += 2; saveState(S); renderAll(); toast('별사탕 보냈어요! +2');
-}
-
-/* 버디버디 쪽지함 */
-function openNoteBox(dir) {
-  $('noteOv').classList.add('show');
-  $('noteListBox').hidden = false;
-  $('noteComposeBox').hidden = true;
-  $('ntabIn').className = 'btn sm ' + (dir === 'in' ? 'pink' : '');
-  $('ntabOut').className = 'btn sm ' + (dir === 'out' ? 'pink' : '');
-  $('ntabNew').className = 'btn sm';
-  const list = S.notes.filter(n => n.dir === dir);
-  $('noteListBox').innerHTML = list.map(n => `
-    <div class="note ${dir === 'in' && !n.read ? 'unread' : ''}" onclick="readNote(${n.id})">
-      <div class="hd">
-        <span>${dir === 'in' ? '보낸 이: ' : '받는 이: '}${n.who}</span>
-        <span class="tiny">${n.time}${dir === 'in' && !n.read ? ' · 새 쪽지' : ''}</span>
-      </div>
-      <div class="tx">${n.text}</div>
-    </div>`).join('') || '<div class="tiny" style="padding:16px;text-align:center">쪽지가 없어요.</div>';
-}
-function readNote(id) {
-  const n = S.notes.find(x => x.id === id);
-  if (!n) return;
-  n.read = true;
-  saveState(S);
-  renderAll();
-  openNoteCompose(n.code);
-}
-function openNoteCompose(code) {
-  $('noteOv').classList.add('show');
-  $('noteListBox').hidden = true;
-  $('noteComposeBox').hidden = false;
-  $('ntabIn').className = 'btn sm';
-  $('ntabOut').className = 'btn sm';
-  $('ntabNew').className = 'btn sm pink';
-  $('noteTo').innerHTML = S.friends.map(f => `<option value="${f.id}">${f.n} (#${f.id})</option>`).join('');
-  if (code && S.friends.some(f => f.id === code)) $('noteTo').value = code;
-  $('noteText').value = '';
-}
-function sendNote() {
-  const txt = $('noteText').value.trim();
-  if (!txt) return toast('쪽지 내용을 입력해 주세요');
-  const id = $('noteTo').value;
-  const f = S.friends.find(x => x.id === id) || S.friends[0];
-  S.notes.unshift({ id: Date.now(), dir: 'out', who: f.n, code: f.id, time: '방금', text: txt, read: true });
-  saveState(S);
-  renderAll();
-  toast(`${f.n}님께 쪽지를 보냈어요!`);
-  openNoteBox('out');
-}
-
-/* 내 정보 / 프사 */
-function openProfileModal() {
-  $('nickIn').value = S.nick;
-  $('statusIn').value = S.status;
-  $('previewAvatar').src = avatarSrc(S);
-  $('profileOv').classList.add('show');
-}
-function uploadAvatar(ev) {
-  const file = ev.target.files && ev.target.files[0];
-  if (!file) return;
-  const r = new FileReader();
-  r.onload = () => {
-    S.customAvatar = r.result;
-    saveState(S);
-    renderAll();
-    toast('내 프사로 바꿨어요!');
-  };
-  r.readAsDataURL(file);
-}
-function resetAvatar() {
-  S.customAvatar = '';
-  saveState(S);
-  renderAll();
-  toast('기본 픽셀 얼굴로 되돌렸어요!');
-}
-function saveProfile() {
-  const n = $('nickIn').value.trim();
-  if (!n) return toast('닉네임을 입력해 주세요');
-  S.nick = n;
-  S.status = $('statusIn').value.trim() || '상태메시지 없음';
-  saveState(S);
-  renderAll();
-  closeOv('profileOv');
-  toast('저장했어요!');
-}
-function closeOv(id) { $(id).classList.remove('show'); }
-
 
 const CAT_LABEL = {
   free: '자유',
@@ -823,127 +715,355 @@ const CAT_LABEL = {
 };
 
 let curCat = 'all';
-const BOARD_POSTS = [
-  { id: 101, cat: 'promo', pin: true, title: '[고정] 똥 먹고 길어지는 병맛 게임 먹고싸고 오픈', who: '하늘하늘', time: '방금', likes: 32, like: 0 },
-  { id: 201, cat: 'ai_pickle', pin: false, title: '피클한테 게임 만들고 스토어 업데이트까지 통째로 시킨 후기', who: '하늘하늘', time: '3분 전', likes: 29, like: 0 },
-  { id: 202, cat: 'ai_claude', pin: false, title: 'Claude로 긴 글 깔끔하게 다듬을 때 이 한 줄 꼭 넣어 봐', who: 'sky_blue_00', time: '8분 전', likes: 21, like: 0 },
-  { id: 203, cat: 'ai_gpt', pin: false, title: 'ChatGPT 이미지 얼굴 안 바뀌게 의상만 갈아입히는 법', who: '별사탕요정', time: '14분 전', likes: 34, like: 0 },
-  { id: 204, cat: 'ai_gemini', pin: false, title: 'Gemini 긴 자료 요약 진짜 빠르네! 회의록 정리 꿀팁', who: '민지 minji_★', time: '22분 전', likes: 16, like: 0 },
-  { id: 103, cat: 'qna', pin: false, title: '[Q&A] 프사 등록하면 학생증 사진도 같이 바뀌나요?', who: '별이 byeol_2', time: '28분 전', likes: 18, like: 0 },
-  { id: 205, cat: 'ai_grok', pin: false, title: 'Grok으로 실시간 반응 훑고 글감 잡는 루틴 공유', who: '현우 h_woo', time: '35분 전', likes: 13, like: 0 },
-  { id: 206, cat: 'ai_pplx', pin: false, title: 'Perplexity로 출처 달린 최신 자료 찾는 질문법', who: '유진 yujin_★', time: '42분 전', likes: 19, like: 0 },
-  { id: 207, cat: 'ai_mj', pin: false, title: 'Midjourney 픽셀 감성 캐릭터 뽑는 분위기 조합', who: '별사탕요정', time: '1시간 전', likes: 27, like: 0 },
-  { id: 208, cat: 'ai_suno', pin: false, title: 'Suno로 병맛 오락실 감성 배경음 뽑아 봤어 ㅋㅋ', who: '은지', time: '1시간 전', likes: 22, like: 0 },
-  { id: 209, cat: 'ai_cursor', pin: false, title: 'Cursor로 미니게임 10분 만에 고친 후기', who: 'sky_blue_00', time: '2시간 전', likes: 15, like: 0 },
-  { id: 107, cat: 'qna', pin: false, title: '[Q&A] 추천 많이 받으면 별사탕 얼마나 쌓이나요?', who: '현우 h_woo', time: '3시간 전', likes: 26, like: 0 },
-  { id: 109, cat: 'free', pin: false, title: '자유게시판 열렸다! 오늘 하루 어땠어 다들', who: '별이 byeol_2', time: '3시간 전', likes: 14, like: 0 },
-  { id: 102, cat: 'daily', pin: false, title: '오늘 픽셀룸 옷 갈아입혔는데 루돌프 완전 찰떡임', who: '유진 yujin_★', time: '4시간 전', likes: 19, like: 0 },
-  { id: 104, cat: 'tip', pin: false, title: 'AI 비서한테 말할 때 한 줄로 시키는 꿀팁 정리', who: 'sky_blue_00', time: '5시간 전', likes: 24, like: 0 }
-];
+let curPostId = null;
+let authMode = 'join';
+let authGender = 'f';
 
-const PROMPTS = [
-  {
-    title: '픽셀 캐릭터 얼굴 고정 · 의상만 변경',
-    who: '별사탕요정',
-    likes: 41,
-    body: '첨부한 픽셀 캐릭터의 얼굴, 눈매, 머리 모양, 비율은 그대로 유지하고 의상만 [원하는 의상]으로 바꿔 줘. 배경은 깔끔한 흰색, 발끝까지 전신으로.'
-  },
-  {
-    title: 'Y2K 감성 홍보글 3줄 요약',
-    who: 'sky_blue_00',
-    likes: 18,
-    body: '아래 내용을 2000년대 미니홈피 감성으로 3줄로 줄여 줘. 과장 없이 친구한테 추천하듯 친근하게, 핵심 링크는 마지막 줄에.'
-  },
-  {
-    title: 'AI 비서에게 깔끔하게 일 시키기 틀',
-    who: '하늘하늘',
-    likes: 27,
-    body: '목표: [원하는 결과]\n조건: [말투/크기/금지사항]\n형식: [표/복붙용/이미지]\n바로 실행하고 완성되면 결과만 짧게 알려 줘.'
+function openOv(id){ $(id).classList.add('show'); }
+function closeOv(id){ $(id).classList.remove('show'); }
+function myName(){ return S.loggedIn ? S.nick : '게스트'; }
+function esc(str){ return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function renderAll(){
+  const av = avatarSrc(S);
+  const ch = charSrc(S);
+  if ($('sideAvatar')) $('sideAvatar').src = av;
+  if ($('roomAvatar')) $('roomAvatar').src = av;
+  if ($('cardAvatar')) $('cardAvatar').src = av;
+  if ($('previewAvatar')) $('previewAvatar').src = av;
+  if ($('roomChar')) $('roomChar').src = ch;
+
+  if ($('sideNick')) $('sideNick').textContent = S.loggedIn ? S.nick : '로그인 필요';
+  if ($('roomNick')) $('roomNick').textContent = S.loggedIn ? S.nick : '내 픽셀룸';
+  if ($('cardNick')) $('cardNick').textContent = S.loggedIn ? S.nick : '손님';
+  if ($('urlbar')) $('urlbar').textContent = 'pixelroom.app/@' + (S.loggedIn ? S.nick : 'guest');
+  if ($('sideStatus')) $('sideStatus').textContent = S.status;
+  if ($('sideCode')) $('sideCode').textContent = '내 코드 #' + S.code;
+  if ($('idCode')) $('idCode').textContent = '코드 #' + S.code;
+  if ($('candyNum')) $('candyNum').textContent = S.candy;
+  if ($('authSideBtn')) $('authSideBtn').textContent = S.loggedIn ? '계정' : '가입·로그인';
+
+  if ($('genderFBtn')) $('genderFBtn').className = 'btn sm ' + (S.gender === 'f' ? 'pink' : '');
+  if ($('genderMBtn')) $('genderMBtn').className = 'btn sm ' + (S.gender === 'm' ? 'pink' : '');
+  if ($('outfitRow')) $('outfitRow').style.display = (S.gender === 'f') ? 'flex' : 'none';
+  if ($('outfitBasicBtn')) $('outfitBasicBtn').className = 'btn sm ' + (S.outfit === 'basic' ? 'pink' : '');
+  if ($('outfitXmasBtn')) $('outfitXmasBtn').className = 'btn sm ' + (S.outfit === 'xmas' ? 'pink' : '');
+  if ($('roomBadge')) {
+    $('roomBadge').textContent = S.gender === 'm'
+      ? '내 아지트 · 남자 기본 올블랙'
+      : ('내 아지트 · ' + (S.outfit === 'xmas' ? '여자 루돌프 옷' : '여자 기본 올블랙'));
   }
-];
 
-function setCat(cat) {
+  renderUnread();
+  renderFriends();
+  renderOne();
+  renderGuest();
+  renderBoard();
+}
+
+function renderUnread(){
+  const unread = (S.notes || []).filter(n => n.dir === 'in' && !n.read).length;
+  const el = $('unreadBadge');
+  if (el){ el.textContent = unread; el.hidden = unread === 0; }
+}
+
+function renderFriends(){
+  const fl = $('friendList');
+  if (!fl) return;
+  if ($('friendCount')) $('friendCount').textContent = `${S.friends.length}`;
+  if (!S.friends.length){
+    fl.innerHTML = '<div class="tiny" style="padding:14px 6px;text-align:center">아직 등록된 단짝이 없어요.<br>친구 코드를 입력해 추가해 보세요!</div>';
+    return;
+  }
+  fl.innerHTML = S.friends.map(f => `
+    <div class="fr">
+      <div class="fav">${f.av}</div>
+      <div class="fi">
+        <div class="fn">${esc(f.n)}</div>
+        <div class="fm">${esc(f.m)}</div>
+      </div>
+      <button class="btn sm" onclick="openNoteTo('${esc(f.n)}','${f.code}')">쪽지</button>
+    </div>`).join('');
+}
+
+function renderOne(){
+  const el = $('oneList');
+  if (!el) return;
+  if (!S.oneline.length){
+    el.innerHTML = '<div class="tiny" style="padding:10px;text-align:center">아직 한줄톡이 없어요.</div>';
+    return;
+  }
+  el.innerHTML = S.oneline.map(x => `<div class="lineitem"><b>${esc(x[0])}</b> ${esc(x[1])}</div>`).join('');
+}
+
+function renderGuest(){
+  const el = $('guestList');
+  if (!el) return;
+  if (!S.guestbook.length){
+    el.innerHTML = '<div class="tiny" style="padding:10px;text-align:center">아직 남겨진 발자국이 없어요.</div>';
+    return;
+  }
+  el.innerHTML = S.guestbook.map(x => `<div class="lineitem"><b>${esc(x[0])}</b> ${esc(x[1])}</div>`).join('');
+}
+
+function switchView(v){ return go(v); }
+function go(v){
+  document.querySelectorAll('.navbtn').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+  $('view-room').hidden = v !== 'room';
+  $('view-plaza').hidden = v !== 'plaza';
+  const addr = { room: 'room.pixelroom.app', plaza: 'plaza.pixelroom.app' };
+  if ($('addrTxt')) $('addrTxt').textContent = addr[v] || 'pixelroom.app';
+  if (v === 'plaza') renderBoard();
+}
+
+function setGender(g){
+  S.gender = g; saveState(S); renderAll();
+  toast(g === 'm' ? '남자 캐릭터로 바꿨어요!' : '여자 캐릭터로 바꿨어요!');
+}
+function setOutfit(kind){
+  S.gender = 'f'; S.outfit = kind; saveState(S); renderAll();
+  toast(kind === 'xmas' ? '루돌프 옷 갈아입었어요!' : '기본 올블랙으로 바꿨어요!');
+}
+function addOne(){
+  const v = $('oneIn').value.trim(); if (!v) return;
+  if (!S.loggedIn){ openAuth(); toast('먼저 아이디를 만들어 주세요!'); return; }
+  S.oneline.unshift([myName(), v]); $('oneIn').value = ''; saveState(S); renderOne();
+}
+function addGuest(){
+  const v = $('guestIn').value.trim(); if (!v) return;
+  if (!S.loggedIn){ openAuth(); toast('먼저 아이디를 만들어 주세요!'); return; }
+  S.guestbook.unshift([myName(), v]); $('guestIn').value = ''; saveState(S); renderGuest();
+}
+function copyCode(){
+  if (!S.loggedIn){ openAuth(); toast('가입하면 내 코드가 생겨요!'); return; }
+  if (navigator.clipboard) navigator.clipboard.writeText('#' + S.code).catch(() => {});
+  toast('내 코드 #' + S.code + ' 복사했어요!');
+}
+function addFriend(){
+  const raw = ($('friendCodeIn').value || '').replace('#', '').trim();
+  if (!raw){ toast('친구 코드를 입력해 주세요!'); return; }
+  if (!S.loggedIn){ openAuth(); return; }
+  if (S.friends.some(f => f.code === raw)){ toast('이미 추가된 단짝이에요.'); return; }
+  S.friends.push({ n: '친구 #' + raw, code: raw, av: '😊', m: '방금 단짝 추가됨' });
+  $('friendCodeIn').value = ''; saveState(S); renderFriends(); toast('단짝 추가 완료!');
+}
+
+/* ---------- Auth (ID + PW ONLY) ---------- */
+function openAuth(){ setAuthTab(S.loggedIn ? 'login' : 'join'); openOv('authOv'); }
+function setAuthTab(mode){
+  authMode = mode;
+  $('tabJoin').className = 'btn sm ' + (mode === 'join' ? 'pink' : '');
+  $('tabLogin').className = 'btn sm ' + (mode === 'login' ? 'pink' : '');
+  $('joinExtra').style.display = (mode === 'join') ? 'block' : 'none';
+  $('authSubmitBtn').textContent = (mode === 'join') ? '가입하고 시작하기' : '로그인하기';
+}
+function pickAuthGender(g){
+  authGender = g;
+  $('gPickF').classList.toggle('on', g === 'f');
+  $('gPickM').classList.toggle('on', g === 'm');
+}
+function submitAuth(){
+  const id = $('authId').value.trim();
+  const pw = $('authPw').value;
+  if (id.length < 2){ toast('아이디는 2자 이상 입력해 주세요.'); return; }
+  if (pw.length < 4){ toast('비밀번호는 4자 이상 입력해 주세요.'); return; }
+  S.users = S.users || [];
+  if (authMode === 'join'){
+    if (S.users.some(u => u.id === id)){ toast('이미 있는 아이디예요. 로그인 탭으로 가 주세요!'); return; }
+    const nick = $('authNick').value.trim() || id;
+    const code = String(1000 + Math.floor(Math.random() * 9000));
+    S.users.push({ id, pw, nick, gender: authGender, code });
+    S.loggedIn = true; S.userId = id; S.nick = nick; S.gender = authGender; S.code = code;
+    saveState(S); renderAll(); closeOv('authOv');
+    toast(`${nick}님 환영해요! (개인정보 0개)`);
+  } else {
+    const u = S.users.find(x => x.id === id && x.pw === pw);
+    if (!u){ toast('아이디 또는 비밀번호가 맞지 않아요.'); return; }
+    S.loggedIn = true; S.userId = u.id; S.nick = u.nick; S.gender = u.gender; S.code = u.code;
+    saveState(S); renderAll(); closeOv('authOv');
+    toast(`${u.nick}님 어서 오세요!`);
+  }
+}
+
+/* ---------- Notes ---------- */
+function openNotes(tab){ switchNoteTab(tab || 'in'); openOv('noteOv'); }
+function openNoteTo(name, code){
+  if (!S.loggedIn){ openAuth(); return; }
+  openNotes('write');
+  $('noteTo').value = name + (code ? ' #' + code : '');
+}
+function switchNoteTab(tab){
+  $('ntIn').className = 'btn sm ' + (tab === 'in' ? 'pink' : '');
+  $('ntOut').className = 'btn sm ' + (tab === 'out' ? 'pink' : '');
+  $('ntWrite').className = 'btn sm ' + (tab === 'write' ? 'pink' : '');
+  $('noteListWrap').hidden = tab === 'write';
+  $('noteWriteWrap').hidden = tab !== 'write';
+  if (tab !== 'write'){
+    const arr = (S.notes || []).filter(n => n.dir === tab);
+    if (tab === 'in'){ arr.forEach(n => n.read = true); saveState(S); renderUnread(); }
+    $('noteList').innerHTML = arr.map(n => `
+      <div class="lineitem"><b>${esc(n.who)}</b> <span class="tiny">${n.time}</span><div>${esc(n.text)}</div></div>
+    `).join('') || '<div class="tiny" style="padding:18px;text-align:center">아직 쪽지가 없어요.</div>';
+  }
+}
+function sendNote(){
+  if (!S.loggedIn){ openAuth(); return; }
+  const to = $('noteTo').value.trim();
+  const text = $('noteTxt').value.trim();
+  if (!to || !text){ toast('받는 사람과 내용을 입력해 주세요.'); return; }
+  S.notes.unshift({ id: Date.now(), dir: 'out', who: to, time: '방금', text, read: true });
+  $('noteTxt').value = ''; saveState(S); switchNoteTab('out'); toast('쪽지를 보냈어요!');
+}
+
+/* ---------- Profile photo ---------- */
+function openPf(){ openOv('pfOv'); }
+function onPfFile(e){
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { S.customAvatar = r.result; saveState(S); renderAll(); toast('프사를 등록했어요!'); };
+  r.readAsDataURL(f);
+}
+function resetPf(){ S.customAvatar = ''; saveState(S); renderAll(); toast('기본 픽셀 얼굴로 돌렸어요!'); }
+
+/* ---------- Board ---------- */
+function setCat(cat){
   curCat = cat;
   document.querySelectorAll('#catBar .catbtn, #aiCatBar .catbtn').forEach(b => b.classList.toggle('on', b.dataset.cat === cat));
   renderBoard();
 }
-
-function renderBoard() {
+function renderBoard(){
   const isPrompt = curCat === 'prompt';
   const isQna = curCat === 'qna';
-  $('qnaBanner').hidden = !isQna;
-  $('boardWrap').hidden = isPrompt;
-  $('aiWrap').hidden = true;
-  $('promptWrap').hidden = !isPrompt;
+  if ($('qnaBanner')) $('qnaBanner').hidden = !isQna;
+  if ($('boardWrap')) $('boardWrap').hidden = isPrompt;
+  if ($('aiWrap')) $('aiWrap').hidden = true;
+  if ($('promptWrap')) $('promptWrap').hidden = !isPrompt;
 
-  if (isPrompt) {
-    $('promptList').innerHTML = PROMPTS.map((pr, i) => `
+  if (isPrompt){
+    const arr = S.prompts || [];
+    $('promptList').innerHTML = arr.map((pr, i) => `
       <div class="prompt-box">
         <div class="phd">
-          <span style="font-family:'Jua';font-size:15px;color:#1b5c66">${pr.title} <span class="tiny">· ${pr.who}</span></span>
+          <span style="font-family:'Jua';font-size:15px;color:#1b5c66">${esc(pr.title)} <span class="tiny">· ${esc(pr.who)}</span></span>
           <button class="btn sm" onclick="copyPrompt(${i})">복사</button>
         </div>
-        <pre>${pr.body}</pre>
-      </div>`).join('');
+        <pre>${esc(pr.body)}</pre>
+      </div>`).join('') || '<div class="tiny" style="padding:26px;text-align:center">아직 공유된 프롬프트가 없어요.<br>오른쪽 위 <b>글쓰기</b> 버튼으로 첫 프롬프트를 올려 보세요!</div>';
     return;
   }
 
-  const list = curCat === 'all' ? BOARD_POSTS : BOARD_POSTS.filter(x => x.cat === curCat);
+  const all = S.boardPosts || [];
+  const list = curCat === 'all' ? all : all.filter(x => x.cat === curCat);
   $('boardBody').innerHTML = list.map(p => {
     const cls = p.cat.startsWith('ai_') ? 'ai' : p.cat;
+    const cCount = (p.comments || []).length;
     return `
-    <div class="board-row ${p.pin ? 'pin' : ''}">
+    <div class="board-row" style="cursor:pointer" onclick="openPost(${p.id})">
       <span class="ctag ${cls}">${CAT_LABEL[p.cat] || '기타'}</span>
-      <span class="board-title">${p.pin ? '📌 ' : ''}${p.title}</span>
-      <span class="board-meta hide-m">${p.who}</span>
+      <span class="board-title">${esc(p.title)}${cCount ? ` <span style="color:#d85c94;font-size:12px">[${cCount}]</span>` : ''}</span>
+      <span class="board-meta hide-m">${esc(p.who)}</span>
       <span class="board-meta hide-m">${p.time}</span>
-      <span style="text-align:center">
+      <span style="text-align:center" onclick="event.stopPropagation()">
         <button class="btn sm ${p.like ? 'pink' : ''}" onclick="likeBoard(${p.id})">💖 ${p.likes}</button>
       </span>
     </div>`;
-  }).join('') || '<div class="tiny" style="padding:18px;text-align:center">아직 이 카테고리에 글이 없어요.</div>';
+  }).join('') || '<div class="tiny" style="padding:28px;text-align:center">아직 등록된 글이 없어요.<br>오른쪽 위 <b>글쓰기</b> 버튼으로 첫 글을 남겨 보세요!</div>';
 }
 
-function likeBoard(id) {
-  const p = BOARD_POSTS.find(x => x.id === id);
-  if (!p) return;
-  if (p.like) return toast('이미 추천했어요!');
-  p.like = 1; p.likes++; S.candy += 2; saveState(S); renderAll(); toast('별사탕 +2 적립!');
+function openWrite(){
+  if (!S.loggedIn){ openAuth(); toast('글 쓰기 전에 아이디부터 만들어 주세요!'); return; }
+  $('wCat').value = (curCat !== 'all' && curCat !== 'prompt') ? curCat : (curCat === 'prompt' ? 'prompt' : 'free');
+  $('wTitle').value = ''; $('wBody').value = '';
+  openOv('writeOv');
 }
-
-function copyPrompt(i) {
-  const txt = PROMPTS[i].body;
-  if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
-  toast('프롬프트 복사 완료!');
-}
-
-function openWriteModal() {
-  $('postTitle').value = '';
-  $('postContent').value = '';
-  $('writeOv').classList.add('show');
-}
-
-function submitPost() {
-  const cat = $('postCat').value;
-  const title = $('postTitle').value.trim();
-  const body = $('postContent').value.trim();
-  if (!title) return toast('제목을 입력해 주세요');
-  if (cat === 'prompt') {
-    PROMPTS.unshift({ title, who: S.nick, likes: 1, body: body || title });
-    setCat('prompt');
+function applyY2K(target){
+  if (target === 'title'){
+    const v = $('wTitle').value.trim(); if (!v){ toast('먼저 제목을 적어 주세요.'); return; }
+    $('wTitle').value = y2kConvert(v);
   } else {
-    BOARD_POSTS.unshift({ id: Date.now(), cat, pin: false, title, who: S.nick, time: '방금', likes: 0, like: 0 });
-    setCat(cat);
+    const v = $('wBody').value.trim(); if (!v){ toast('먼저 내용을 적어 주세요.'); return; }
+    $('wBody').value = y2kConvert(v);
   }
-  S.candy += 3;
-  saveState(S);
-  renderAll();
-  closeOv('writeOv');
-  toast('글을 올렸어요! 별사탕 +3');
+  toast('Y2K 감성으로 바꿨어요!');
 }
+function submitPost(){
+  if (!S.loggedIn){ openAuth(); return; }
+  const cat = $('wCat').value;
+  const title = $('wTitle').value.trim();
+  const body = $('wBody').value.trim();
+  if (!title){ toast('제목을 입력해 주세요.'); return; }
+  if (!body){ toast('내용을 입력해 주세요.'); return; }
+  if (cat === 'prompt'){
+    S.prompts = S.prompts || [];
+    S.prompts.unshift({ id: Date.now(), title, body, who: myName(), time: '방금', likes: 0, like: 0 });
+  } else {
+    S.boardPosts = S.boardPosts || [];
+    S.boardPosts.unshift({ id: Date.now(), cat, title, body, who: myName(), time: '방금', likes: 0, like: 0, comments: [] });
+  }
+  saveState(S); closeOv('writeOv'); setCat(cat); toast('게시글을 등록했어요!');
+}
+function likeBoard(id){
+  const p = (S.boardPosts || []).find(x => x.id === id); if (!p) return;
+  p.like = p.like ? 0 : 1; p.likes += p.like ? 1 : -1;
+  if (p.like && p.cat === 'qna'){ S.candy += 1; toast('Q&A 추천! 별사탕 +1'); }
+  saveState(S); renderBoard();
+  if ($('candyNum')) $('candyNum').textContent = S.candy;
+  if (curPostId === id && $('postOv').classList.contains('show')) renderPostDetail(p);
+}
+function openPost(id){
+  const p = (S.boardPosts || []).find(x => x.id === id); if (!p) return;
+  curPostId = id; renderPostDetail(p); openOv('postOv');
+}
+function renderPostDetail(p){
+  const cls = p.cat.startsWith('ai_') ? 'ai' : p.cat;
+  $('pdHeader').textContent = (CAT_LABEL[p.cat] || '게시판') + ' 글 보기';
+  $('pdCat').className = 'ctag ' + cls;
+  $('pdCat').textContent = CAT_LABEL[p.cat] || '기타';
+  $('pdWho').textContent = p.who; $('pdTime').textContent = p.time;
+  $('pdTitle').textContent = p.title; $('pdBody').textContent = p.body;
+  $('pdLikeBtn').textContent = `💖 추천 ${p.likes}`;
+  const cmts = p.comments || [];
+  $('pdCmtCount').textContent = cmts.length;
+  $('pdCmtList').innerHTML = cmts.map(c => `
+    <div class="cmt-item"><span class="cw">${esc(c.who)}</span>${esc(c.text)}<span class="ct">${c.time}</span></div>
+  `).join('') || '<div class="tiny" style="padding:8px;text-align:center">첫 댓글을 남겨 보세요!</div>';
+}
+function likeOpenPost(){ if (curPostId != null) likeBoard(curPostId); }
+function addComment(){
+  if (!S.loggedIn){ openAuth(); return; }
+  const p = (S.boardPosts || []).find(x => x.id === curPostId);
+  const txt = $('pdCmtIn').value.trim(); if (!p || !txt) return;
+  p.comments = p.comments || [];
+  p.comments.push({ who: myName(), text: txt, time: '방금' });
+  $('pdCmtIn').value = ''; saveState(S); renderPostDetail(p); renderBoard();
+}
+function copyPrompt(i){
+  const pr = (S.prompts || [])[i]; if (!pr) return;
+  if (navigator.clipboard) navigator.clipboard.writeText(pr.body).catch(() => {});
+  toast('프롬프트를 복사했어요!');
+}
+
+
+function addOneline(){ return addOne(); }
+function openNoteBox(tab){ return openNotes(tab || 'in'); }
+function openNoteCompose(name, code){ return openNoteTo(name || '', code || ''); }
+function openProfileModal(){ return openPf(); }
+function resetAvatar(){ return resetPf(); }
+function uploadAvatar(e){ return onPfFile(e); }
+function saveProfile(){
+  const n = ($('pfNick') ? $('pfNick').value.trim() : '');
+  const st = ($('pfStatus') ? $('pfStatus').value.trim() : '');
+  if (n) S.nick = n;
+  if (st) S.status = st;
+  saveState(S); renderAll(); closeOv('pfOv');
+  toast('프로필을 저장했어요!');
+}
+function visitRandom(){
+  toast('아직 다른 회원 픽셀룸이 없어요. 가입이 쌓이면 놀러가기가 열려요!');
+}
+function copyConv(){}
 
 renderAll();
-convText();
 </script>
 </body>
 </html>
