@@ -1369,8 +1369,8 @@ function renderEditModal(){
     const hl = HAIR_STYLES.find(x => x.key === S.hair);
     const avName = hl ? hl.label : (S.isChairman ? CHAIRMAN_AVATAR.label : '기본 캐릭터');
     pv.src = av.full;
-    const bgKey = S.isChairman ? 'chairman' : (S.roomBg || 'sky');
-    const bgObj = ROOM_BGS.find(r => r.key === bgKey) || ROOM_BGS[0];
+    const bgKey2 = S.roomBg || (S.isChairman ? 'chairman' : 'sky');
+    const bgObj = ROOM_BGS.find(r => r.key === bgKey2) || ROOM_BGS[0];
     if (pvs) pvs.style.backgroundImage = `url('${bgObj.img}')`;
     if (pvn) pvn.textContent = avName + ' · ' + bgObj.label;
   }
@@ -1385,7 +1385,7 @@ function renderEditModal(){
   if (rg){
     rg.innerHTML = ROOM_BGS.filter(r => !r.vipOnly || S.isChairman).map(r => {
       if (r.vipOnly && !S.isChairman) return '';
-      return `<button class="btn sm ${((S.isChairman ? 'chairman' : (S.roomBg||'sky'))===r.key ? 'pink':'')}" onclick="pickRoomBg('${r.key}')">${r.label}</button>`;
+      return `<button class="btn sm ${((S.roomBg || (S.isChairman ? 'chairman' : 'sky'))===r.key ? 'pink':'')}" onclick="pickRoomBg('${r.key}')">${r.label}</button>`;
     }).join('');
   }
   const sl = $('shopItemList');
@@ -1525,7 +1525,7 @@ function applyRoomVisuals(){
   const stage = document.querySelector('.room-stage');
   const charImg = $('roomChar');
   if (stage){
-    const bgKey = S.isChairman ? 'chairman' : (S.roomBg || 'sky');
+    const bgKey = S.roomBg || (S.isChairman ? 'chairman' : 'sky');
     const bgObj = ROOM_BGS.find(r => r.key === bgKey) || ROOM_BGS[0];
     stage.style.backgroundImage = `url('${bgObj.img}')`;
     stage.style.backgroundSize = 'cover';
