@@ -1484,11 +1484,12 @@ function copyConv(){}
 
 
 function renderIdCard(){
-  if (!$('cardBox')) return;
+  const box = $('idCardEl');
+  if (!box) return;
   const info = getCardRank(S);
+  if ($('idBoxTitle')) $('idBoxTitle').textContent = S.isChairman ? '👑 내 회장증 (운영자 · VIP)' : `🪪 내 ${info.cur.card} (${info.cur.label})`;
   const { cur, next, pct } = info;
-  const box = $('cardBox');
-  const isDark = ['lead','exec','ceo'].includes(cur.key);
+    const isDark = ['lead','exec','ceo'].includes(cur.key);
   const isGold = cur.key === 'chair';
   const showChip = ['worker','lead','exec','ceo','chair'].includes(cur.key);
 
