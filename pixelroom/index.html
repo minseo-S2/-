@@ -819,7 +819,7 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
     <div class="hdr"><span>👑 관리자 모드 · 게시판 관리</span><button class="win-x" onclick="closeOv('adminOv')">×</button></div>
     <div class="body modal-b" style="display:flex;flex-direction:column;gap:10px">
       <div class="tiny" style="background:#fff8e6;border:1px solid #e5a93c;border-radius:8px;padding:7px 9px;color:#7a4d00;line-height:1.45">
-        회장님 계정 전용이야! 게시판 <b>순서(▲/▼)</b>, <b>표시/숨김</b>, <b>글쓰기·댓글 권한</b>을 바로 바꿀 수 있어.<br>
+        회장님 계정 전용이야! <b>⠿ 손잡이를 드래그</b>해서 게시판 순서를 바꾸고, <b>표시/숨김</b>·<b>글쓰기·댓글 권한</b>을 바로 조절할 수 있어.<br>
         <span style="opacity:.8">※ 서버 DB 연동 전까지는 현재 기기(브라우저)에 저장돼.</span>
       </div>
       <div>
@@ -1517,28 +1517,92 @@ function renderAdminModal(){
       const wOnly = !!cfg.writeChairOnly[k];
       const rOnly = !!cfg.replyChairOnly[k];
       return `
-      <div style="display:flex;align-items:center;gap:4px;padding:5px 6px;border:1px solid #d7e4f2;border-radius:8px;background:${hidden?'#f3f4f6':'#ffffff'};flex-wrap:wrap">
-        <span style="font-family:'Jua';font-size:12px;color:#2c4d6c;min-width:96px;flex:1;opacity:${hidden?0.5:1}">${CAT_LABEL[k]||k}</span>
-        <button class="btn sm" style="padding:2px 6px" ${i===0?'disabled':''} onclick="moveAdminCat('cat',${i},-1)">▲</button>
-        <button class="btn sm" style="padding:2px 6px" ${i===cfg.catOrder.length-1?'disabled':''} onclick="moveAdminCat('cat',${i},1)">▼</button>
+      <div class="adm-row" data-kind="cat" data-idx="${i}" style="display:flex;align-items:center;gap:4px;padding:6px 7px;border:1px solid #d7e4f2;border-radius:8px;background:${hidden?'#f3f4f6':'#ffffff'};flex-wrap:wrap;touch-action:none;transition:transform .12s,box-shadow .12s">
+        <span class="adm-handle" style="cursor:grab;user-select:none;font-size:15px;line-height:1;padding:2px 4px;color:#6e8aa6;touch-action:none" title="드래그해서 순서 변경">⠿</span>
+        <span style="font-family:'Jua';font-size:12px;color:#2c4d6c;min-width:86px;flex:1;opacity:${hidden?0.5:1}">${CAT_LABEL[k]||k}</span>
         <button class="btn sm ${hidden?'':'pink'}" style="padding:2px 6px;font-size:10px" onclick="toggleAdminHide('${k}')">${hidden?'숨김':'표시'}</button>
         <button class="btn sm ${wOnly?'pink':''}" style="padding:2px 6px;font-size:10px" onclick="toggleAdminPerm('write','${k}')">글:${wOnly?'회장':'전체'}</button>
         <button class="btn sm ${rOnly?'pink':''}" style="padding:2px 6px;font-size:10px" onclick="toggleAdminPerm('reply','${k}')">답:${rOnly?'회장':'전체'}</button>
       </div>`;
     }).join('');
+    bindAdminDrag($('adminCatList'), 'cat');
   }
   if ($('adminAiList')){
     $('adminAiList').innerHTML = cfg.aiOrder.map((k, i) => {
       const hidden = !!cfg.hiddenCats[k];
       return `
-      <div style="display:flex;align-items:center;gap:4px;padding:5px 6px;border:1px solid #d7e4f2;border-radius:8px;background:${hidden?'#f3f4f6':'#ffffff'}">
+      <div class="adm-row" data-kind="ai" data-idx="${i}" style="display:flex;align-items:center;gap:4px;padding:6px 7px;border:1px solid #d7e4f2;border-radius:8px;background:${hidden?'#f3f4f6':'#ffffff'};touch-action:none;transition:transform .12s,box-shadow .12s">
+        <span class="adm-handle" style="cursor:grab;user-select:none;font-size:15px;line-height:1;padding:2px 4px;color:#6e8aa6;touch-action:none" title="드래그해서 순서 변경">⠿</span>
         <span style="font-family:'Jua';font-size:12px;color:#2c4d6c;flex:1;opacity:${hidden?0.5:1}">${CAT_LABEL[k]||k}</span>
-        <button class="btn sm" style="padding:2px 6px" ${i===0?'disabled':''} onclick="moveAdminCat('ai',${i},-1)">▲</button>
-        <button class="btn sm" style="padding:2px 6px" ${i===cfg.aiOrder.length-1?'disabled':''} onclick="moveAdminCat('ai',${i},1)">▼</button>
         <button class="btn sm ${hidden?'':'pink'}" style="padding:2px 6px;font-size:10px" onclick="toggleAdminHide('${k}')">${hidden?'숨김':'표시'}</button>
       </div>`;
     }).join('');
+    bindAdminDrag($('adminAiList'), 'ai');
   }
+}
+function bindAdminDrag(listEl, kind){
+  if (!listEl) return;
+  let dragEl = null, startIdx = -1, curIdx = -1, startY = 0;
+  listEl.querySelectorAll('.adm-handle').forEach(handle => {
+    handle.onpointerdown = e => {
+      if (!S.isChairman) return;
+      const row = handle.closest('.adm-row');
+      if (!row) return;
+      e.preventDefault();
+      handle.setPointerCapture(e.pointerId);
+      dragEl = row;
+      startIdx = parseInt(row.dataset.idx, 10);
+      curIdx = startIdx;
+      startY = e.clientY;
+      row.style.position = 'relative';
+      row.style.zIndex = '10';
+      row.style.boxShadow = '0 6px 16px rgba(40,80,140,.22)';
+      row.style.background = '#eef6ff';
+      handle.style.cursor = 'grabbing';
+    };
+    handle.onpointermove = e => {
+      if (!dragEl) return;
+      const dy = e.clientY - startY;
+      dragEl.style.transform = `translateY(${dy}px)`;
+      const rows = Array.from(listEl.querySelectorAll('.adm-row'));
+      const rect = dragEl.getBoundingClientRect();
+      const midY = rect.top + rect.height / 2;
+      let targetIdx = curIdx;
+      for (let i = 0; i < rows.length; i++){
+        if (rows[i] === dragEl) continue;
+        const r = rows[i].getBoundingClientRect();
+        if (midY > r.top && midY < r.bottom){
+          targetIdx = i;
+          break;
+        }
+      }
+      if (targetIdx !== curIdx){
+        const refRow = rows[targetIdx];
+        if (targetIdx > curIdx) listEl.insertBefore(dragEl, refRow.nextSibling);
+        else listEl.insertBefore(dragEl, refRow);
+        const cfg = ensureAdminCfg();
+        const arr = kind === 'ai' ? cfg.aiOrder : cfg.catOrder;
+        const [moved] = arr.splice(curIdx, 1);
+        arr.splice(targetIdx, 0, moved);
+        curIdx = targetIdx;
+        startY = e.clientY;
+        dragEl.style.transform = 'translateY(0px)';
+        Array.from(listEl.querySelectorAll('.adm-row')).forEach((r, idx) => r.dataset.idx = idx);
+        saveState(S); applyAdminConfig();
+      }
+    };
+    const finish = () => {
+      if (!dragEl) return;
+      dragEl.style.transform = '';
+      dragEl.style.position = '';
+      dragEl.style.zIndex = '';
+      dragEl.style.boxShadow = '';
+      dragEl = null;
+      renderAdminModal();
+    };
+    handle.onpointerup = finish;
+    handle.onpointercancel = finish;
+  });
 }
 function moveAdminCat(kind, idx, delta){
   if (!S.isChairman) return;
