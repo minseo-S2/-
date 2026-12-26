@@ -18,12 +18,14 @@ body{
     repeating-linear-gradient(0deg,rgba(255,255,255,.55) 0 28px,transparent 28px 56px),
     repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 28px,transparent 28px 56px),
     linear-gradient(#c9e7fc,#eaf6ff);
-  padding:14px;
+  padding:10px;min-height:100vh;box-sizing:border-box;
 }
 #app{
-  max-width:1240px;margin:0 auto;display:grid;
-  grid-template-columns:1fr 296px;gap:14px;align-items:start;
+  max-width:100%;min-height:calc(100vh - 20px);margin:0 auto;display:grid;
+  grid-template-columns:1fr 236px;gap:12px;align-items:stretch;
 }
+#main-win{display:flex;flex-direction:column;min-height:calc(100vh - 20px)}
+#main-win .mainbody{flex:1}
 /* 공통 윈도우 프레임 */
 .win{
   background:#fff;border:2.5px solid #5f8fb6;border-radius:12px;overflow:hidden;
@@ -164,7 +166,7 @@ body{
 .barcode{height:22px;margin-top:10px;background:repeating-linear-gradient(90deg,#3c2e58 0 2px,transparent 2px 4px,#3c2e58 4px 5px,transparent 5px 8px)}
 
 /* 오른쪽 세로 뽀글톡 사이드바 */
-#side-win{position:sticky;top:14px;min-height:708px;display:flex;flex-direction:column}
+#side-win{position:sticky;top:10px;height:calc(100vh - 20px);min-height:600px;display:flex;flex-direction:column}
 .side-me{padding:10px;background:#eef8ff;border-bottom:2px dashed #b4d4ec}
 .side-me .av{
   width:50px;height:58px;border-radius:12px;object-fit:contain;object-position:top center;border:2px solid #6f9cc0;background:#fff;flex:0 0 50px;
@@ -267,8 +269,9 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
 
 @media (max-width:920px){
   body{padding:8px}
-  #app{grid-template-columns:1fr}
-  #side-win{position:static;min-height:auto}
+  #app{grid-template-columns:1fr;min-height:auto}
+  #main-win{min-height:auto}
+  #side-win{position:static;height:auto;min-height:auto}
   .room-grid,.plaza-grid,.below-grid{grid-template-columns:1fr}
   .urlbar{display:none}
 }
@@ -865,7 +868,7 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
   </div>
 </div>
 
-<script src="common.js?v=15"></script>
+<script src="common.js?v=16"></script>
 <script>
 let S = loadState();
 if (S.loggedIn && S.isChairman && !S.chairCandy10k){ S.candy = 10000; S.chairCandy10k = true; saveState(S); }
@@ -916,6 +919,7 @@ function renderAll(){
   if ($('cardNick')) $('cardNick').innerHTML = S.loggedIn ? (esc(S.nick) + (S.isChairman ? '<span class="op-badge">운영자</span>' : '')) : '손님';
   if ($('urlbar')) $('urlbar').textContent = 'pixelroom.app/@' + (S.loggedIn ? S.nick : 'guest');
   if ($('sideStatus')) $('sideStatus').textContent = S.status;
+  if ($('roomStatus')) $('roomStatus').textContent = S.status;
   if ($('sideCode')) $('sideCode').textContent = '내 코드 #' + S.code;
   if ($('idCode')) $('idCode').textContent = '코드 #' + S.code;
   if ($('candyNum')) $('candyNum').textContent = S.candy;
@@ -927,9 +931,12 @@ function renderAll(){
   if ($('outfitBasicBtn')) $('outfitBasicBtn').className = 'btn sm ' + (S.outfit === 'basic' ? 'pink' : '');
   if ($('outfitXmasBtn')) $('outfitXmasBtn').className = 'btn sm ' + (S.outfit === 'xmas' ? 'pink' : '');
   if ($('roomBadge')) {
-    $('roomBadge').textContent = S.gender === 'm'
-      ? '내 아지트 · 남자 기본 올블랙'
-      : ('내 아지트 · ' + (S.outfit === 'xmas' ? '여자 루돌프 옷' : '여자 기본 올블랙'));
+    const bgKey = S.roomBg || (S.isChairman ? 'chairman' : 'sky');
+    const bgObj = (typeof ROOM_BGS !== 'undefined' && ROOM_BGS.find(r => r.key === bgKey)) || { label:'기본방' };
+    const avObj = (typeof curAvatarInfo === 'function') ? curAvatarInfo() : { label:'기본' };
+    $('roomBadge').textContent = S.isChairman
+      ? `👑 민서회장님 · ${bgObj.label.replace(/^[^가-힣A-Za-z]+/, '').trim()}`
+      : `내 아지트 · ${avObj.label}`;
   }
 
   renderUnread();
