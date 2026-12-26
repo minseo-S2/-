@@ -938,8 +938,10 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
       <div style="font-family:'Jua';font-size:19px;color:#27445e;line-height:1.35" id="pdTitle">제목</div>
       <div class="post-body-box" id="pdBody">내용</div>
       <div id="pdLinkWrap" style="text-align:center;margin-bottom:8px" hidden><a class="link-go-btn" id="pdLinkBtn" href="#" target="_blank" rel="noopener">🔗 해당 사이트 바로가기</a></div>
-      <div class="row" style="justify-content:center;margin-bottom:8px">
+      <div class="row" style="justify-content:center;gap:6px;margin-bottom:8px;flex-wrap:wrap">
         <button class="btn pink sm" id="pdLikeBtn" onclick="likeOpenPost()">💖 추천 0</button>
+        <button class="btn sm" id="pdEditBtn" hidden onclick="editOpenPost()">✏️ 수정</button>
+        <button class="btn sm" id="pdDelBtn" hidden style="background:#fff0f0;color:#b91c1c;border-color:#e5a5a5" onclick="deleteOpenPost()">🗑️ 삭제</button>
       </div>
       <div class="tiny" style="font-family:'Jua';font-size:13px;color:#3d5c78">💬 댓글 <span id="pdCmtCount">0</span></div>
       <div class="cmt-list" id="pdCmtList"></div>
@@ -1340,8 +1342,9 @@ function renderBoard(){
       <span class="board-title">${topBadge}${pfxTag ? `<span style="color:#8a5600;font-weight:700">${esc(pfxTag)}</span>` : ''}${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="color:inherit;text-decoration:none">🔗 ${esc(p.title)}</a>` : esc(p.title)}${cCount ? ` <span style="color:#d85c94;font-size:12px">[${cCount}]</span>` : ''}</span>
       <span class="board-meta hide-m">${esc(p.who)}</span>
       <span class="board-meta hide-m">${p.time}</span>
-      <span style="text-align:center" onclick="event.stopPropagation()">
+      <span style="text-align:center;display:inline-flex;align-items:center;gap:4px;justify-content:center" onclick="event.stopPropagation()">
         <button class="btn sm ${p.like ? 'pink' : ''}" onclick="likeBoard(${p.id})">💖 ${p.likes}</button>
+        ${(S.loggedIn && S.isChairman) ? `<button class="btn sm" style="padding:2px 6px;background:${confirmDelPostId===p.id?'#dc2626':'#fff0f0'};color:${confirmDelPostId===p.id?'#fff':'#b91c1c'};border-color:#e5a5a5" onclick="deleteBoardPost(${p.id})">${confirmDelPostId===p.id?'확인?':'삭제'}</button>` : ''}
       </span>
     </div>`;
   }).join('') || (curCat.startsWith('ai_')
@@ -1418,6 +1421,7 @@ function syncWriteAi(){
 }
 function openWrite(){
   if (!S.loggedIn){ openAuth(); toast('글 쓰기 전에 아이디부터 만들어 주세요!'); return; }
+  editingPostId = null;
   applyAdminConfig();
   const cfg = ensureAdminCfg();
   $('wCat').querySelectorAll('option').forEach(opt => {
@@ -1524,6 +1528,23 @@ function submitPost(){
     return { label: full.replace(/^https?:\/\//i, '').slice(0, 48), url: full };
   });
   const tk = todayKey();
+  const isEdit = (editingPostId != null);
+  const editTarget = isEdit ? (S.boardPosts || []).find(x => x.id === editingPostId) : null;
+  if (isEdit && editTarget){
+    if (editTarget.who !== myName()){ toast('본인이 쓴 글만 수정할 수 있어요!'); editingPostId = null; return; }
+    editTarget.cat = finalCat;
+    editTarget.ai = ai;
+    editTarget.ais = ais;
+    editTarget.title = title;
+    editTarget.body = body;
+    editTarget.links = links;
+    editTarget.edited = true;
+    editingPostId = null;
+    saveState(S); closeOv('writeOv'); renderBoard();
+    if ($('postOv').classList.contains('show') && curPostId === editTarget.id) renderPostDetail(editTarget);
+    toast('게시글을 수정했어요!');
+    return;
+  }
   if (!S.isChairman && allUrls.length > 0){
     if (!S.promoLinkLog || typeof S.promoLinkLog !== 'object') S.promoLinkLog = {};
     if (!Array.isArray(S.promoLinkLog[tk])) S.promoLinkLog[tk] = [];
@@ -1589,14 +1610,27 @@ function renderPostDetail(p){
     }
   }
   $('pdLikeBtn').textContent = `💖 추천 ${p.likes}`;
+  const isAuthor = S.loggedIn && p.who === myName();
+  const canDel = S.loggedIn && (S.isChairman || isAuthor);
+  if ($('pdEditBtn')) $('pdEditBtn').hidden = !isAuthor;
+  if ($('pdDelBtn')){
+    $('pdDelBtn').hidden = !canDel;
+    $('pdDelBtn').textContent = (confirmDelPostId === p.id) ? '삭제확인?' : '🗑️ 삭제';
+    $('pdDelBtn').style.background = (confirmDelPostId === p.id) ? '#dc2626' : '#fff0f0';
+    $('pdDelBtn').style.color = (confirmDelPostId === p.id) ? '#fff' : '#b91c1c';
+  }
   const cmts = p.comments || [];
   $('pdCmtCount').textContent = cmts.length;
-  $('pdCmtList').innerHTML = cmts.map((c, idx) => `
+  $('pdCmtList').innerHTML = cmts.map((c, idx) => {
+    const canDelCmt = S.loggedIn && (S.isChairman || c.who === myName());
+    const cDelConf = (confirmDelCmtKey === `${p.id}:${idx}`);
+    return `
     <div class="cmt-item" style="display:flex;justify-content:space-between;align-items:center;gap:6px">
       <div style="flex:1;min-width:0"><span class="cw">${esc(c.who)}</span>${esc(c.text)}<span class="ct">${c.time}</span></div>
       ${p.cat === 'qna' ? `<button class="btn sm ${c.like ? 'pink' : ''}" onclick="likeComment(${idx})">💖 ${c.likes || 0}</button>` : ''}
-    </div>
-  `).join('') || '<div class="tiny" style="padding:8px;text-align:center">첫 댓글을 남겨 보세요!</div>';
+      ${canDelCmt ? `<button class="btn sm" style="padding:2px 6px;font-size:10px;background:${cDelConf?'#dc2626':'#fff0f0'};color:${cDelConf?'#fff':'#b91c1c'};border-color:#e5a5a5" onclick="deleteComment(${idx})">${cDelConf?'확인?':'삭제'}</button>` : ''}
+    </div>`;
+  }).join('') || '<div class="tiny" style="padding:8px;text-align:center">첫 댓글을 남겨 보세요!</div>';
   const cfg = ensureAdminCfg();
   const cmtLocked = (!!cfg.replyChairOnly[p.cat] && !S.isChairman);
   if ($('pdCmtRow')) $('pdCmtRow').hidden = cmtLocked;
@@ -1604,6 +1638,85 @@ function renderPostDetail(p){
     $('pdCmtLockMsg').hidden = !cmtLocked;
     if (cmtLocked) $('pdCmtLockMsg').textContent = `${CAT_LABEL[p.cat] || '이 게시판'} 답변은 회장님만 작성할 수 있어요.`;
   }
+}
+let editingPostId = null;
+let confirmDelPostId = null;
+let confirmDelPostTimer = null;
+let confirmDelCmtKey = null;
+let confirmDelCmtTimer = null;
+
+function editOpenPost(){
+  if (!S.loggedIn){ openAuth(); return; }
+  const p = (S.boardPosts || []).find(x => x.id === curPostId);
+  if (!p) return;
+  if (p.who !== myName()){ toast('본인이 쓴 글만 수정할 수 있어요!'); return; }
+  editingPostId = p.id;
+  applyAdminConfig();
+  $('wCat').value = p.cat;
+  if ($('wLinksBox')) $('wLinksBox').innerHTML = '';
+  syncWriteAi();
+  if ((p.cat === 'prompt' || p.cat === 'qna' || p.cat === 'aitip')){
+    const sel = (Array.isArray(p.ais) && p.ais.length) ? p.ais : (p.ai ? [p.ai] : []);
+    renderWriteAiChecks(sel, p.cat !== 'aitip');
+  }
+  if (p.links && p.links.length){
+    if ($('wLinksBox')) $('wLinksBox').innerHTML = '';
+    p.links.forEach(l => addWriteLinkRow(l.url || ''));
+  }
+  $('wTitle').value = p.title || '';
+  $('wBody').value = p.body || '';
+  openOv('writeOv');
+}
+function deleteOpenPost(){
+  if (curPostId == null) return;
+  deleteBoardPost(curPostId);
+}
+function deleteBoardPost(id){
+  if (!S.loggedIn){ openAuth(); return; }
+  const p = (S.boardPosts || []).find(x => x.id === id);
+  if (!p) return;
+  if (!S.isChairman && p.who !== myName()){ toast('삭제 권한이 없어요!'); return; }
+  if (confirmDelPostId !== id){
+    confirmDelPostId = id;
+    clearTimeout(confirmDelPostTimer);
+    confirmDelPostTimer = setTimeout(() => {
+      confirmDelPostId = null;
+      renderBoard();
+      if ($('postOv').classList.contains('show') && curPostId === id && p) renderPostDetail(p);
+    }, 3500);
+    renderBoard();
+    if ($('postOv').classList.contains('show') && curPostId === id) renderPostDetail(p);
+    return;
+  }
+  clearTimeout(confirmDelPostTimer);
+  confirmDelPostId = null;
+  S.boardPosts = (S.boardPosts || []).filter(x => x.id !== id);
+  if ($('postOv').classList.contains('show') && curPostId === id) closeOv('postOv');
+  saveState(S); renderBoard();
+  toast('게시글을 삭제했어요!');
+}
+function deleteComment(idx){
+  if (!S.loggedIn){ openAuth(); return; }
+  const p = (S.boardPosts || []).find(x => x.id === curPostId);
+  if (!p || !p.comments || !p.comments[idx]) return;
+  const c = p.comments[idx];
+  if (!S.isChairman && c.who !== myName()){ toast('삭제 권한이 없어요!'); return; }
+  const key = `${p.id}:${idx}`;
+  if (confirmDelCmtKey !== key){
+    confirmDelCmtKey = key;
+    clearTimeout(confirmDelCmtTimer);
+    confirmDelCmtTimer = setTimeout(() => {
+      confirmDelCmtKey = null;
+      if ($('postOv').classList.contains('show') && curPostId === p.id) renderPostDetail(p);
+    }, 3500);
+    renderPostDetail(p);
+    return;
+  }
+  clearTimeout(confirmDelCmtTimer);
+  confirmDelCmtKey = null;
+  p.comments.splice(idx, 1);
+  saveState(S); renderPostDetail(p); renderBoard();
+  toast('댓글을 삭제했어요!');
 }
 function likeOpenPost(){ if (curPostId != null) likeBoard(curPostId); }
 function addComment(){
