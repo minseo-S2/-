@@ -1227,7 +1227,7 @@ function getIdShareMessage(){
   const nick = (typeof myName === 'function' ? myName() : (S.nick || '회원'));
   const code = S.code || '0000';
   const url = getIdShareUrl();
-  return `🫧 픽셀룸 × 뽀글톡에서 친구 해요!\n내 정보: ${nick} (#${code})\n🎁 초대 링크로 가입하면 둘 다 별사탕 +3개!\n\n📌 이용 · 친구 추가 방법\n1) 피클 앱 유저: 아래 스토어 링크에서 [받기]\n   (피클 없어도 웹 주소로 바로 이용 OK!)\n2) 가입·로그인하면 #${code} 자동 단짝 추가 + 별사탕 +3🍬!\n   (안 뜨면 뽀글톡 [단짝 추가]에 #${code} 입력)\n3) 쪽지·미니룸 꾸미기·계정 홍보·AI 꿀팁까지 한곳에!\n\n🔗 내 초대 링크: ${url}\n📱 피클 앱 다운: https://pickle.com/s/KCuElpZpUxVLNFNnTXYxOw`;
+  return `계정 홍보도 하고 AI 꿀팁·프롬프트도 공유하는 새 커뮤니티!!\n🫧 픽셀룸 × 뽀글톡에서 친구 해요!\n\n내 정보: ${nick} (#${code})\n🎁 초대 링크로 가입하면 둘 다 별사탕 +3개!\n\n📌 이용 · 친구 추가 방법\n1) 피클 앱 유저: 아래 스토어 링크에서 [받기]\n   (피클 없어도 웹 주소로 바로 이용 OK!)\n2) 가입·로그인하면 #${code} 자동 단짝 추가 + 별사탕 +3🍬!\n   (안 뜨면 뽀글톡 [단짝 추가]에 #${code} 입력)\n3) 미니룸 꾸미기·쪽지·계정 홍보·AI 꿀팁/프롬프트까지 한곳에!\n\n🔗 내 초대 링크: ${url}\n📱 피클 앱 다운: https://pickle.com/s/KCuElpZpUxVLNFNnTXYxOw`;
 }
 function toggleIdShare(){
   const p = $('idSharePanel'); if (!p) return;
