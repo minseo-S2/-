@@ -646,6 +646,7 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
       <button class="btn sm" onclick="openProfileModal()">⚙️ 내 프사</button>
       <button class="btn sm pink" onclick="openLinkModal()">🔗 연동</button>
       <button class="btn sm" onclick="openShopModal()">🍬 상점</button>
+      <button class="btn sm" style="grid-column:1/-1" onclick="openGuideModal()">❓ 이용 방법 · 웹 연동 안내</button>
     </div>
     <div class="row" style="padding:8px 10px 4px">
       <input id="addCode" placeholder="친구 코드 (#1031)">
@@ -1385,6 +1386,7 @@ function likeComment(idx){
 }
 
 
+function openGuideModal(){ openOv('guideOv'); }
 function openLinkModal(){
   ensureLinkCode(S);
   saveState(S);
@@ -1939,5 +1941,33 @@ renderAll();
   </div>
 </div>
 
+
+<div class="ov" id="guideOv">
+  <div class="modal" style="max-width:460px">
+    <div class="modal-h"><span>❓ 픽셀룸 × 뽀글톡 이용 방법</span><button class="btn sm" onclick="closeOv('guideOv')">닫기</button></div>
+    <div class="modal-b" style="line-height:1.58;font-size:13px;color:#2c435a">
+      <div style="background:#f0f8ff;border:1.5px solid #9cc4e8;border-radius:10px;padding:10px 12px;margin-bottom:8px">
+        <b style="color:#1b4e8f">🌐 웹 · 피클 앱 모두 사용 가능</b>
+        <div style="margin-top:4px">• 피클 앱: 미니앱 탭에서 바로 실행<br>• 컴퓨터·폰 웹: <a href="https://minseo-s2.github.io/-/pixelroom/" target="_blank" rel="noopener" style="color:#1b4e8f;word-break:break-all">minseo-s2.github.io/-/pixelroom</a></div>
+      </div>
+      <div style="background:#fff5fa;border:1.5px solid #e7a7c5;border-radius:10px;padding:10px 12px;margin-bottom:8px">
+        <b style="color:#9e2a63">🔗 웹 ↔ 앱 연동 방법</b>
+        <div style="margin-top:4px">1. 뽀글톡 <b>가입·로그인</b>으로 내 코드(예: <code>#0001</code>) 확인<br>2. 오른쪽 뽀글톡의 <b>🔗 연동</b> 버튼 클릭<br>3. 웹과 앱 양쪽에 <b>같은 코드</b> 입력 후 저장<br><span style="color:#8b5f74;font-size:12px">※ 실시간 공유 DB 연결 전까지는 각 기기 브라우저에 저장돼요.</span></div>
+      </div>
+      <div style="background:#f4fff7;border:1.5px solid #96cfa8;border-radius:10px;padding:10px 12px;margin-bottom:8px">
+        <b style="color:#1c6b3a">👥 친구(단짝) 추가 · 쪽지 보내기</b>
+        <div style="margin-top:4px">1. 상대의 4자리 코드 확인 (예: <code>0001</code>)<br>2. 뽀글톡 <b>친구 코드</b> 칸에 숫자 입력 → <b>추가</b><br>3. 단짝 목록 또는 <b>쪽지 쓰기</b> 버튼으로 바로 쪽지 발송</div>
+      </div>
+      <div style="background:#fffaf0;border:1.5px solid #ebd08c;border-radius:10px;padding:10px 12px;margin-bottom:8px">
+        <b style="color:#8a5a00">✏️ 미니룸 꾸미기 · 별사탕 상점</b>
+        <div style="margin-top:4px">• 방 오른쪽 위 <b>캐릭터·미니룸 수정</b>: 배경·헤어·말풍선 문구·스킨·아이템 적용<br>• 말풍선은 방에서 손가락·마우스로 <b>직접 드래그</b>해 이동 가능<br>• <b>상점</b>: 활동으로 모은 별사탕으로 말풍선 스킨·천사 고리·헤어 구매</div>
+      </div>
+      <div style="background:#f6f3ff;border:1.5px solid #b8a6ea;border-radius:10px;padding:10px 12px">
+        <b style="color:#4a2b99">🪪 광장 글쓰기 · 등급별 사원증</b>
+        <div style="margin-top:4px">• <b>가입인사</b> 1회 작성 시 초딩 → <b>중딩 학생증</b> 자동 승급<br>• 글·댓글·추천이 쌓이면 <b>고딩 → 대딩 → 알바생 명찰 → 회사원·팀장 사원증</b>으로 레벨업</div>
+      </div>
+    </div>
+  </div>
+</div>
 </body>
 </html>
