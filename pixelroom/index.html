@@ -443,6 +443,7 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
     <div class="topnav">
       <button class="navbtn on" data-view="room" onclick="switchView('room')">🏠 픽셀룸</button>
       <button class="navbtn" id="msgNavBtn" onclick="toggleMessenger()">💬 뽀글톡</button>
+      <button class="navbtn" id="btnInviteTop" onclick="openInviteModal()" style="background:linear-gradient(180deg,#ffe4f0,#ffc2dd);border-color:#e06b9b;color:#8a124a;font-weight:700">💌 초대장 공유</button>
       <button class="navbtn" data-view="plaza" onclick="switchView('plaza')">🌐 광장</button>
       <button class="navbtn" data-view="games" onclick="switchView('games')">🎮 미니게임</button>
       <button class="navbtn" onclick="visitRandom()">🎲 놀러가기</button>
@@ -632,13 +633,14 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
         <input id="quickStatusInp" maxlength="36" placeholder="💬 오늘의 상태메시지 쓰기..." style="flex:1;min-width:0;font-size:10.5px;padding:4px 7px;border:1px solid #c9d8e8;border-radius:7px;background:#f8fbff" onkeydown="if(event.key==='Enter')saveQuickStatus()">
         <button class="btn sm" style="padding:3px 7px;font-size:10px;flex-shrink:0" onclick="saveQuickStatus()">등록</button>
       </div>
-      <div class="row" style="margin-top:6px;justify-content:space-between">
+      <div class="row" style="margin-top:6px;justify-content:space-between;gap:4px">
         <span class="chip">내 코드 <b>#7724</b></span>
-        <button class="btn sm" onclick="copyCode()">복사</button>
-      <button class="btn sm pink" id="authSideBtn" onclick="openAuth()">가입·로그인</button>
+        <button class="btn sm pink" style="padding:5px 10px;font-weight:700" onclick="openInviteModal()">💌 초대장</button>
+        <button class="btn sm pink" id="authSideBtn" onclick="openAuth()">가입·로그인</button>
       </div>
     </div>
     <div class="side-actions">
+      <button class="btn sm pink" style="grid-column:1/-1;padding:9px 10px;font-size:13px;font-weight:700;background:linear-gradient(180deg,#ff7fb0,#f04e8e);color:#fff;border-color:#d43877" onclick="openInviteModal()">💌 초대장 공유 · 친구 바로 추가 (+3🍬)</button>
       <button class="btn sm pink" onclick="openNoteBox('in')">✉️ 쪽지함 <span class="badge" id="unreadBadge" hidden>0</span></button>
       <button class="btn sm" onclick="openProfileModal()">⚙️ 내 프사</button>
       <button class="btn sm pink" onclick="openLinkModal()">🔗 연동</button>
@@ -845,18 +847,24 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
           <div class="card-prog-bar"><div class="card-prog-fill" id="cardProgFill" style="width:0%;background:#a66a00"></div></div>
         </div>
         <div class="barcode"></div>
-        <div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap;justify-content:center">
-          <button class="btn sm pink" onclick="closeOv('idZoomOv');openProfileModal()">사진 바꾸기</button>
-          <button class="btn sm" onclick="saveIdCardImage()">🖼️ 사진 저장</button>
-          <button class="btn sm" onclick="toggleIdShare()">📤 공유하기</button>
+        <div class="row" style="margin-top:10px;gap:8px;width:100%">
+          <button class="btn pink" style="flex:1;min-height:42px;font-size:13.5px;font-weight:700" onclick="saveIdCardImage()">🖼️ 이미지 저장</button>
+          <button class="btn" style="flex:1;min-height:42px;font-size:13.5px;font-weight:700;background:#eef5ff;border-color:#6b9ed4;color:#17477a" onclick="copyIdShareText()">🔗 초대링크 복사</button>
         </div>
-        <div id="idSharePanel" hidden style="margin-top:10px;padding:8px;border:1.5px dashed #b9cde4;border-radius:10px;background:#f7fbff;display:flex;flex-direction:column;gap:6px">
-          <div class="tiny" style="font-family:'Jua';color:#284a6e">📣 친구 코드 + 추가 방법 공유</div>
-          <div class="tiny" style="font-size:10px;color:#627b96;line-height:1.35">💡 먼저 <b>[사진 저장]</b> 후, 아래 문구·링크를 복사해서 사진과 같이 올려 주세요!<br>🍬 초대 링크로 가입·자동 친구 되면 <b>초대한 사람·친구 둘 다 별사탕 +3개!</b></div>
-          <textarea id="idShareTxt" readonly rows="6" style="font-size:11px;line-height:1.45;padding:6px 8px;border:1px solid #c9d8e8;border-radius:7px;background:#fff;color:#22384f;resize:none"></textarea>
+        <div id="idSavedImgWrap" style="display:none;margin-top:10px;padding:8px;border:1.5px solid #e7b6cc;border-radius:10px;background:#fff7fb;text-align:center">
+          <div class="tiny" style="font-size:11px;color:#9e2a5b;font-weight:700;margin-bottom:6px">📌 아래 이미지를 길게 눌러 사진첩에 저장하세요!</div>
+          <img id="idSavedImgPreview" alt="저장용 사원증 이미지" style="max-width:100%;border-radius:10px;border:1px solid #d9c2ce">
+        </div>
+        <div class="row" style="margin-top:6px;gap:6px;flex-wrap:wrap;justify-content:center">
+          <button class="btn sm" onclick="closeOv('idZoomOv');openProfileModal()">사진 바꾸기</button>
+          <button class="btn sm" onclick="toggleIdShare()">📤 초대 문구 보기</button>
+        </div>
+        <div id="idSharePanel" style="display:none;margin-top:10px;padding:8px;border:1.5px dashed #b9cde4;border-radius:10px;background:#f7fbff;flex-direction:column;gap:6px">
+          <div class="tiny" style="font-family:'Jua';color:#284a6e">💌 초대장 문구 · SNS 공유</div>
+          <div class="tiny" style="font-size:10px;color:#627b96;line-height:1.35">💡 <b>[이미지 저장]</b> 후, 아래 문구·링크를 복사해서 같이 올려 주세요!<br>🍬 초대 링크로 가입·바로 친구 되면 <b>둘 다 별사탕 +3개!</b></div>
+          <textarea id="idShareTxt" readonly rows="8" style="font-size:11px;line-height:1.45;padding:6px 8px;border:1px solid #c9d8e8;border-radius:7px;background:#fff;color:#22384f;resize:none"></textarea>
           <div class="row" style="gap:4px;flex-wrap:wrap;justify-content:center">
-            <button class="btn sm" onclick="saveIdCardImage()">🖼️ 사원증 이미지 저장</button>
-            <button class="btn sm pink" onclick="copyIdShareText()">📋 문구·코드·다운방법 전체 복사</button>
+            <button class="btn sm pink" onclick="copyIdShareText()">📋 전체 초대 문구 복사</button>
             <button class="btn sm" onclick="copyIdShareLink()">🔗 주소만 복사</button>
             <button class="btn sm" style="background:#111;color:#fff;border-color:#111" onclick="shareIdTo('x')">𝕏 X</button>
             <button class="btn sm" style="background:#222;color:#fff;border-color:#222" onclick="shareIdTo('threads')">🧵 스레드</button>
@@ -1231,10 +1239,18 @@ function getIdShareMessage(){
 }
 function toggleIdShare(){
   const p = $('idSharePanel'); if (!p) return;
-  p.hidden = !p.hidden;
-  if (!p.hidden && $('idShareTxt')){
+  const open = p.style.display === 'none' || !p.style.display;
+  p.style.display = open ? 'flex' : 'none';
+  if (open && $('idShareTxt')){
     $('idShareTxt').value = getIdShareMessage();
   }
+}
+function openInviteModal(){
+  if (!S.loggedIn){ openAuth(); toast('가입하면 내 초대장이 생겨요!'); return; }
+  openOv('idZoomOv');
+  const p = $('idSharePanel');
+  if (p) p.style.display = 'flex';
+  if ($('idShareTxt')) $('idShareTxt').value = getIdShareMessage();
 }
 function fallbackSelectCopy(text, msg){
   const ta = $('idShareTxt');
@@ -1320,8 +1336,17 @@ function drawIdCardCanvas(){
 function saveIdCardImage(){
   drawIdCardCanvas().then(cv => {
     const code = S.code || '0000';
+    try {
+      const dataUrl = cv.toDataURL('image/png');
+      const wrap = $('idSavedImgWrap'), img = $('idSavedImgPreview');
+      if (wrap && img){
+        img.src = dataUrl;
+        wrap.style.display = 'block';
+        wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    } catch(_){}
     cv.toBlob(blob => {
-      if (!blob){ toast('이미지 저장에 실패했어요'); return; }
+      if (!blob){ toast('아래 이미지를 길게 눌러 저장해 주세요!'); return; }
       const file = new File([blob], `pixelroom-card-${code}.png`, { type: 'image/png' });
       if (navigator.canShare && navigator.canShare({ files: [file] })){
         navigator.share({ files: [file], title: '픽셀룸 × 뽀글톡 사원증', text: getIdShareMessage() })
@@ -1387,11 +1412,7 @@ function applyPendingInvite(){
 }
 setTimeout(applyPendingInvite, 400);
 function copyCode(){
-  if (!S.loggedIn){ openAuth(); toast('가입하면 내 코드가 생겨요!'); return; }
-  openOv('idZoomOv');
-  if ($('idSharePanel')) $('idSharePanel').hidden = false;
-  if ($('idShareTxt')) $('idShareTxt').value = getIdShareMessage();
-  fallbackSelectCopy(getIdShareMessage(), '내 정보·코드·다운방법·초대링크를 통째로 복사했어요!');
+  openInviteModal();
 }
 function addFriend(){
   const raw = ($('addCode').value || '').replace('#', '').trim();
