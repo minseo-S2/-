@@ -448,6 +448,7 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
       <button class="navbtn" onclick="openShopModal()">🍬 상점</button>
       <button class="navbtn" id="msgNavBtn" onclick="toggleMessenger()">💬 뽀글톡</button>
       <button class="navbtn" id="btnGuide" onclick="openGuideModal()">❓ 이용방법</button>
+      <button class="navbtn" id="btnAdmin" onclick="openAdminModal()" hidden style="background:linear-gradient(180deg,#fff3d1,#ffd678);border-color:#c99018;color:#5a3800">👑 관리자</button>
       <span class="urlbar" id="urlbar">pixelroom.app/@하늘하늘</span>
     </div>
 
@@ -807,6 +808,31 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
       <div class="row" style="margin-top:10px;justify-content:flex-end">
         <button class="btn sm" onclick="closeOv('greetOv')">나중에</button>
         <button class="btn pink" onclick="submitGreet()">인사 올리고 중딩 승급</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 관리자 모드 모달 (회장님 전용) -->
+<div class="ov" id="adminOv">
+  <div class="modal" style="max-width:460px">
+    <div class="hdr"><span>👑 관리자 모드 · 게시판 관리</span><button class="win-x" onclick="closeOv('adminOv')">×</button></div>
+    <div class="body modal-b" style="display:flex;flex-direction:column;gap:10px">
+      <div class="tiny" style="background:#fff8e6;border:1px solid #e5a93c;border-radius:8px;padding:7px 9px;color:#7a4d00;line-height:1.45">
+        회장님 계정 전용이야! 게시판 <b>순서(▲/▼)</b>, <b>표시/숨김</b>, <b>글쓰기·댓글 권한</b>을 바로 바꿀 수 있어.<br>
+        <span style="opacity:.8">※ 서버 DB 연동 전까지는 현재 기기(브라우저)에 저장돼.</span>
+      </div>
+      <div>
+        <div class="tiny" style="font-family:'Jua';font-size:13px;color:#2c4d6c;margin-bottom:5px">📂 기본 게시판 순서 · 표시 · 권한</div>
+        <div id="adminCatList" style="display:flex;flex-direction:column;gap:5px"></div>
+      </div>
+      <div>
+        <div class="tiny" style="font-family:'Jua';font-size:13px;color:#2c4d6c;margin-bottom:5px">🤖 AI별 게시판 순서 · 표시</div>
+        <div id="adminAiList" style="display:flex;flex-direction:column;gap:5px"></div>
+      </div>
+      <div class="row" style="justify-content:space-between;gap:8px;margin-top:4px">
+        <button class="btn sm" onclick="resetAdminCfg()">기본값 복원</button>
+        <button class="btn sm pink" onclick="closeOv('adminOv')">닫기</button>
       </div>
     </div>
   </div>
@@ -1258,9 +1284,16 @@ function syncWriteAi(){
 }
 function openWrite(){
   if (!S.loggedIn){ openAuth(); toast('글 쓰기 전에 아이디부터 만들어 주세요!'); return; }
-  const noticeOpt = $('wCat').querySelector('option[value="notice"]');
-  if (noticeOpt){ noticeOpt.hidden = !S.isChairman; noticeOpt.disabled = !S.isChairman; }
-  if (curCat === 'all' || (curCat === 'notice' && !S.isChairman)) $('wCat').value = 'free';
+  applyAdminConfig();
+  const cfg = ensureAdminCfg();
+  $('wCat').querySelectorAll('option').forEach(opt => {
+    const c = opt.value;
+    const hideOpt = (!S.isChairman && !!cfg.writeChairOnly[c]) || !!cfg.hiddenCats[c];
+    opt.hidden = hideOpt;
+    opt.disabled = hideOpt;
+  });
+  const firstAllowed = cfg.catOrder.find(c => !cfg.hiddenCats[c] && (S.isChairman || !cfg.writeChairOnly[c])) || 'free';
+  if (curCat === 'all' || (!S.isChairman && cfg.writeChairOnly[curCat]) || cfg.hiddenCats[curCat]) $('wCat').value = firstAllowed;
   else if (curCat.startsWith('ai_')){ $('wCat').value = 'aitip'; if ($('wAi')) $('wAi').value = curCat; }
   else $('wCat').value = curCat;
   syncWriteAi();
@@ -1282,8 +1315,9 @@ function applyY2K(target){
 function submitPost(){
   if (!S.loggedIn){ openAuth(); return; }
   const cat = $('wCat').value;
-  if (cat === 'notice' && !S.isChairman){
-    toast('공지사항은 회장님만 쓸 수 있어요!');
+  const cfg = ensureAdminCfg();
+  if (cfg.writeChairOnly[cat] && !S.isChairman){
+    toast(`${CAT_LABEL[cat] || '이'} 게시판 글쓰기는 회장님만 할 수 있어요!`);
     return;
   }
   const ai = (cat === 'aitip' || cat === 'prompt') ? ($('wAi') ? $('wAi').value : 'ai_pickle') : '';
@@ -1365,17 +1399,22 @@ function renderPostDetail(p){
       ${p.cat === 'qna' ? `<button class="btn sm ${c.like ? 'pink' : ''}" onclick="likeComment(${idx})">💖 ${c.likes || 0}</button>` : ''}
     </div>
   `).join('') || '<div class="tiny" style="padding:8px;text-align:center">첫 댓글을 남겨 보세요!</div>';
-  const cmtLocked = (p.cat === 'bugfix' && !S.isChairman);
+  const cfg = ensureAdminCfg();
+  const cmtLocked = (!!cfg.replyChairOnly[p.cat] && !S.isChairman);
   if ($('pdCmtRow')) $('pdCmtRow').hidden = cmtLocked;
-  if ($('pdCmtLockMsg')) $('pdCmtLockMsg').hidden = !cmtLocked;
+  if ($('pdCmtLockMsg')){
+    $('pdCmtLockMsg').hidden = !cmtLocked;
+    if (cmtLocked) $('pdCmtLockMsg').textContent = `${CAT_LABEL[p.cat] || '이 게시판'} 답변은 회장님만 작성할 수 있어요.`;
+  }
 }
 function likeOpenPost(){ if (curPostId != null) likeBoard(curPostId); }
 function addComment(){
   if (!S.loggedIn){ openAuth(); return; }
   const p = (S.boardPosts || []).find(x => x.id === curPostId);
   if (!p) return;
-  if (p.cat === 'bugfix' && !S.isChairman){
-    toast('오류제보&개선요청 답변은 회장님만 달 수 있어요!');
+  const cfg = ensureAdminCfg();
+  if (cfg.replyChairOnly[p.cat] && !S.isChairman){
+    toast(`${CAT_LABEL[p.cat] || '이 게시판'} 답변은 회장님만 달 수 있어요!`);
     return;
   }
   const txt = $('pdCmtIn').value.trim(); if (!txt) return;
@@ -1408,6 +1447,128 @@ function likeComment(idx){
   if (typeof applyRoomVisuals==='function') applyRoomVisuals();
 }
 
+
+const DEFAULT_CAT_ORDER = ['notice','greet','free','daily','promo','qna','aitip','prompt','bugfix'];
+const DEFAULT_AI_ORDER = ['ai_pickle','ai_claude','ai_gpt','ai_gemini','ai_pplx','ai_grok','ai_mj','ai_suno','ai_cursor'];
+function makeDefaultAdminCfg(){
+  return {
+    catOrder: DEFAULT_CAT_ORDER.slice(),
+    aiOrder: DEFAULT_AI_ORDER.slice(),
+    hiddenCats: {},
+    writeChairOnly: { notice: true },
+    replyChairOnly: { bugfix: true }
+  };
+}
+function ensureAdminCfg(){
+  if (!S.adminCfg || typeof S.adminCfg !== 'object') S.adminCfg = makeDefaultAdminCfg();
+  const c = S.adminCfg;
+  if (!Array.isArray(c.catOrder)) c.catOrder = DEFAULT_CAT_ORDER.slice();
+  DEFAULT_CAT_ORDER.forEach(k => { if (!c.catOrder.includes(k)) c.catOrder.push(k); });
+  c.catOrder = c.catOrder.filter(k => DEFAULT_CAT_ORDER.includes(k));
+  if (!Array.isArray(c.aiOrder)) c.aiOrder = DEFAULT_AI_ORDER.slice();
+  DEFAULT_AI_ORDER.forEach(k => { if (!c.aiOrder.includes(k)) c.aiOrder.push(k); });
+  c.aiOrder = c.aiOrder.filter(k => DEFAULT_AI_ORDER.includes(k));
+  if (!c.hiddenCats || typeof c.hiddenCats !== 'object') c.hiddenCats = {};
+  if (!c.writeChairOnly || typeof c.writeChairOnly !== 'object') c.writeChairOnly = { notice: true };
+  if (!c.replyChairOnly || typeof c.replyChairOnly !== 'object') c.replyChairOnly = { bugfix: true };
+  return c;
+}
+function applyAdminConfig(){
+  const cfg = ensureAdminCfg();
+  if ($('btnAdmin')) $('btnAdmin').hidden = !(S.loggedIn && S.isChairman);
+  const catBar = $('catBar');
+  if (catBar){
+    const allBtn = catBar.querySelector('[data-cat="all"]');
+    if (allBtn) catBar.appendChild(allBtn);
+    cfg.catOrder.forEach(k => {
+      const btn = catBar.querySelector(`[data-cat="${k}"]`);
+      if (!btn) return;
+      btn.hidden = !!cfg.hiddenCats[k];
+      catBar.appendChild(btn);
+    });
+  }
+  const aiBar = $('aiCatBar');
+  if (aiBar){
+    cfg.aiOrder.forEach(k => {
+      const btn = aiBar.querySelector(`[data-cat="${k}"]`);
+      if (!btn) return;
+      btn.hidden = !!cfg.hiddenCats[k];
+      aiBar.appendChild(btn);
+    });
+  }
+  const wCat = $('wCat');
+  if (wCat){
+    cfg.catOrder.forEach(k => {
+      const opt = wCat.querySelector(`option[value="${k}"]`);
+      if (opt) wCat.appendChild(opt);
+    });
+  }
+}
+function openAdminModal(){
+  if (!S.loggedIn || !S.isChairman){ toast('회장님 전용 메뉴야!'); return; }
+  renderAdminModal();
+  openOv('adminOv');
+}
+function renderAdminModal(){
+  const cfg = ensureAdminCfg();
+  if ($('adminCatList')){
+    $('adminCatList').innerHTML = cfg.catOrder.map((k, i) => {
+      const hidden = !!cfg.hiddenCats[k];
+      const wOnly = !!cfg.writeChairOnly[k];
+      const rOnly = !!cfg.replyChairOnly[k];
+      return `
+      <div style="display:flex;align-items:center;gap:4px;padding:5px 6px;border:1px solid #d7e4f2;border-radius:8px;background:${hidden?'#f3f4f6':'#ffffff'};flex-wrap:wrap">
+        <span style="font-family:'Jua';font-size:12px;color:#2c4d6c;min-width:96px;flex:1;opacity:${hidden?0.5:1}">${CAT_LABEL[k]||k}</span>
+        <button class="btn sm" style="padding:2px 6px" ${i===0?'disabled':''} onclick="moveAdminCat('cat',${i},-1)">▲</button>
+        <button class="btn sm" style="padding:2px 6px" ${i===cfg.catOrder.length-1?'disabled':''} onclick="moveAdminCat('cat',${i},1)">▼</button>
+        <button class="btn sm ${hidden?'':'pink'}" style="padding:2px 6px;font-size:10px" onclick="toggleAdminHide('${k}')">${hidden?'숨김':'표시'}</button>
+        <button class="btn sm ${wOnly?'pink':''}" style="padding:2px 6px;font-size:10px" onclick="toggleAdminPerm('write','${k}')">글:${wOnly?'회장':'전체'}</button>
+        <button class="btn sm ${rOnly?'pink':''}" style="padding:2px 6px;font-size:10px" onclick="toggleAdminPerm('reply','${k}')">답:${rOnly?'회장':'전체'}</button>
+      </div>`;
+    }).join('');
+  }
+  if ($('adminAiList')){
+    $('adminAiList').innerHTML = cfg.aiOrder.map((k, i) => {
+      const hidden = !!cfg.hiddenCats[k];
+      return `
+      <div style="display:flex;align-items:center;gap:4px;padding:5px 6px;border:1px solid #d7e4f2;border-radius:8px;background:${hidden?'#f3f4f6':'#ffffff'}">
+        <span style="font-family:'Jua';font-size:12px;color:#2c4d6c;flex:1;opacity:${hidden?0.5:1}">${CAT_LABEL[k]||k}</span>
+        <button class="btn sm" style="padding:2px 6px" ${i===0?'disabled':''} onclick="moveAdminCat('ai',${i},-1)">▲</button>
+        <button class="btn sm" style="padding:2px 6px" ${i===cfg.aiOrder.length-1?'disabled':''} onclick="moveAdminCat('ai',${i},1)">▼</button>
+        <button class="btn sm ${hidden?'':'pink'}" style="padding:2px 6px;font-size:10px" onclick="toggleAdminHide('${k}')">${hidden?'숨김':'표시'}</button>
+      </div>`;
+    }).join('');
+  }
+}
+function moveAdminCat(kind, idx, delta){
+  if (!S.isChairman) return;
+  const cfg = ensureAdminCfg();
+  const arr = kind === 'ai' ? cfg.aiOrder : cfg.catOrder;
+  const ni = idx + delta;
+  if (ni < 0 || ni >= arr.length) return;
+  const tmp = arr[idx]; arr[idx] = arr[ni]; arr[ni] = tmp;
+  saveState(S); applyAdminConfig(); renderAdminModal();
+}
+function toggleAdminHide(k){
+  if (!S.isChairman) return;
+  const cfg = ensureAdminCfg();
+  cfg.hiddenCats[k] = !cfg.hiddenCats[k];
+  if (cfg.hiddenCats[k] && curCat === k) setCat('all');
+  saveState(S); applyAdminConfig(); renderAdminModal();
+}
+function toggleAdminPerm(type, k){
+  if (!S.isChairman) return;
+  const cfg = ensureAdminCfg();
+  if (type === 'write') cfg.writeChairOnly[k] = !cfg.writeChairOnly[k];
+  else cfg.replyChairOnly[k] = !cfg.replyChairOnly[k];
+  saveState(S); applyAdminConfig(); renderAdminModal();
+}
+function resetAdminCfg(){
+  if (!S.isChairman) return;
+  S.adminCfg = makeDefaultAdminCfg();
+  saveState(S); applyAdminConfig(); renderAdminModal();
+  toast('게시판 설정을 기본값으로 되돌렸어!');
+}
 
 function openGuideModal(){ openOv('guideOv'); }
 function openLinkModal(){
@@ -1668,6 +1829,7 @@ function syncAllAvatars(){
 }
 
 function applyRoomVisuals(){
+  applyAdminConfig();
   const stage = document.querySelector('.room-stage');
   const charImg = $('roomChar');
   if (stage){
