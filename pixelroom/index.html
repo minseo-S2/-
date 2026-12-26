@@ -754,24 +754,37 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
         <option value="daily">일상글</option>
         <option value="promo">홍보글</option>
         <option value="qna">Q&amp;A</option>
-        <option value="aitip">🤖 AI 활용 팁</option>
+        <option value="aitip">🤖 AI별 게시판 (꿀팁 · 프롬프트공유)</option>
         <option value="prompt">💡 프롬프트 공유</option>
         <option value="bugfix">🛠️ 오류제보&amp;개선요청</option>
       </select>
       <div id="wAiWrap" hidden style="margin-bottom:8px">
-        <div class="tiny" id="wAiLabel" style="margin-bottom:3px">🏷️ 앞머리 (AI 선택)</div>
-        <select id="wAi">
-          <option value="ai_common">🌐 [범용] (모든 AI 공통)</option>
-          <option value="ai_pickle">🍥 피클 (Pickle)</option>
-          <option value="ai_claude">Claude</option>
-          <option value="ai_gpt">ChatGPT</option>
-          <option value="ai_gemini">Gemini</option>
-          <option value="ai_pplx">Perplexity</option>
-          <option value="ai_grok">Grok</option>
-          <option value="ai_mj">Midjourney</option>
-          <option value="ai_suno">Suno</option>
-          <option value="ai_cursor">Cursor</option>
-        </select>
+        <div id="wAiTypeWrap" hidden style="margin-bottom:6px">
+          <div class="tiny" style="margin-bottom:4px">🏷️ 앞머리 선택</div>
+          <div class="row" style="gap:6px">
+            <label style="display:flex;align-items:center;gap:4px;font-size:12px;background:#eef6ff;border:1px solid #b9d4ee;border-radius:8px;padding:4px 9px;cursor:pointer"><input type="radio" name="wAiKind" value="aitip" checked> [꿀팁]</label>
+            <label style="display:flex;align-items:center;gap:4px;font-size:12px;background:#fff8ec;border:1px solid #e7b86a;border-radius:8px;padding:4px 9px;cursor:pointer"><input type="radio" name="wAiKind" value="prompt"> [프롬프트공유]</label>
+          </div>
+        </div>
+        <div id="wAiChecksWrap" hidden style="margin-bottom:4px">
+          <div class="tiny" style="margin-bottom:4px">🤖 올릴 AI 게시판 선택 (여러 개 체크 가능)</div>
+          <div id="wAiChecksBox" style="display:flex;flex-wrap:wrap;gap:5px;padding:6px;border:1px solid #d7e4f2;border-radius:8px;background:#f7fbff"></div>
+        </div>
+        <div id="wAiSelectWrap">
+          <div class="tiny" id="wAiLabel" style="margin-bottom:3px">🏷️ 앞머리 (AI 선택)</div>
+          <select id="wAi">
+            <option value="ai_common">🌐 [범용] (모든 AI 공통)</option>
+            <option value="ai_pickle">🍥 피클 (Pickle)</option>
+            <option value="ai_claude">Claude</option>
+            <option value="ai_gpt">ChatGPT</option>
+            <option value="ai_gemini">Gemini</option>
+            <option value="ai_pplx">Perplexity</option>
+            <option value="ai_grok">Grok</option>
+            <option value="ai_mj">Midjourney</option>
+            <option value="ai_suno">Suno</option>
+            <option value="ai_cursor">Cursor</option>
+          </select>
+        </div>
       </div>
       <div class="tiny" style="margin-bottom:3px">제목</div>
       <input id="wTitle" placeholder="제목을 입력해 주세요" style="margin-bottom:8px">
@@ -1305,7 +1318,7 @@ function renderBoard(){
   let list;
   if (curCat === 'all') list = all;
   else if (curCat === 'prompt') list = all.filter(x => x.cat === 'prompt' && (curPromptPrefix === 'all' || (x.ai || 'ai_common') === curPromptPrefix));
-  else if (curCat.startsWith('ai_')) list = all.filter(x => (x.ai === curCat || x.cat === curCat) && (curAiPrefix === 'all' || (curAiPrefix === 'tip' ? x.cat === 'aitip' : x.cat === 'prompt')));
+  else if (curCat.startsWith('ai_')) list = all.filter(x => (x.ai === curCat || (Array.isArray(x.ais) && x.ais.includes(curCat)) || x.cat === curCat) && (curAiPrefix === 'all' || (curAiPrefix === 'tip' ? x.cat === 'aitip' : x.cat === 'prompt')));
   else list = all.filter(x => x.cat === curCat);
   const top3 = list.filter(x => (x.likes || 0) > 0).slice().sort((a, b) => (b.likes || 0) - (a.likes || 0) || (b.id || 0) - (a.id || 0)).slice(0, 3);
   const topRankMap = new Map(top3.map((x, idx) => [x.id, idx + 1]));
@@ -1371,20 +1384,36 @@ function addWriteLinkRow(val){
   row.innerHTML = `<input class="w-link-in" placeholder="https://..." value="${esc(val || '')}" style="flex:1;padding:5px 7px;font-size:12px"><button class="btn sm" type="button" style="padding:4px 7px" onclick="this.parentElement.remove()">×</button>`;
   box.appendChild(row);
 }
+function renderWriteAiChecks(preselect){
+  const box = $('wAiChecksBox'); if (!box) return;
+  const cfg = ensureAdminCfg();
+  const selSet = new Set(Array.isArray(preselect) ? preselect : (preselect ? [preselect] : []));
+  box.innerHTML = cfg.aiOrder.filter(k => !cfg.deletedCats[k]).map(k => {
+    const label = getCatDisplayName(k);
+    const ck = selSet.has(k) ? 'checked' : '';
+    return `<label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;background:#fff;border:1px solid #c9dbec;border-radius:7px;padding:3px 8px;cursor:pointer"><input type="checkbox" class="w-ai-chk" value="${esc(k)}" ${ck}> ${esc(label)}</label>`;
+  }).join('');
+}
 function syncWriteAi(){
   const c = $('wCat') ? $('wCat').value : '';
-  if ($('wAiWrap')) $('wAiWrap').hidden = !(c === 'aitip' || c === 'prompt');
+  const isAiBoard = (c === 'aitip');
+  const isPromptBoard = (c === 'prompt');
+  if ($('wAiWrap')) $('wAiWrap').hidden = !(isAiBoard || isPromptBoard);
+  if ($('wAiTypeWrap')) $('wAiTypeWrap').hidden = !isAiBoard;
+  if ($('wAiChecksWrap')) $('wAiChecksWrap').hidden = !isAiBoard;
+  if ($('wAiSelectWrap')) $('wAiSelectWrap').hidden = !isPromptBoard;
+  if (isAiBoard && $('wAiChecksBox') && !$('wAiChecksBox').children.length){
+    renderWriteAiChecks(curCat.startsWith('ai_') ? [curCat] : ['ai_pickle']);
+  }
   if ($('wAiLabel')){
-    $('wAiLabel').textContent = (c === 'prompt')
-      ? '🏷️ 프롬프트 앞머리 ([범용], [피클], [Claude] 등 선택)'
-      : '🤖 어느 AI 게시판에 올릴까요?';
+    $('wAiLabel').textContent = '🏷️ 프롬프트 앞머리 ([범용], [피클], [Claude] 등 선택)';
   }
   const commonOpt = $('wAi') ? $('wAi').querySelector('option[value="ai_common"]') : null;
   if (commonOpt){
-    commonOpt.hidden = (c !== 'prompt');
-    commonOpt.disabled = (c !== 'prompt');
-    if (c === 'prompt' && !$('wAi').value) $('wAi').value = 'ai_common';
-    if (c !== 'prompt' && $('wAi').value === 'ai_common') $('wAi').value = 'ai_pickle';
+    commonOpt.hidden = !isPromptBoard;
+    commonOpt.disabled = !isPromptBoard;
+    if (isPromptBoard && !$('wAi').value) $('wAi').value = 'ai_common';
+    if (!isPromptBoard && $('wAi').value === 'ai_common') $('wAi').value = 'ai_pickle';
   }
   const showLinks = (c === 'promo' || !!S.isChairman);
   if ($('wLinksWrap')) $('wLinksWrap').hidden = !showLinks;
@@ -1404,7 +1433,13 @@ function openWrite(){
   const firstAllowed = cfg.catOrder.find(c => !cfg.hiddenCats[c] && (S.isChairman || !cfg.writeChairOnly[c])) || 'free';
   if (curCat === 'all' || (!S.isChairman && cfg.writeChairOnly[curCat]) || cfg.hiddenCats[curCat]) $('wCat').value = firstAllowed;
   else if (curCat === 'prompt'){ $('wCat').value = 'prompt'; if ($('wAi')) $('wAi').value = (curPromptPrefix !== 'all' ? curPromptPrefix : 'ai_common'); }
-  else if (curCat.startsWith('ai_')){ $('wCat').value = 'aitip'; if ($('wAi')) $('wAi').value = curCat; }
+  else if (curCat.startsWith('ai_')){
+    $('wCat').value = 'aitip';
+    renderWriteAiChecks([curCat]);
+    const kVal = (curAiPrefix === 'prompt') ? 'prompt' : 'aitip';
+    const r = document.querySelector(`input[name="wAiKind"][value="${kVal}"]`);
+    if (r) r.checked = true;
+  }
   else $('wCat').value = curCat;
   if ($('wLinksBox')) $('wLinksBox').innerHTML = '';
   syncWriteAi();
@@ -1431,7 +1466,19 @@ function submitPost(){
     toast(`${CAT_LABEL[cat] || '이'} 게시판 글쓰기는 회장님만 할 수 있어요!`);
     return;
   }
-  const ai = (cat === 'prompt') ? ($('wAi') ? $('wAi').value : 'ai_common') : ((cat === 'aitip') ? ($('wAi') ? $('wAi').value : 'ai_pickle') : '');
+  let finalCat = cat;
+  let ai = '';
+  let ais = [];
+  if (cat === 'prompt'){
+    ai = $('wAi') ? $('wAi').value : 'ai_common';
+    if (ai && ai !== 'ai_common') ais = [ai];
+  } else if (cat === 'aitip'){
+    ais = Array.from(document.querySelectorAll('#wAiChecksBox .w-ai-chk:checked')).map(el => el.value);
+    if (!ais.length){ toast('올릴 AI 게시판을 1개 이상 체크해 줘!'); return; }
+    ai = ais[0];
+    const kindEl = document.querySelector('input[name="wAiKind"]:checked');
+    finalCat = (kindEl && kindEl.value === 'prompt') ? 'prompt' : 'aitip';
+  }
   const title = $('wTitle').value.trim();
   const body = $('wBody').value.trim();
   if (!title){ toast('제목을 입력해 주세요.'); return; }
@@ -1491,11 +1538,13 @@ function submitPost(){
   }
   {
     S.boardPosts = S.boardPosts || [];
-    S.boardPosts.unshift({ id: Date.now(), cat, ai, title, body, links, dateKey: tk, who: myName(), time: '방금', likes: 0, like: 0, comments: [] });
+    S.boardPosts.unshift({ id: Date.now(), cat: finalCat, ai, ais, title, body, links, dateKey: tk, who: myName(), time: '방금', likes: 0, like: 0, comments: [] });
     if (cat === 'greet' && !S.greetDone){ S.greetDone = true; S.totalLikes = Math.max(S.totalLikes || 0, 5); S.candy = (S.candy || 0) + 10; toast('가입인사 완료! 중딩 학생증 승급 + 별사탕 10개!'); }
     else { S.candy = (S.candy || 0) + 2; S.totalPosts = (S.totalPosts || 0) + 1; if (S.postCountDate !== tk){ S.postCountDate = tk; S.todayPosts = 0; } S.todayPosts++; }
   }
-  saveState(S); closeOv('writeOv'); setCat(cat === 'prompt' ? 'prompt' : (ai && ai !== 'ai_common' ? ai : cat)); toast(cat === 'prompt' && ai && ai !== 'ai_common' ? `게시글을 등록했어요! (${CAT_LABEL[ai] || ai} 게시판에도 함께 보여요)` : '게시글을 등록했어요!');
+  saveState(S); closeOv('writeOv');
+  setCat(cat === 'prompt' ? 'prompt' : (ai && ai !== 'ai_common' ? ai : finalCat));
+  toast(cat === 'prompt' && ai && ai !== 'ai_common' ? `게시글을 등록했어요! (${CAT_LABEL[ai] || ai} 게시판에도 함께 보여요)` : (cat === 'aitip' && ais.length > 1 ? `${ais.length}개 AI 게시판에 등록했어요!` : '게시글을 등록했어요!'));
 }
 function likeBoard(id){
   const p = (S.boardPosts || []).find(x => x.id === id); if (!p) return;
