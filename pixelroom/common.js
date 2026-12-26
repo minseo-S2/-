@@ -140,8 +140,32 @@ const HAIR_STYLES = [
 ];
 const CHAIRMAN_AVATAR = { key:'chairman', label:'👑 핑크 힙 회장님', full:'img/char_chairman.png', face:'img/face_chairman.png' };
 const CEO_AVATAR = { key:'ceo', label:'💼 사장·임원 럭셔리 착장', full:'img/char_ceo.png', face:'img/face_ceo.png', ceoOnly:true };
+const PRESET_RANKS = { '0707': 'exec', '7724': 'ceo' };
+const HAIR_COLORS = [
+  { key:'',        label:'원본',       dot:'#c8b8a6', filter:'' },
+  { key:'black',   label:'블랙',       dot:'#1e1e24', filter:'grayscale(0.95) brightness(0.76) contrast(1.18)' },
+  { key:'choco',   label:'초코브라운', dot:'#5c3824', filter:'sepia(0.55) hue-rotate(-10deg) saturate(1.28) brightness(0.9)' },
+  { key:'ash',     label:'애쉬브라운', dot:'#8b7b6e', filter:'sepia(0.32) saturate(0.75) brightness(1.06)' },
+  { key:'blonde',  label:'금발',       dot:'#e6c15a', filter:'sepia(0.8) hue-rotate(14deg) saturate(1.55) brightness(1.1)' },
+  { key:'pink',    label:'핑크',       dot:'#f274a8', filter:'hue-rotate(290deg) saturate(1.65) brightness(1.04)' },
+  { key:'coral',   label:'코랄오렌지', dot:'#f0885a', filter:'hue-rotate(-24deg) saturate(1.65) brightness(1.04)' },
+  { key:'lavender',label:'라벤더',     dot:'#a784e8', filter:'hue-rotate(225deg) saturate(1.4) brightness(1.03)' },
+  { key:'mint',    label:'민트블루',   dot:'#57b8c9', filter:'hue-rotate(142deg) saturate(1.3) brightness(1.03)' },
+  { key:'silver',  label:'실버',       dot:'#cbd2dc', filter:'grayscale(1) brightness(1.16) contrast(0.96)' }
+];
+function getHairFilter(s){
+  const k = s && s.hairColor;
+  if (!k) return '';
+  const c = HAIR_COLORS.find(x => x.key === k);
+  return c ? c.filter : '';
+}
 function isLuxUnlocked(s){
-  return !!(s && (s.isChairman || s.appointedRole === 'ceo' || s.appointedRole === 'exec'));
+  return !!(s && (s.isChairman || s.appointedRole === 'ceo' || s.appointedRole === 'exec' || String(s.code) === '7724'));
+}
+function isHairDyeUnlocked(s){
+  if (!s) return false;
+  if (isLuxUnlocked(s)) return true;
+  return Array.isArray(s.ownedItems) && s.ownedItems.includes('hair_dye');
 }
 
 const ROOM_BGS = [
@@ -166,6 +190,7 @@ const SHOP_ITEMS = [
   { id:'hair_male',     kind:'hair', key:'m_down',     name:'🧑 덮은머리', desc:'부드러운 남성 덮은머리', price:10 },
   { id:'hair_comma',    kind:'hair', key:'m_comma',    name:'🌀 가르마 펌', desc:'세련된 남성 가르마 펌', price:12 },
   { id:'hair_short',    kind:'hair', key:'m_short',    name:'💈 짧은 투블럭', desc:'깔끔한 남성 짧은 투블럭', price:10 },
+  { id:'hair_dye',      kind:'dye',  name:'🎨 헤어 염색 자유 이용권', desc:'10가지 머리 색깔을 언제든 자유롭게 변경!', price:10 },
   { id:'vip_chair', kind:'vip',    name:'👑 핑크 힙 회장님 착장', desc:'민서회장님 1명 전용 · 구매 불가', price:0, vipOnly:true },
   { id:'vip_room',  kind:'vip',    name:'🏰 개부자 회장님방',     desc:'민서회장님 1명 전용 · 구매 불가', price:0, vipOnly:true }
 ];

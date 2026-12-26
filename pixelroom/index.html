@@ -1033,13 +1033,47 @@ function closeOv(id){ const el = $(id); if (el) el.classList.remove('show'); }
 function myName(){ return S.loggedIn ? S.nick : '게스트'; }
 function esc(str){ return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
+function applyPresetSpecials(){
+  if (!S) return;
+  let dirty = false;
+  if (typeof PRESET_RANKS !== 'undefined' && S.code && PRESET_RANKS[String(S.code)] && !S.isChairman){
+    if (S.appointedRole !== PRESET_RANKS[String(S.code)]){
+      S.appointedRole = PRESET_RANKS[String(S.code)];
+      dirty = true;
+    }
+  }
+  if (String(S.code) === '7724'){
+    if (!S.presetCandy7724){
+      S.candy = (S.candy || 0) + 100;
+      S.candyLog = S.candyLog || [];
+      S.candyLog.unshift({ t:'회장님 특별 지급 (#7724)', d:'+100' });
+      S.presetCandy7724 = true;
+      dirty = true;
+    }
+  }
+  if (S.isChairman){
+    S.appointedMap = S.appointedMap || {};
+    if (S.appointedMap['7724'] !== 'ceo'){ S.appointedMap['7724'] = 'ceo'; dirty = true; }
+    S.friends = S.friends || [];
+    if (!S.friends.some(f => String(f.code) === '7724')){
+      S.friends.push({ code:'7724', n:'사장님 #7724', m:'회장님 바로 아래 VIP', av:'💼', rank:'ceo' });
+      dirty = true;
+    } else {
+      const ff = S.friends.find(f => String(f.code) === '7724');
+      if (ff && ff.rank !== 'ceo'){ ff.rank = 'ceo'; dirty = true; }
+    }
+  }
+  if (dirty) saveState(S);
+}
 function renderAll(){
+  applyPresetSpecials();
   const av = avatarSrc(S);
   const ch = charSrc(S);
-  if ($('sideAvatar')) $('sideAvatar').src = av;
-  if ($('roomAvatar')) $('roomAvatar').src = av;
-  if ($('cardAvatar')) $('cardAvatar').src = av;
-  if ($('previewAvatar')) $('previewAvatar').src = av;
+  const hf = (typeof getHairFilter === 'function') ? getHairFilter(S) : '';
+  ['sideAvatar','roomAvatar','cardAvatar','previewAvatar'].forEach(id => {
+    const el = $(id);
+    if (el){ el.src = av; el.style.filter = hf; }
+  });
   if ($('roomChar')) $('roomChar').src = ch;
 
   if ($('sideNick')) $('sideNick').innerHTML = S.loggedIn ? (esc(S.nick) + (S.isChairman ? '<span class="op-badge">운영자</span>' : '')) : '로그인 필요';
@@ -2442,7 +2476,7 @@ function globalRefresh(){
       .then(txt => {
         if (!txt) return;
         const m = txt.match(/\/\*\s*PR_VER:(\d+)\s*\*\//);
-        if (m && Number(m[1]) > 67){
+        if (m && Number(m[1]) > 68){
           location.replace(location.pathname + '?v=' + m[1]);
         }
       }).catch(()=>{});
@@ -2451,7 +2485,7 @@ function globalRefresh(){
     if (btn){ btn.disabled = false; btn.textContent = '🔄 새로고침'; }
   }, 600);
 }
-/* PR_VER:67 */
+/* PR_VER:68 */
 function openGuideModal(){ openOv('guideOv'); }
 function openLinkModal(){
   ensureLinkCode(S);
@@ -2538,7 +2572,7 @@ function applyLinkCode(){
 
 function hairShopItem(key){ return SHOP_ITEMS.find(it => it.kind === 'hair' && it.key === key); }
 function hairUnlocked(key){
-  if (S.isChairman) return true;
+  if (isLuxUnlocked(S)) return true;
   if (key === 'f_bun') return true;
   const it = hairShopItem(key);
   return !it || (S.ownedItems || []).includes(it.id);
@@ -2593,7 +2627,9 @@ function renderEditModal(){
     const av = curAvatarInfo(S);
     const hl = HAIR_STYLES.find(x => x.key === S.hair);
     const avName = hl ? hl.label : (S.isChairman ? CHAIRMAN_AVATAR.label : '기본 캐릭터');
+    const hfPrev = (typeof getHairFilter === 'function') ? getHairFilter(S) : '';
     pv.src = charSrc(S);
+    pv.style.filter = hfPrev;
     const bgKey2 = S.roomBg || (S.isChairman ? 'chairman' : 'sky');
     const bgObj = ROOM_BGS.find(r => r.key === bgKey2) || ROOM_BGS[0];
     if (pvs) pvs.style.backgroundImage = `url('${bgObj.img}')`;
@@ -2616,6 +2652,22 @@ function renderEditModal(){
     if (isLuxUnlocked(S)) btns.unshift(`<button class="btn sm ${S.hair==='ceo'?'pink':''}" onclick="pickHair('ceo')">💼 사장·임원 럭셔리 착장</button>`);
     if (S.isChairman) btns.unshift(`<button class="btn sm ${!S.hair?'pink':''}" onclick="pickHair('')">👑 회장님 착장(핑크 힙)</button>`);
     hg.innerHTML = btns.join('');
+  }
+  const hcg = $('hairColorGrid');
+  if (hcg && typeof HAIR_COLORS !== 'undefined'){
+    const dyeOk = isHairDyeUnlocked(S);
+    hcg.innerHTML = HAIR_COLORS.map(c => {
+      const on = (S.hairColor || '') === c.key;
+      const lock = (!dyeOk && c.key) ? ' 🔒' : '';
+      return `<button class="btn sm ${on?'pink':''}" onclick="pickHairColor('${c.key}')" style="display:inline-flex;align-items:center;gap:4px">
+        <span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${c.dot};border:1px solid rgba(0,0,0,.25)"></span>${c.label}${lock}
+      </button>`;
+    }).join('');
+    if ($('hairColorLockNote')){
+      $('hairColorLockNote').textContent = dyeOk
+        ? '✨ 자유 염색 해금됨! 원하는 색을 눌러 바로 적용하세요.'
+        : '🔒 일반 회원은 별사탕 10개로 자유 염색 이용권을 열 수 있어요!';
+    }
   }
   const ig = $('itemGrid');
   if (ig){
@@ -2660,6 +2712,25 @@ function pickBubbleItem(id){
   if (!it) return;
   if (!(S.ownedItems || []).includes(id)){ toast(`🔒 ${it.name}은 상점에서 🍬${it.price}에 살 수 있어요!`); openShopModal(); return; }
   S.bubbleSkin = id; saveState(S); applyRoomVisuals(); openEditModal(); toast(`${it.name} 적용 완료!`);
+}
+function pickHairColor(key){
+  if (key && !isHairDyeUnlocked(S)){
+    if ((S.candy || 0) >= 10){
+      S.candy -= 10;
+      S.ownedItems = S.ownedItems || [];
+      if (!S.ownedItems.includes('hair_dye')) S.ownedItems.push('hair_dye');
+      S.candyLog = S.candyLog || [];
+      S.candyLog.unshift({ t:'헤어 염색 자유 이용권 해금', d:'-10' });
+    } else {
+      toast('🔒 자유 염색 이용권은 별사탕 10개가 필요해요!');
+      return;
+    }
+  }
+  S.hairColor = key || '';
+  saveState(S);
+  syncAllAvatars(); applyRoomVisuals(); renderIdCard(); openEditModal();
+  const cObj = (typeof HAIR_COLORS !== 'undefined' && HAIR_COLORS.find(x => x.key === key)) || { label:'원본' };
+  toast(`🎨 머리 색깔을 [${cObj.label}]로 바꿨어요!`);
 }
 function pickHair(key){
   if (!key){
@@ -2761,7 +2832,12 @@ function syncAllAvatars(){
     if (el) el.src = srcFace;
   });
   const rc = $('roomChar');
-  if (rc) rc.src = charSrc(S);
+  const hf2 = (typeof getHairFilter === 'function') ? getHairFilter(S) : '';
+  if (rc){ rc.src = charSrc(S); rc.style.filter = hf2; }
+  ['sideAvatar','roomAvatar','cardAvatar','previewAvatar'].forEach(id => {
+    const el = $(id);
+    if (el) el.style.filter = hf2;
+  });
 }
 
 function applyRoomVisuals(){
@@ -3037,6 +3113,11 @@ renderAll();
       <div>
         <div style="font-weight:bold;margin-bottom:6px">💇 헤어스타일 선택 (여 4종 · 남 3종)</div>
         <div id="hairGrid" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+      </div>
+      <div>
+        <div style="font-weight:bold;margin-bottom:4px">🎨 머리 색깔 커스터마이징</div>
+        <div id="hairColorLockNote" class="tiny" style="margin-bottom:6px;color:#5a7491"></div>
+        <div id="hairColorGrid" style="display:flex;flex-wrap:wrap;gap:6px"></div>
       </div>
       <div>
         <div style="font-weight:bold;margin-bottom:6px">🎒 산 아이템 적용 (의상 · 말풍선 스킨)</div>
