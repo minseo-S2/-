@@ -1114,7 +1114,7 @@ function renderFriends(){
       return `<div class="fr" style="flex-wrap:wrap;gap:4px">
         <div class="fav">${av}</div>
         <div class="fi" style="min-width:110px">
-          <input id="frAliasInp_${esc(code)}" value="${esc(f.alias || '')}" maxlength="20" placeholder="별명/메모 (예: 단짝 친구)" style="width:100%;font-size:11px;padding:3px 6px;border:1px solid #f0b6d0;border-radius:6px" onkeydown="if(event.key==='Enter')saveFriendAlias('${esc(code)}')">
+          <input id="frAliasInp_${esc(code)}" value="${esc(f.alias || '')}" maxlength="20" placeholder="별명/메모 (예: 영희, 트친 영수)" style="width:100%;font-size:11px;padding:3px 6px;border:1px solid #f0b6d0;border-radius:6px" onkeydown="if(event.key==='Enter')saveFriendAlias('${esc(code)}')">
           <div class="tiny" style="font-size:9.5px;color:#889bb2;margin-top:2px">원래: ${esc(orig)} (#${esc(code)})</div>
         </div>
         <button class="btn sm pink" style="padding:2px 6px;font-size:10px" onclick="saveFriendAlias('${esc(code)}')">저장</button>
