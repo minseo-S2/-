@@ -2545,7 +2545,7 @@ async function globalRefresh(){
       .then(txt => {
         if (!txt) return;
         const m = txt.match(/\/\*\s*PR_VER:(\d+)\s*\*\//);
-        if (m && Number(m[1]) > 79){
+        if (m && Number(m[1]) > 80){
           location.replace(location.pathname + '?v=' + m[1]);
         }
       }).catch(()=>{});
@@ -2554,7 +2554,7 @@ async function globalRefresh(){
     if (btn){ btn.disabled = false; btn.textContent = '🔄 새로고침'; }
   }, 600);
 }
-/* PR_VER:79 */
+/* PR_VER:80 */
 function openGamePlay(url, title){
   if (!url) return;
   let ov = $('gamePlayOv');
@@ -2586,7 +2586,7 @@ function _vrRankBg(code, rank){
 }
 function _vrRankChar(code, rank){
   if (String(code) === '0001') return 'img/char_chairman.png';
-  if (String(code) === '4841' || String(code) === '7724') return 'img/char_basic.png';
+  if (String(code) === '4841' || String(code) === '7724') return 'img/char_rina.png';
   if (rank === 'ceo' || rank === 'exec') return 'img/char_ceo.png';
   return 'img/char_basic.png';
 }

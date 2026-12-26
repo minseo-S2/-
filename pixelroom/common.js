@@ -210,6 +210,7 @@ const HAIR_STYLES = [
   { key:'m_short',    g:'m', label:'짧은 투블럭',  full:'img/char_m_short.png',    face:'img/face_m_short.png' }
 ];
 const CHAIRMAN_AVATAR = { key:'chairman', label:'👑 핑크 힙 회장님', full:'img/char_chairman.png', face:'img/face_chairman.png' };
+const RINA_AVATAR = { key:'rina', label:'🎀 리나 전용 세일러 착장', full:'img/char_rina.png', face:'img/face_rina.png', ceoOnly:true };
 const CEO_AVATAR = { key:'ceo', label:'💼 사장·임원 럭셔리 착장', full:'img/char_ceo.png', face:'img/face_ceo.png', ceoOnly:true };
 const PRESET_RANKS = { '0707': 'exec', '7724': 'ceo', '4841': 'ceo' };
 const HAIR_COLORS = [
@@ -428,7 +429,7 @@ function curAvatarInfo(s) {
   if (h) return { full: h.full, face: h.face };
   if (s && s.isChairman) return CHAIRMAN_AVATAR;
   if (s && (s.appointedRole === 'ceo' || s.appointedRole === 'exec') && s.gender === 'm') return { full: CEO_AVATAR.full, face: CEO_AVATAR.face };
-  if (s && (String(s.code) === '4841' || String(s.code) === '7724')) return { full: HAIR_STYLES[0].full, face: HAIR_STYLES[0].face };
+  if (s && (String(s.code) === '4841' || String(s.code) === '7724')) return { full: RINA_AVATAR.full, face: RINA_AVATAR.face };
   if (s && s.gender === 'm') {
     const m = HAIR_STYLES.find(x => x.key === 'm_down') || HAIR_STYLES[0];
     return { full: m.full, face: m.face };
