@@ -378,6 +378,7 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
 .op-badge{display:inline-block;padding:1px 7px;border-radius:999px;background:linear-gradient(135deg,#ffd45c,#ff9b21);color:#5c3200;border:1px solid #b57300;font-family:'Jua';font-size:10px;margin-left:4px;vertical-align:middle}
 .ctag.greet{background:#eefcf1;border-color:#4eb878;color:#196b3b}
 .ctag.notice{background:#fff0f0;border-color:#e06c6c;color:#a82424}
+.ctag.bugfix{background:#fff8e6;border-color:#e5a93c;color:#8a5600}
 .game-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:8px}
 .game-card{background:#fff;border:2px solid #b6d3ec;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
 .game-card .gt{font-family:'Jua';font-size:16px;color:#27445e}
@@ -518,6 +519,7 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
               <button class="catbtn" data-cat="qna" onclick="setCat('qna')">Q&amp;A</button>
               <button class="catbtn" data-cat="aitip" onclick="setCat('aitip')">🤖 AI 활용 팁</button>
               <button class="catbtn" data-cat="prompt" onclick="setCat('prompt')">💡 프롬프트 공유</button>
+              <button class="catbtn" data-cat="bugfix" onclick="setCat('bugfix')">🛠️ 오류제보&amp;개선요청</button>
             </div>
             <div class="catrow-label">🤖 AI별 게시판 (누르면 그 AI의 활용 팁 · 프롬프트만 모아서 보여줘요!)</div>
             <div class="catbar ai-tabs" id="aiCatBar">
@@ -739,6 +741,7 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
         <option value="qna">Q&amp;A</option>
         <option value="aitip">🤖 AI 활용 팁</option>
         <option value="prompt">💡 프롬프트 공유</option>
+        <option value="bugfix">🛠️ 오류제보&amp;개선요청</option>
       </select>
       <div id="wAiWrap" hidden style="margin-bottom:8px">
         <div class="tiny" style="margin-bottom:3px">🤖 어느 AI 게시판에 올릴까요?</div>
@@ -865,10 +868,11 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
       </div>
       <div class="tiny" style="font-family:'Jua';font-size:13px;color:#3d5c78">💬 댓글 <span id="pdCmtCount">0</span></div>
       <div class="cmt-list" id="pdCmtList"></div>
-      <div class="row" style="gap:6px;margin-top:8px">
+      <div class="row" id="pdCmtRow" style="gap:6px;margin-top:8px">
         <input id="pdCmtIn" placeholder="댓글을 입력해 주세요" onkeydown="if(event.key==='Enter')addComment()">
         <button class="btn sm pink" onclick="addComment()">등록</button>
       </div>
+      <div class="tiny" id="pdCmtLockMsg" hidden style="margin-top:8px;padding:7px 10px;border-radius:8px;background:#fff8e6;border:1px solid #e5a93c;color:#8a5600;text-align:center">오류제보&amp;개선요청 답변은 회장님만 작성할 수 있어요.</div>
     </div>
   </div>
 </div>
@@ -888,6 +892,7 @@ const CAT_LABEL = {
   qna: 'Q&A',
   aitip: '활용 팁',
   prompt: '프롬프트 공유',
+  bugfix: '오류제보&개선요청',
   ai_pickle: '피클',
   ai_claude: 'Claude',
   ai_gpt: 'ChatGPT',
@@ -1360,12 +1365,20 @@ function renderPostDetail(p){
       ${p.cat === 'qna' ? `<button class="btn sm ${c.like ? 'pink' : ''}" onclick="likeComment(${idx})">💖 ${c.likes || 0}</button>` : ''}
     </div>
   `).join('') || '<div class="tiny" style="padding:8px;text-align:center">첫 댓글을 남겨 보세요!</div>';
+  const cmtLocked = (p.cat === 'bugfix' && !S.isChairman);
+  if ($('pdCmtRow')) $('pdCmtRow').hidden = cmtLocked;
+  if ($('pdCmtLockMsg')) $('pdCmtLockMsg').hidden = !cmtLocked;
 }
 function likeOpenPost(){ if (curPostId != null) likeBoard(curPostId); }
 function addComment(){
   if (!S.loggedIn){ openAuth(); return; }
   const p = (S.boardPosts || []).find(x => x.id === curPostId);
-  const txt = $('pdCmtIn').value.trim(); if (!p || !txt) return;
+  if (!p) return;
+  if (p.cat === 'bugfix' && !S.isChairman){
+    toast('오류제보&개선요청 답변은 회장님만 달 수 있어요!');
+    return;
+  }
+  const txt = $('pdCmtIn').value.trim(); if (!txt) return;
   p.comments = p.comments || [];
   p.comments.push({ who: myName(), text: txt, time: '방금' });
   S.totalCmts = (S.totalCmts || 0) + 1;
