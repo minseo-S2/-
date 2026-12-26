@@ -1436,7 +1436,7 @@ function openShopModal(){
 function pickHair(key){
   if (!key){
     S.hair = ''; saveState(S);
-    syncAllAvatars(); XX
+    syncAllAvatars(); applyRoomVisuals(); renderIdCard(); openEditModal();
     return;
   }
   const h = HAIR_STYLES.find(x => x.key === key);
