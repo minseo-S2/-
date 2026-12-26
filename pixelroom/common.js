@@ -93,6 +93,37 @@ function getCardRank(s){
   return { cur, next, likes, pct };
 }
 
+
+const DAILY_LIMIT = {
+  elem: 1,   // 가입인사 1회
+  mid: 3,    // 중딩 하루 3개
+  high: 5,   // 고딩 하루 5개
+  univ: 8,   // 대딩 하루 8개
+  alba: 12,  // 알바생 하루 12개
+  worker: 999,
+  lead: 999,
+  exec: 999,
+  ceo: 999,
+  chair: 9999
+};
+
+function todayKey(){
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function getDailyLimit(s){
+  if (s && s.isChairman) return 9999;
+  const r = getCardRank(s).cur.key;
+  return DAILY_LIMIT[r] || 3;
+}
+
+function getTodayPostCount(s){
+  const tk = todayKey();
+  if (!s || s.postCountDate !== tk) return 0;
+  return s.todayPosts || 0;
+}
+
 function defaultState() {
   return {
     loggedIn: false,

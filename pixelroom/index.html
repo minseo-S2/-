@@ -513,10 +513,10 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
           <div class="subbox">
             <h3>🏅 신분증 레벨업 사다리</h3>
             <div class="tiny" style="line-height:1.8">
-              초딩(가입) → <b>중딩(가입인사 1회!)</b> → 고딩(15) → 대딩(35)<br>
+              초딩(가입인사 1회) → <b>중딩(하루 3개)</b> → <b>고딩(하루 5개)</b> → 대딩(35·하루 8개)<br>
               → 알바생(60) → <b>회사원 사원증(100)</b><br>
               → 팀장(160) → 임원(250) → 사장(400)<br>
-              <b style="color:#8f6000">👑 회장 · 운영자 영구 골드 VIP</b><br><span style="color:#3e5c78">🍬 별사탕: 가입인사·글·추천으로 얻어 홍보글 고정·의상·꾸미기에 쓰는 토큰!</span>
+              <b style="color:#8f6000">👑 회장 · 운영자 영구 골드 VIP</b><br><span style="color:#3e5c78">🍬 별사탕: 가입인사(+10)·글(+2)·Q&A 답글 추천(+2)으로 얻는 활동 토큰!</span>
             </div>
           </div>
           <div class="subbox">
@@ -1105,6 +1105,8 @@ function openWrite(){
   if (!S.loggedIn){ openAuth(); toast('글 쓰기 전에 아이디부터 만들어 주세요!'); return; }
   $('wCat').value = (curCat !== 'all' && curCat !== 'prompt') ? curCat : (curCat === 'prompt' ? 'prompt' : 'free');
   $('wTitle').value = ''; $('wBody').value = '';
+  const lim = getDailyLimit(S), used = getTodayPostCount(S);
+  if (!S.isChairman) toast(`오늘 남은 글쓰기: ${Math.max(0, lim - used)}/${lim}개`);
   openOv('writeOv');
 }
 function applyY2K(target){
@@ -1123,6 +1125,12 @@ function submitPost(){
   const title = $('wTitle').value.trim();
   const body = $('wBody').value.trim();
   if (!title){ toast('제목을 입력해 주세요.'); return; }
+  const lim = getDailyLimit(S);
+  const used = getTodayPostCount(S);
+  if (!S.isChairman && cat !== 'greet' && used >= lim){
+    toast(`오늘 글쓰기 한도(${lim}개)를 다 썼어요! 등업하면 더 쓸 수 있어요.`);
+    return;
+  }
   if (!body){ toast('내용을 입력해 주세요.'); return; }
   if (cat === 'prompt'){
     S.prompts = S.prompts || [];
@@ -1131,7 +1139,7 @@ function submitPost(){
     S.boardPosts = S.boardPosts || [];
     S.boardPosts.unshift({ id: Date.now(), cat, title, body, who: myName(), time: '방금', likes: 0, like: 0, comments: [] });
     if (cat === 'greet' && !S.greetDone){ S.greetDone = true; S.totalLikes = Math.max(S.totalLikes || 0, 5); S.candy = (S.candy || 0) + 10; toast('가입인사 완료! 중딩 학생증 승급 + 별사탕 10개!'); }
-    else { S.candy = (S.candy || 0) + 2; }
+    else { S.candy = (S.candy || 0) + 2; const tk = todayKey(); if (S.postCountDate !== tk){ S.postCountDate = tk; S.todayPosts = 0; } S.todayPosts++; }
   }
   saveState(S); closeOv('writeOv'); setCat(cat); toast('게시글을 등록했어요!');
 }
@@ -1160,8 +1168,11 @@ function renderPostDetail(p){
   $('pdLikeBtn').textContent = `💖 추천 ${p.likes}`;
   const cmts = p.comments || [];
   $('pdCmtCount').textContent = cmts.length;
-  $('pdCmtList').innerHTML = cmts.map(c => `
-    <div class="cmt-item"><span class="cw">${esc(c.who)}</span>${esc(c.text)}<span class="ct">${c.time}</span></div>
+  $('pdCmtList').innerHTML = cmts.map((c, idx) => `
+    <div class="cmt-item" style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+      <div style="flex:1;min-width:0"><span class="cw">${esc(c.who)}</span>${esc(c.text)}<span class="ct">${c.time}</span></div>
+      ${p.cat === 'qna' ? `<button class="btn sm ${c.like ? 'pink' : ''}" onclick="likeComment(${idx})">💖 ${c.likes || 0}</button>` : ''}
+    </div>
   `).join('') || '<div class="tiny" style="padding:8px;text-align:center">첫 댓글을 남겨 보세요!</div>';
 }
 function likeOpenPost(){ if (curPostId != null) likeBoard(curPostId); }
@@ -1175,6 +1186,24 @@ function addComment(){
   renderIdCard();
   renderGames();
 }
+
+function likeComment(idx){
+  const p = (S.boardPosts || []).find(x => x.id === curPostId);
+  if (!p || !p.comments || !p.comments[idx]) return;
+  const c = p.comments[idx];
+  c.like = c.like ? 0 : 1;
+  c.likes = (c.likes || 0) + (c.like ? 1 : -1);
+  if (c.like){
+    S.candy = (S.candy || 0) + 2;
+    S.totalLikes = (S.totalLikes || 0) + 1;
+    toast('Q&A 답글 추천! 별사탕 +2개 지급!');
+  }
+  saveState(S);
+  if ($('candyNum')) $('candyNum').textContent = S.candy;
+  renderPostDetail(p);
+  renderIdCard();
+}
+
 function copyPrompt(i){
   const pr = (S.prompts || [])[i]; if (!pr) return;
   if (navigator.clipboard) navigator.clipboard.writeText(pr.body).catch(() => {});
