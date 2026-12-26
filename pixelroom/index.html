@@ -1221,16 +1221,17 @@ function renderFriends(){
     const delArmed = (window._armDelFriendCode === code);
     return `
     <div class="fr">
-      <div class="fav">${mood || av}</div>
-      <div class="fi">
+      <div class="fav" style="cursor:pointer" onclick="visitFriendRoom('${esc(code)}','${esc(disp)}')" title="미니룸 놀러가기">${mood || av}</div>
+      <div class="fi" style="cursor:pointer" onclick="visitFriendRoom('${esc(code)}','${esc(disp)}')" title="미니룸 놀러가기">
         <div class="fn" style="display:flex;align-items:center;gap:3px;flex-wrap:wrap;line-height:1.25">
           <span style="font-size:9.5px;color:#6b87a8;font-weight:700">#${esc(code)}</span>
-          <span>${esc(disp)}</span>
+          <span style="text-decoration:underline;text-decoration-color:#e8a8c4">${esc(disp)}</span>
           ${sub ? `<span style="font-size:10px;color:#5a7594;font-weight:normal">(${esc(sub)})</span>` : ''}
-          <button type="button" onclick="startEditFriendAlias('${esc(code)}')" title="이름(별명) 수정" style="border:none;background:none;padding:0 2px;cursor:pointer;font-size:11px;line-height:1">✏️</button>
+          <button type="button" onclick="event.stopPropagation();startEditFriendAlias('${esc(code)}')" title="이름(별명) 수정" style="border:none;background:none;padding:0 2px;cursor:pointer;font-size:11px;line-height:1">✏️</button>
           ${rankSel}
         </div>
       </div>
+      <button class="btn sm pink" style="padding:3px 6px;font-size:10px" onclick="visitFriendRoom('${esc(code)}','${esc(disp)}')" title="미니룸 놀러가기">🏠</button>
       <button class="btn sm" onclick="openNoteTo('${esc(disp)}','${esc(code)}')">쪽지</button>
       <button class="btn sm" style="padding:3px 6px;font-size:10px;${delArmed?'background:#ffe3e3;border-color:#d93025;color:#b00020;font-weight:800':''}" onclick="deleteFriend('${esc(code)}')">${delArmed?'확인?':'삭제'}</button>
     </div>`;
@@ -2007,7 +2008,20 @@ function renderPostDetail(p){
     cpBtn.textContent = '📋 프롬프트 복사';
     cpBtn.onclick = () => { navigator.clipboard.writeText(p.body).then(()=>toast('프롬프트를 복사했어요!')).catch(()=>toast('복사가 막혔어요. 길게 눌러 복사해 주세요!')); };
   } else if (cpBtn){ cpBtn.hidden = true; }
-  $('pdWho').textContent = p.who; $('pdTime').textContent = p.time;
+  const whoStr = String(p.who || '');
+  const whoMatch = whoStr.match(/#?(\d{4})/);
+  const authorCode = p.authorCode || (whoMatch ? whoMatch[1] : '') || (whoStr.includes('민서회장님') ? '0001' : '');
+  const whoEl = $('pdWho');
+  if (whoEl){
+    whoEl.textContent = whoStr + ' 🏠';
+    whoEl.style.cursor = 'pointer';
+    whoEl.style.textDecoration = 'underline';
+    whoEl.title = '작성자 미니룸 놀러가기';
+    whoEl.onclick = () => {
+      if (typeof visitFriendRoom === 'function') visitFriendRoom(authorCode || '0001', whoStr.replace(/\s*#\d{4}/,'').trim());
+    };
+  }
+  $('pdTime').textContent = p.time;
   $('pdTitle').textContent = p.title; $('pdBody').textContent = p.body;
   if ($('pdLinkWrap')) {
     if (p.links && p.links.length){
@@ -2530,7 +2544,7 @@ async function globalRefresh(){
       .then(txt => {
         if (!txt) return;
         const m = txt.match(/\/\*\s*PR_VER:(\d+)\s*\*\//);
-        if (m && Number(m[1]) > 75){
+        if (m && Number(m[1]) > 76){
           location.replace(location.pathname + '?v=' + m[1]);
         }
       }).catch(()=>{});
@@ -2539,7 +2553,97 @@ async function globalRefresh(){
     if (btn){ btn.disabled = false; btn.textContent = '🔄 새로고침'; }
   }, 600);
 }
-/* PR_VER:75 */
+/* PR_VER:76 */
+let _curVisitCode = '';
+let _curVisitName = '';
+function _vrRankBg(code, rank){
+  if (String(code) === '0001') return 'img/room_chairman_bg.png';
+  if (rank === 'ceo' || rank === 'exec' || String(code) === '7724' || String(code) === '4841') return 'img/room_ceo_bg.png';
+  return 'img/room_basic_sky.png';
+}
+function _vrRankChar(code, rank){
+  if (String(code) === '0001') return 'img/char_chairman.png';
+  if (rank === 'ceo' || rank === 'exec' || String(code) === '7724' || String(code) === '4841') return 'img/char_ceo.png';
+  return 'img/char_basic.png';
+}
+async function visitFriendRoom(code, name){
+  code = String(code || '').replace(/\D/g,'') || '0001';
+  const f = (S.friends || []).find(x => String(x.code) === code);
+  name = name || (f ? (f.alias || f.n) : (code === '0001' ? '민서회장님' : '유저 #' + code));
+  _curVisitCode = code;
+  _curVisitName = name;
+  const rank = (f && f.rank) || (S.appointedMap && S.appointedMap[code]) || (typeof PRESET_RANKS !== 'undefined' && PRESET_RANKS[code]) || '';
+  if ($('vrTitle')) $('vrTitle').textContent = `🏠 ${name} (#${code})의 미니룸`;
+  if ($('vrBgImg')) $('vrBgImg').src = _vrRankBg(code, rank);
+  const cEl = $('vrCharImg');
+  if (cEl){ cEl.src = _vrRankChar(code, rank); cEl.style.filter = ''; }
+  if ($('vrBubble')) $('vrBubble').textContent = (f && (f.m || f.status)) ? (f.m || f.status) : `${name}의 미니룸에 놀러 왔어 ♪`;
+  const already = (code === String(S.code)) || (S.friends || []).some(x => String(x.code) === code);
+  if ($('vrAddBtn')) $('vrAddBtn').style.display = already ? 'none' : '';
+  S.visitGuestbooks = S.visitGuestbooks || {};
+  renderVrGuestbook();
+  openOv('visitRoomOv');
+  if (typeof sbKvGet === 'function' && location.protocol.startsWith('http')){
+    try {
+      const gb = await sbKvGet('gb:' + code);
+      if (Array.isArray(gb)){
+        S.visitGuestbooks[code] = gb;
+        renderVrGuestbook();
+      }
+    } catch(e){}
+  }
+}
+function renderVrGuestbook(){
+  const el = $('vrGbList'); if (!el) return;
+  const arr = (S.visitGuestbooks && S.visitGuestbooks[_curVisitCode]) || [];
+  if (!arr.length){
+    el.innerHTML = '<div class="tiny" style="text-align:center;color:#7a6b75;padding:10px">아직 방명록이 없어요. 첫 인사를 남겨 보세요!</div>';
+    return;
+  }
+  el.innerHTML = arr.slice(0, 40).map((g, i) => `
+    <div style="background:#fff6fa;border:1px solid #f0d0e0;border-radius:9px;padding:6px 9px;font-size:11.5px;display:flex;justify-content:space-between;gap:6px">
+      <div><b style="color:#b83b72">${esc(g.who)}</b> <span style="color:#8a7d86;font-size:10px">${esc(g.t||'')}</span><div style="margin-top:2px;color:#333">${esc(g.txt)}</div></div>
+      ${(S.isChairman || g.code === String(S.code)) ? `<button type="button" onclick="vrDelGuestbook(${i})" style="border:none;background:none;color:#b00020;font-size:10px;cursor:pointer;flex-shrink:0">삭제</button>` : ''}
+    </div>`).join('');
+}
+function vrPostGuestbook(){
+  const inp = $('vrGbInp'); if (!inp) return;
+  const txt = inp.value.trim();
+  if (!txt){ toast('방명록 내용을 입력해 주세요!'); return; }
+  S.visitGuestbooks = S.visitGuestbooks || {};
+  const arr = S.visitGuestbooks[_curVisitCode] || [];
+  const d = new Date();
+  const ts = `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  arr.unshift({ who: myName(), code: String(S.code || ''), txt, t: ts });
+  S.visitGuestbooks[_curVisitCode] = arr.slice(0, 80);
+  inp.value = '';
+  saveState(S);
+  renderVrGuestbook();
+  if (typeof sbKvSet === 'function') sbKvSet('gb:' + _curVisitCode, S.visitGuestbooks[_curVisitCode]);
+  toast('방명록을 남겼어요! 📝');
+}
+function vrDelGuestbook(idx){
+  if (!S.visitGuestbooks || !S.visitGuestbooks[_curVisitCode]) return;
+  S.visitGuestbooks[_curVisitCode].splice(idx, 1);
+  saveState(S);
+  renderVrGuestbook();
+  if (typeof sbKvSet === 'function') sbKvSet('gb:' + _curVisitCode, S.visitGuestbooks[_curVisitCode]);
+}
+function vrSendNote(){
+  closeOv('visitRoomOv');
+  openNoteTo(_curVisitName, _curVisitCode);
+}
+function vrAddFriend(){
+  if (!_curVisitCode) return;
+  S.friends = S.friends || [];
+  if (!S.friends.some(x => String(x.code) === _curVisitCode)){
+    S.friends.push({ code: _curVisitCode, n: _curVisitName, av:'🫧', m:'' });
+    saveState(S);
+    renderFriends();
+    if ($('vrAddBtn')) $('vrAddBtn').style.display = 'none';
+    toast(`#${_curVisitCode} ${_curVisitName} 단짝 추가 완료!`);
+  }
+}
 setTimeout(async () => {
   try {
     if (typeof sbPullShared === 'function' && location.protocol.startsWith('http')){
@@ -3187,6 +3291,35 @@ renderAll();
   </div>
 </div>
 
+
+<div class="ov" id="visitRoomOv" style="z-index:215">
+  <div class="modal" style="max-width:420px;width:94%">
+    <div class="hdr">
+      <b id="vrTitle">🏠 미니룸 놀러가기</b>
+      <button type="button" class="win-x" onclick="closeOv('visitRoomOv')">×</button>
+    </div>
+    <div class="modal-b" style="padding:12px;display:flex;flex-direction:column;gap:10px">
+      <div id="vrStage" style="position:relative;width:100%;aspect-ratio:4/3;border-radius:14px;overflow:hidden;border:2px solid #f0b6d0;background:#e8f4ff">
+        <img id="vrBgImg" src="img/room_basic_sky.png" style="width:100%;height:100%;object-fit:cover;display:block">
+        <div id="vrBubble" style="position:absolute;top:14px;left:50%;transform:translateX(-50%);background:#fff;border:2px solid #8ab4f8;border-radius:14px;padding:5px 12px;font-size:11.5px;font-weight:700;color:#2b3a4a;max-width:86%;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.1)">놀러 와서 반가워! ♪</div>
+        <img id="vrCharImg" src="img/char_basic.png" style="position:absolute;bottom:4px;left:50%;transform:translateX(-50%);height:76%;width:auto;object-fit:contain;pointer-events:none">
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">
+        <button type="button" class="btn sm pink" id="vrNoteBtn" onclick="vrSendNote()">💌 쪽지 보내기</button>
+        <button type="button" class="btn sm" id="vrAddBtn" onclick="vrAddFriend()">➕ 단짝 추가</button>
+        <button type="button" class="btn sm" onclick="closeOv('visitRoomOv')">← 내 미니룸</button>
+      </div>
+      <div style="border-top:1px dashed #e2c2d2;padding-top:8px">
+        <div style="font-size:12px;font-weight:800;color:#4a3040;margin-bottom:6px">📝 방명록 (친구 아니어도 작성 OK!)</div>
+        <div id="vrGbList" style="max-height:160px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;margin-bottom:8px"></div>
+        <div style="display:flex;gap:6px">
+          <input id="vrGbInp" maxlength="120" placeholder="방명록·인사 한마디 남기기..." style="flex:1;font-size:12px;padding:7px 9px;border:1.5px solid #e6b8cc;border-radius:10px" onkeydown="if(event.key==='Enter')vrPostGuestbook()">
+          <button type="button" class="btn sm pink" onclick="vrPostGuestbook()">남기기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
 <div class="ov" id="editOv">
   <div class="modal" style="max-width:520px">
