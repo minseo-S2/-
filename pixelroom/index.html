@@ -540,6 +540,20 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
               <button class="catbtn" data-pfx="tip" onclick="setAiPrefix('tip')">활용팁</button>
               <button class="catbtn" data-pfx="prompt" onclick="setAiPrefix('prompt')">프롬프트 공유</button>
             </div>
+            <div id="promptPrefixBar" class="catbar" style="margin-top:6px;padding:6px 8px;background:#fff8ec;border-radius:10px;border:1.5px dashed #e7b86a" hidden>
+              <span class="tiny" style="font-family:'Jua';color:#7a4d00;margin-right:4px">앞머리</span>
+              <button class="catbtn on" data-ppfx="all" onclick="setPromptPrefix('all')">전체</button>
+              <button class="catbtn" data-ppfx="ai_common" onclick="setPromptPrefix('ai_common')">[범용]</button>
+              <button class="catbtn" data-ppfx="ai_pickle" onclick="setPromptPrefix('ai_pickle')">[피클]</button>
+              <button class="catbtn" data-ppfx="ai_claude" onclick="setPromptPrefix('ai_claude')">[Claude]</button>
+              <button class="catbtn" data-ppfx="ai_gpt" onclick="setPromptPrefix('ai_gpt')">[ChatGPT]</button>
+              <button class="catbtn" data-ppfx="ai_gemini" onclick="setPromptPrefix('ai_gemini')">[Gemini]</button>
+              <button class="catbtn" data-ppfx="ai_pplx" onclick="setPromptPrefix('ai_pplx')">[Perplexity]</button>
+              <button class="catbtn" data-ppfx="ai_grok" onclick="setPromptPrefix('ai_grok')">[Grok]</button>
+              <button class="catbtn" data-ppfx="ai_mj" onclick="setPromptPrefix('ai_mj')">[Midjourney]</button>
+              <button class="catbtn" data-ppfx="ai_suno" onclick="setPromptPrefix('ai_suno')">[Suno]</button>
+              <button class="catbtn" data-ppfx="ai_cursor" onclick="setPromptPrefix('ai_cursor')">[Cursor]</button>
+            </div>
             <div class="qna-banner" id="qnaBanner" hidden>
               <span>⭐ Q&amp;A 보상: 추천 받을 때마다 별사탕 적립! (베스트 답변 +10 · 인기 질문 +20)</span>
               <span class="chip pink">추천 1회 = +2🍬</span>
@@ -745,8 +759,9 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
         <option value="bugfix">🛠️ 오류제보&amp;개선요청</option>
       </select>
       <div id="wAiWrap" hidden style="margin-bottom:8px">
-        <div class="tiny" style="margin-bottom:3px">🤖 어느 AI 게시판에 올릴까요?</div>
+        <div class="tiny" id="wAiLabel" style="margin-bottom:3px">🏷️ 앞머리 (AI 선택)</div>
         <select id="wAi">
+          <option value="ai_common">🌐 [범용] (모든 AI 공통)</option>
           <option value="ai_pickle">🍥 피클 (Pickle)</option>
           <option value="ai_claude">Claude</option>
           <option value="ai_gpt">ChatGPT</option>
@@ -940,6 +955,7 @@ const CAT_LABEL = {
   aitip: '활용 팁',
   prompt: '프롬프트 공유',
   bugfix: '오류제보&개선요청',
+  ai_common: '범용',
   ai_pickle: '피클',
   ai_claude: 'Claude',
   ai_gpt: 'ChatGPT',
@@ -1259,10 +1275,18 @@ function setAiPrefix(pfx){
   document.querySelectorAll('#aiPrefixBar .catbtn').forEach(b => b.classList.toggle('on', b.dataset.pfx === pfx));
   renderBoard();
 }
+let curPromptPrefix = 'all';
+function setPromptPrefix(ppfx){
+  curPromptPrefix = ppfx;
+  document.querySelectorAll('#promptPrefixBar .catbtn').forEach(b => b.classList.toggle('on', b.dataset.ppfx === ppfx));
+  renderBoard();
+}
 function setCat(cat){
   curCat = cat;
   if ($('aiPrefixBar')) $('aiPrefixBar').hidden = !cat.startsWith('ai_');
+  if ($('promptPrefixBar')) $('promptPrefixBar').hidden = (cat !== 'prompt');
   if (!cat.startsWith('ai_')) curAiPrefix = 'all';
+  if (cat !== 'prompt') curPromptPrefix = 'all';
   document.querySelectorAll('#catBar .catbtn, #aiCatBar .catbtn').forEach(b => b.classList.toggle('on', b.dataset.cat === cat));
   renderBoard();
   renderIdCard();
@@ -1280,16 +1304,18 @@ function renderBoard(){
   const all = S.boardPosts || [];
   let list;
   if (curCat === 'all') list = all;
+  else if (curCat === 'prompt') list = all.filter(x => x.cat === 'prompt' && (curPromptPrefix === 'all' || (x.ai || 'ai_common') === curPromptPrefix));
   else if (curCat.startsWith('ai_')) list = all.filter(x => (x.ai === curCat || x.cat === curCat) && (curAiPrefix === 'all' || (curAiPrefix === 'tip' ? x.cat === 'aitip' : x.cat === 'prompt')));
   else list = all.filter(x => x.cat === curCat);
   $('boardBody').innerHTML = list.map(p => {
     const cls = (p.cat === 'prompt') ? 'prompt' : (p.cat === 'aitip' ? 'ai' : (p.cat.startsWith('ai_') ? 'ai' : p.cat));
     const cCount = (p.comments || []).length;
-    const lab = (CAT_LABEL[p.cat] || '기타') + (p.ai && CAT_LABEL[p.ai] ? ' · ' + CAT_LABEL[p.ai] : '');
+    const pfxTag = p.cat === 'prompt' ? `[${CAT_LABEL[p.ai || 'ai_common'] || '범용'}] ` : '';
+    const lab = (CAT_LABEL[p.cat] || '기타') + (p.cat !== 'prompt' && p.ai && CAT_LABEL[p.ai] ? ' · ' + CAT_LABEL[p.ai] : '');
     return `
     <div class="board-row" style="cursor:pointer" onclick="openPost(${p.id})">
       <span class="ctag ${cls}">${lab}</span>
-      <span class="board-title">${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="color:inherit;text-decoration:none">🔗 ${esc(p.title)}</a>` : esc(p.title)}${cCount ? ` <span style="color:#d85c94;font-size:12px">[${cCount}]</span>` : ''}</span>
+      <span class="board-title">${pfxTag ? `<span style="color:#8a5600;font-weight:700">${esc(pfxTag)}</span>` : ''}${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="color:inherit;text-decoration:none">🔗 ${esc(p.title)}</a>` : esc(p.title)}${cCount ? ` <span style="color:#d85c94;font-size:12px">[${cCount}]</span>` : ''}</span>
       <span class="board-meta hide-m">${esc(p.who)}</span>
       <span class="board-meta hide-m">${p.time}</span>
       <span style="text-align:center" onclick="event.stopPropagation()">
@@ -1341,6 +1367,18 @@ function addWriteLinkRow(val){
 function syncWriteAi(){
   const c = $('wCat') ? $('wCat').value : '';
   if ($('wAiWrap')) $('wAiWrap').hidden = !(c === 'aitip' || c === 'prompt');
+  if ($('wAiLabel')){
+    $('wAiLabel').textContent = (c === 'prompt')
+      ? '🏷️ 프롬프트 앞머리 ([범용], [피클], [Claude] 등 선택)'
+      : '🤖 어느 AI 게시판에 올릴까요?';
+  }
+  const commonOpt = $('wAi') ? $('wAi').querySelector('option[value="ai_common"]') : null;
+  if (commonOpt){
+    commonOpt.hidden = (c !== 'prompt');
+    commonOpt.disabled = (c !== 'prompt');
+    if (c === 'prompt' && !$('wAi').value) $('wAi').value = 'ai_common';
+    if (c !== 'prompt' && $('wAi').value === 'ai_common') $('wAi').value = 'ai_pickle';
+  }
   const showLinks = (c === 'promo' || !!S.isChairman);
   if ($('wLinksWrap')) $('wLinksWrap').hidden = !showLinks;
   if ($('wLinksLabel')) $('wLinksLabel').textContent = S.isChairman ? '🔗 링크 첨부 (회장님은 자유!)' : '🔗 홍보 링크 첨부 (최대 5개 · 동일 링크 하루 1회 제한)';
@@ -1358,6 +1396,7 @@ function openWrite(){
   });
   const firstAllowed = cfg.catOrder.find(c => !cfg.hiddenCats[c] && (S.isChairman || !cfg.writeChairOnly[c])) || 'free';
   if (curCat === 'all' || (!S.isChairman && cfg.writeChairOnly[curCat]) || cfg.hiddenCats[curCat]) $('wCat').value = firstAllowed;
+  else if (curCat === 'prompt'){ $('wCat').value = 'prompt'; if ($('wAi')) $('wAi').value = (curPromptPrefix !== 'all' ? curPromptPrefix : 'ai_common'); }
   else if (curCat.startsWith('ai_')){ $('wCat').value = 'aitip'; if ($('wAi')) $('wAi').value = curCat; }
   else $('wCat').value = curCat;
   if ($('wLinksBox')) $('wLinksBox').innerHTML = '';
@@ -1385,7 +1424,7 @@ function submitPost(){
     toast(`${CAT_LABEL[cat] || '이'} 게시판 글쓰기는 회장님만 할 수 있어요!`);
     return;
   }
-  const ai = (cat === 'aitip' || cat === 'prompt') ? ($('wAi') ? $('wAi').value : 'ai_pickle') : '';
+  const ai = (cat === 'prompt') ? ($('wAi') ? $('wAi').value : 'ai_common') : ((cat === 'aitip') ? ($('wAi') ? $('wAi').value : 'ai_pickle') : '');
   const title = $('wTitle').value.trim();
   const body = $('wBody').value.trim();
   if (!title){ toast('제목을 입력해 주세요.'); return; }
@@ -1663,8 +1702,16 @@ function applyAdminConfig(){
   const wAi = $('wAi');
   if (wAi){
     wAi.querySelectorAll('option').forEach(opt => {
+      if (opt.value === 'ai_common') return;
       if (cfg.deletedCats[opt.value] || !cfg.aiOrder.includes(opt.value)) opt.remove();
     });
+    let commonOpt = wAi.querySelector('option[value="ai_common"]');
+    if (!commonOpt){
+      commonOpt = document.createElement('option');
+      commonOpt.value = 'ai_common';
+      commonOpt.textContent = '🌐 [범용] (모든 AI 공통)';
+    }
+    wAi.insertBefore(commonOpt, wAi.firstChild);
     cfg.aiOrder.forEach(k => {
       let opt = wAi.querySelector(`option[value="${k}"]`);
       if (!opt){
