@@ -442,6 +442,76 @@ a.undchk[aria-disabled="true"]{opacity:.45;}
 @keyframes rmblnfloat{0%,100%{transform:translateY(0) rotate(-1.5deg);}50%{transform:translateY(-4px) rotate(1.5deg);}}
 
 </style>
+<script>
+(function(){
+  var MAX_BYTES = 48000;
+  function byteLen(s){
+    try { return new TextEncoder().encode(s).length; }
+    catch(e){ return s.length * 2; }
+  }
+  function pageUrl(baseUrl, idx){ return idx === 0 ? baseUrl : baseUrl + '_p' + (idx + 1); }
+  function metaUrl(baseUrl){ return baseUrl + '_meta'; }
+  window.__mdbGet = function(baseUrl, key){
+    return fetch(metaUrl(baseUrl), {cache:'no-store'})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .catch(function(){ return null; })
+      .then(function(m){
+        var pages = (m && m.pages && m.pages > 1) ? m.pages : 1;
+        var jobs = [];
+        for (var i = 0; i < pages; i++){
+          jobs.push(
+            fetch(pageUrl(baseUrl, i), {cache:'no-store'})
+              .then(function(r){ return r.ok ? r.json() : null; })
+              .catch(function(){ return null; })
+          );
+        }
+        return Promise.all(jobs).then(function(res){
+          var merged = [];
+          for (var j = 0; j < res.length; j++){
+            var arr = res[j] && res[j][key];
+            if (Array.isArray(arr)) merged = merged.concat(arr);
+          }
+          var out = {}; out[key] = merged;
+          return out;
+        });
+      });
+  };
+  window.__mdbSet = function(baseUrl, key, items){
+    var list = Array.isArray(items) ? items : [];
+    var chunks = [], cur = [];
+    for (var i = 0; i < list.length; i++){
+      var testObj = {}; testObj[key] = cur.concat([list[i]]);
+      if (cur.length && byteLen(JSON.stringify(testObj)) > MAX_BYTES){
+        chunks.push(cur);
+        cur = [list[i]];
+      } else {
+        cur.push(list[i]);
+      }
+    }
+    if (cur.length || !chunks.length) chunks.push(cur);
+    var saves = chunks.map(function(ch, idx){
+      var obj = {}; obj[key] = ch;
+      return fetch(pageUrl(baseUrl, idx), {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(obj)
+      }).then(function(r){
+        if (!r.ok) throw new Error('저장 실패 (' + r.status + ')');
+      });
+    });
+    return Promise.all(saves).then(function(){
+      return fetch(metaUrl(baseUrl), {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({pages: chunks.length, count: list.length, updatedAt: Date.now()})
+      });
+    }).then(function(r){
+      if (!r.ok) throw new Error('메타 저장 실패 (' + r.status + ')');
+      return list;
+    });
+  };
+})();
+</script>
 </head>
 <body>
 <div class="topbar"><span>♙⁺</span><span>↻</span><span>≡</span></div>
@@ -1204,8 +1274,7 @@ function mergeGB(remote){
   return out;
 }
 function loadGB(){
-  fetch(GB_REMOTE, {cache:'no-store'})
-    .then(r=>{ if(!r.ok) throw new Error('err'); return r.json(); })
+  window.__mdbGet(GB_REMOTE, 'entries')
     .then(d=>{ GB = mergeGB(d && d.entries); renderGB(); })
     .catch(()=>{ GB = mergeGB([]); renderGB(); });
 }
@@ -1219,30 +1288,26 @@ async function verifyGBPw(pw, delHash){
   return (await gbHash('gb-' + String(pw||''))) === delHash;
 }
 function editGB(id, text){
-  fetch(GB_REMOTE, {cache:'no-store'}).then(r=>r.json()).then(d=>{
+  window.__mdbGet(GB_REMOTE, 'entries').then(d=>{
     const cur = (d && Array.isArray(d.entries)) ? d.entries : [];
     let found = false;
     const next = cur.map(e=>{ if (e && e.id === id){ found = true; return Object.assign({}, e, {text:text}); } return e; });
     if (!found){ gbNotice('기본 환영글은 수정할 수 없어.'); return null; }
-    return fetch(GB_REMOTE, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({entries:next})})
-      .then(r=>{ if(!r.ok) throw new Error('save'); return next; });
+    return window.__mdbSet(GB_REMOTE, 'entries', next);
   }).then(next=>{ if (next){ GB = mergeGB(next); renderGB(); gbNotice('방명록 수정했어!'); } })
     .catch(()=>{ gbNotice('잠시 뒤 다시 시도해 줘!'); });
 }
 function delGB(id){
-  fetch(GB_REMOTE, {cache:'no-store'}).then(r=>r.json()).then(d=>{
+  window.__mdbGet(GB_REMOTE, 'entries').then(d=>{
     const cur = (d && Array.isArray(d.entries)) ? d.entries : [];
     const next = cur.filter(e=>e && e.id !== id);
     if (next.length === cur.length){ gbNotice('기본 환영글은 삭제할 수 없어.'); return null; }
-    return fetch(GB_REMOTE, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({entries:next})})
-      .then(r=>{ if(!r.ok) throw new Error('save'); return next; });
+    return window.__mdbSet(GB_REMOTE, 'entries', next);
   }).then(next=>{ if (next){ GB = mergeGB(next); renderGB(); gbNotice('방명록 삭제했어!'); } })
     .catch(()=>{ gbNotice('잠시 뒤 다시 시도해 줘!'); });
 }
 function replyGB(id, text){
-  fetch(GB_REMOTE, {cache:'no-store'})
-    .then(r=>r.ok?r.json():{entries:[]})
-    .catch(()=>({entries:[]}))
+  window.__mdbGet(GB_REMOTE, 'entries').catch(()=>({entries:[]}))
     .then(d=>{
       const cur = (d && Array.isArray(d.entries)) ? d.entries : [];
       let found = false;
@@ -1251,8 +1316,7 @@ function replyGB(id, text){
         gbNotice('기본 환영글은 여기서 답글 저장이 안 돼.');
         return null;
       }
-      return fetch(GB_REMOTE, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({entries:next})})
-        .then(r=>{ if(!r.ok) throw new Error('save'); return next; });
+      return window.__mdbSet(GB_REMOTE, 'entries', next);
     })
     .then(next=>{ if (next){ GB = mergeGB(next); renderGB(); gbNotice('답글 저장했어!'); } })
     .catch(()=>{ gbNotice('잠시 뒤 다시 시도해 줘!'); });
@@ -1306,14 +1370,11 @@ function gbNotice(msg){
     if (btn) btn.disabled = true;
     (pw ? gbHash('gb-' + pw) : Promise.resolve('')).then(dh=>{
       const entry = {id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), name:name, gender:g, text:text, reply:'', delHash:dh, ts:Date.now()};
-      return fetch(GB_REMOTE, {cache:'no-store'})
-        .then(r=>r.ok?r.json():{entries:[]})
-        .catch(()=>({entries:[]}))
+      return window.__mdbGet(GB_REMOTE, 'entries').catch(()=>({entries:[]}))
         .then(d=>{
           const cur = (d && Array.isArray(d.entries)) ? d.entries : [];
           const next = [entry].concat(cur).slice(0, 150);
-          return fetch(GB_REMOTE, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({entries:next})})
-            .then(r=>{ if(!r.ok) throw new Error('save'); return next; });
+          return window.__mdbSet(GB_REMOTE, 'entries', next);
         });
     })
       .then(next=>{
@@ -1732,12 +1793,10 @@ function maybeAutoCert(){
     });
   }
   function saveRemote(next){
-    return fetch(TC_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({posts:next})})
-      .then(function(r){ if(!r.ok) throw new Error('save'); POSTS = next; render(); });
+    return window.__mdbSet(TC_URL, 'posts', next).then(function(){ POSTS = next; render(); });
   }
   function load(){
-    fetch(TC_URL, {cache:'no-store'})
-      .then(function(r){ return r.ok ? r.json() : {posts:[]}; })
+    window.__mdbGet(TC_URL, 'posts')
       .then(function(d){ POSTS = (d && Array.isArray(d.posts)) ? d.posts : []; render(); })
       .catch(function(){ POSTS = []; render(); });
   }
@@ -1789,7 +1848,7 @@ function maybeAutoCert(){
         var pid = this.getAttribute('data-pid');
         var pw = window.prompt('작성할 때 넣은 암호(또는 운영자 암호)를 입력해 주세요.');
         if (pw === null) return;
-        fetch(TC_URL, {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+        window.__mdbGet(TC_URL, 'posts').then(function(d){
           var cur = (d && Array.isArray(d.posts)) ? d.posts : [];
           var target = cur.find(function(x){ return x.id === pid; });
           if (!target) return;
@@ -1809,7 +1868,7 @@ function maybeAutoCert(){
         var nlk = lkEl ? lkEl.value.trim() : '';
         var ntx = txEl ? txEl.value.trim() : '';
         if (!ntx){ notice('소개글을 적어 줘.'); return; }
-        fetch(TC_URL, {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+        window.__mdbGet(TC_URL, 'posts').then(function(d){
           var cur = (d && Array.isArray(d.posts)) ? d.posts : [];
           var next = cur.map(function(x){ return x.id===pid ? Object.assign({}, x, {link:nlk, text:ntx}) : x; });
           return saveRemote(next);
@@ -1821,7 +1880,7 @@ function maybeAutoCert(){
         var pid = this.getAttribute('data-pid');
         var pw = window.prompt('작성할 때 넣은 암호를 입력해 주세요.');
         if (pw === null) return;
-        fetch(TC_URL, {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+        window.__mdbGet(TC_URL, 'posts').then(function(d){
           var cur = (d && Array.isArray(d.posts)) ? d.posts : [];
           var target = cur.find(function(x){ return x.id === pid; });
           if (!target) return;
@@ -1837,7 +1896,7 @@ function maybeAutoCert(){
         var pid = this.getAttribute('data-pid'), cid = this.getAttribute('data-cid');
         var pw = window.prompt('댓글 삭제용 암호를 입력해 주세요.');
         if (pw === null) return;
-        fetch(TC_URL, {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+        window.__mdbGet(TC_URL, 'posts').then(function(d){
           var cur = (d && Array.isArray(d.posts)) ? d.posts : [];
           var target = cur.find(function(x){ return x.id === pid; });
           var cm = target && (target.comments||[]).find(function(c){ return c.id === cid; });
@@ -1858,7 +1917,7 @@ function maybeAutoCert(){
         if (!nm || !tx || !pw) return;
         hashStr('tchin-' + pw).then(function(h){
           var c = {id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5), name:nm, text:tx, delHash:h, ts:Date.now()};
-          return fetch(TC_URL, {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+          return window.__mdbGet(TC_URL, 'posts').then(function(d){
             var cur = (d && Array.isArray(d.posts)) ? d.posts : [];
             var next = cur.map(function(x){ return x.id===pid ? Object.assign({}, x, {comments:(x.comments||[]).concat([c]).slice(-60)}) : x; });
             return saveRemote(next);
@@ -1908,7 +1967,7 @@ function maybeAutoCert(){
     ]).then(function(res){
       var h = res[0], phUrl = res[1];
       var post = {id:newPid, name:nm, link:lk, links:lks, text:tx, photo:phUrl||'', delHash:h, ts:Date.now(), comments:[]};
-      return fetch(TC_URL, {cache:'no-store'}).then(function(r){ return r.ok ? r.json() : {posts:[]}; }).catch(function(){ return {posts:[]}; }).then(function(d){
+      return window.__mdbGet(TC_URL, 'posts').catch(function(){ return {posts:[]}; }).then(function(d){
         var cur = (d && Array.isArray(d.posts)) ? d.posts : [];
         return saveRemote([post].concat(cur).slice(0, 120));
       });
@@ -2023,12 +2082,10 @@ function maybeAutoCert(){
     }
   }
   function saveRemote(next){
-    return fetch(DY_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({items:next})})
-      .then(function(r){ if(!r.ok) throw new Error('save'); ITEMS = next; render(); });
+    return window.__mdbSet(DY_URL, 'items', next).then(function(){ ITEMS = next; render(); });
   }
   function load(){
-    fetch(DY_URL, {cache:'no-store'})
-      .then(function(r){ return r.ok ? r.json() : {items:[]}; })
+    window.__mdbGet(DY_URL, 'items')
       .then(function(d){ ITEMS = (d && Array.isArray(d.items)) ? d.items : []; updCount(); if (isOwner()) render(); })
       .catch(function(){ updCount(); if (isOwner()) render(); });
   }
