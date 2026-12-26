@@ -200,11 +200,17 @@ function applyHairDyeToEl(el, rawSrc, colorKey, isFace){
   img.onerror = () => { el.src = rawSrc; };
   img.src = rawSrc;
 }
-function applyChairOutfitHair(el, hairFullSrc, colorKey){
+function applyOutfitHairDye(el, hairFullSrc, outfitKey, colorKey){
   if (!el) return;
   el.style.filter = '';
-  const bodySrc = CHAIRMAN_AVATAR.full;
-  const cacheKey = 'chair|' + hairFullSrc + '|' + (colorKey || '');
+  const bodySrc = (outfitKey === 'chair_hip') ? CHAIRMAN_AVATAR.full
+                : (outfitKey === 'ceo_lux')   ? CEO_AVATAR.full
+                : null;
+  if (!bodySrc || hairFullSrc === bodySrc){
+    applyHairDyeToEl(el, bodySrc || hairFullSrc, colorKey, false);
+    return;
+  }
+  const cacheKey = 'comp|' + bodySrc + '|' + hairFullSrc + '|' + (colorKey || '');
   if (_hairDyeCache[cacheKey]){ el.src = _hairDyeCache[cacheKey]; return; }
   const hImg = new Image();
   const bImg = new Image();
@@ -234,8 +240,13 @@ function applyChairOutfitHair(el, hairFullSrc, colorKey){
       applyHairDyeToEl(el, hairFullSrc, colorKey, false);
     }
   };
+  hImg.onerror = () => { applyHairDyeToEl(el, bodySrc, colorKey, false); };
+  bImg.onerror = () => { applyHairDyeToEl(el, hairFullSrc, colorKey, false); };
   hImg.onload = done; bImg.onload = done;
   hImg.src = hairFullSrc; bImg.src = bodySrc;
+}
+function applyChairOutfitHair(el, hairFullSrc, colorKey){
+  applyOutfitHairDye(el, hairFullSrc, 'chair_hip', colorKey);
 }
 function isLuxUnlocked(s){
   return !!(s && (s.isChairman || s.appointedRole === 'ceo' || s.appointedRole === 'exec' || String(s.code) === '7724'));

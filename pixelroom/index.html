@@ -2475,7 +2475,7 @@ function globalRefresh(){
       .then(txt => {
         if (!txt) return;
         const m = txt.match(/\/\*\s*PR_VER:(\d+)\s*\*\//);
-        if (m && Number(m[1]) > 69){
+        if (m && Number(m[1]) > 70){
           location.replace(location.pathname + '?v=' + m[1]);
         }
       }).catch(()=>{});
@@ -2484,7 +2484,7 @@ function globalRefresh(){
     if (btn){ btn.disabled = false; btn.textContent = '🔄 새로고침'; }
   }, 600);
 }
-/* PR_VER:69 */
+/* PR_VER:70 */
 function openGuideModal(){ openOv('guideOv'); }
 function openLinkModal(){
   ensureLinkCode(S);
@@ -2626,11 +2626,9 @@ function renderEditModal(){
     const av = curAvatarInfo(S);
     const hl = HAIR_STYLES.find(x => x.key === S.hair);
     const avName = hl ? hl.label : (S.isChairman ? CHAIRMAN_AVATAR.label : '기본 캐릭터');
-    const useChairBody = !!(S.isChairman && S.chairOutfit !== false && S.hair && S.hair !== 'ceo');
-    if (useChairBody && typeof applyChairOutfitHair === 'function'){
-      applyChairOutfitHair(pv, charSrc(S), S.hairColor);
-    } else if (typeof applyHairDyeToEl === 'function'){
-      applyHairDyeToEl(pv, charSrc(S), S.hairColor, false);
+    const curOutfit = S.outfit || (S.isChairman ? 'chair_hip' : 'basic');
+    if (typeof applyOutfitHairDye === 'function'){
+      applyOutfitHairDye(pv, charSrc(S), curOutfit, S.hairColor);
     } else {
       pv.src = charSrc(S);
     }
@@ -2653,8 +2651,7 @@ function renderEditModal(){
       const un = hairUnlocked(h.key), hs = hairShopItem(h.key);
       return `<button class="btn sm ${(S.hair||'')===h.key ? 'pink':''}" onclick="pickHair('${h.key}')">${h.g==='f'?'여':'남'} · ${h.label}${un ? '' : ` 🔒🍬${hs.price}`}</button>`;
     });
-    if (isLuxUnlocked(S)) btns.unshift(`<button class="btn sm ${S.hair==='ceo'?'pink':''}" onclick="pickHair('ceo')">💼 사장·임원 럭셔리 착장</button>`);
-    if (S.isChairman) btns.unshift(`<button class="btn sm ${!S.hair?'pink':''}" onclick="pickHair('')">👑 회장님 착장(핑크 힙)</button>`);
+    if (S.isChairman) btns.unshift(`<button class="btn sm ${!S.hair?'pink':''}" onclick="pickHair('')">기본 헤어</button>`);
     hg.innerHTML = btns.join('');
   }
   const hcg = $('hairColorGrid');
@@ -2677,14 +2674,14 @@ function renderEditModal(){
   if (ig){
     const owned = S.ownedItems || [];
     const its = SHOP_ITEMS.filter(it => (it.kind === 'outfit' || it.kind === 'bubble') && !it.vipOnly);
-    let htm = `<button class="btn sm ${S.outfit === 'basic' ? 'pink' : ''}" onclick="pickOutfitItem('basic')">기본 착장</button>`;
-    if (S.isChairman){
-      const coOn = (S.chairOutfit !== false);
-      htm = `<button class="btn sm ${coOn ? 'pink' : ''}" onclick="toggleChairOutfit()">👑 회장님 핑크 힙 의상 ${coOn?'ON':'OFF'}</button>` + htm;
-    }
+    const curOutfit = S.outfit || (S.isChairman ? 'chair_hip' : 'basic');
+    let htm = '';
+    if (S.isChairman) htm += `<button class="btn sm ${curOutfit === 'chair_hip' ? 'pink' : ''}" onclick="pickOutfitItem('chair_hip')">👑 회장님 핑크 힙 의상</button>`;
+    if (isLuxUnlocked(S)) htm += `<button class="btn sm ${curOutfit === 'ceo_lux' ? 'pink' : ''}" onclick="pickOutfitItem('ceo_lux')">💼 사장·임원 럭셔리 착장</button>`;
+    htm += `<button class="btn sm ${curOutfit === 'basic' ? 'pink' : ''}" onclick="pickOutfitItem('basic')">기본 착장</button>`;
     htm += its.map(it => {
       const has = owned.includes(it.id);
-      const worn = it.kind === 'outfit' ? (S.outfit === it.id) : (S.bubbleSkin === it.id);
+      const worn = it.kind === 'outfit' ? (curOutfit === it.id) : (S.bubbleSkin === it.id);
       return `<button class="btn sm ${worn ? 'pink' : ''}" onclick="${it.kind === 'outfit' ? 'pickOutfitItem' : 'pickBubbleItem'}('${it.id}')">${it.name}${has ? '' : ` 🔒🍬${it.price}`}</button>`;
     }).join('');
     ig.innerHTML = htm;
@@ -2709,6 +2706,14 @@ function openShopModal(){
 }
 
 function pickOutfitItem(id){
+  if (id === 'chair_hip'){
+    if (!S.isChairman){ toast('회장님 전용 의상이에요!'); return; }
+    S.outfit = 'chair_hip'; saveState(S); syncAllAvatars(); applyRoomVisuals(); renderIdCard(); openEditModal(); toast('👑 회장님 핑크 힙 의상 착용! (머리 자유 변경 가능)'); return;
+  }
+  if (id === 'ceo_lux'){
+    if (!isLuxUnlocked(S)){ toast('임원·사장·회장님 전용 의상이에요!'); return; }
+    S.outfit = 'ceo_lux'; saveState(S); syncAllAvatars(); applyRoomVisuals(); renderIdCard(); openEditModal(); toast('💼 사장·임원 럭셔리 착장 착용! (머리 자유 변경 가능)'); return;
+  }
   if (id === 'basic'){ S.outfit = 'basic'; saveState(S); syncAllAvatars(); applyRoomVisuals(); renderIdCard(); openEditModal(); toast('기본 착장으로 바꿨어요!'); return; }
   const it = SHOP_ITEMS.find(x => x.id === id);
   if (!it) return;
@@ -2846,12 +2851,10 @@ function syncAllAvatars(){
     if (el) el.src = srcFace;
   });
   const rc = $('roomChar');
-  const useChairBody2 = !!(S.isChairman && S.chairOutfit !== false && S.hair && S.hair !== 'ceo');
+  const curOutfit2 = S.outfit || (S.isChairman ? 'chair_hip' : 'basic');
   if (rc){
-    if (useChairBody2 && typeof applyChairOutfitHair === 'function'){
-      applyChairOutfitHair(rc, charSrc(S), S.hairColor);
-    } else if (typeof applyHairDyeToEl === 'function'){
-      applyHairDyeToEl(rc, charSrc(S), S.hairColor, false);
+    if (typeof applyOutfitHairDye === 'function'){
+      applyOutfitHairDye(rc, charSrc(S), curOutfit2, S.hairColor);
     } else {
       rc.src = charSrc(S);
     }
