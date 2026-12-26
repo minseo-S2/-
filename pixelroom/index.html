@@ -1752,7 +1752,7 @@ function renderBoard(){
     <div class="board-row" style="cursor:pointer;${topRank?'background:#fff8fb;':''}" onclick="openPost(${p.id})">
       <span class="ctag ${cls}">${lab}</span>
       <span class="board-title">${topBadge}${pfxTag ? `<span style="color:#8a5600;font-weight:700">${esc(pfxTag)}</span>` : ''}${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="color:inherit;text-decoration:none">🔗 ${esc(p.title)}</a>` : esc(p.title)}${cCount ? ` <span style="color:#d85c94;font-size:12px">[${cCount}]</span>` : ''}</span>
-      <span class="board-meta hide-m">${esc(p.who)}</span>
+      <span class="board-meta hide-m" style="cursor:pointer;text-decoration:underline;text-decoration-color:#e8a8c4" onclick="event.stopPropagation();visitFriendRoom('${esc((p.authorCode || ((String(p.who||'').match(/#?(\d{4})/)||[])[1]) || (String(p.who||'').includes('민서회장님')?'0001':'0001')))}','${esc(String(p.who||'').replace(/\s*#\d{4}/,'').trim())}')" title="미니룸 놀러가기">${esc(p.who)}</span>
       <span class="board-meta hide-m">${p.time}</span>
       <span style="text-align:center;display:inline-flex;align-items:center;gap:4px;justify-content:center" onclick="event.stopPropagation()">
         <button class="btn sm ${p.like ? 'pink' : ''}" onclick="likeBoard(${p.id})">💖 ${p.likes}</button>
@@ -2544,7 +2544,7 @@ async function globalRefresh(){
       .then(txt => {
         if (!txt) return;
         const m = txt.match(/\/\*\s*PR_VER:(\d+)\s*\*\//);
-        if (m && Number(m[1]) > 77){
+        if (m && Number(m[1]) > 78){
           location.replace(location.pathname + '?v=' + m[1]);
         }
       }).catch(()=>{});
@@ -2553,7 +2553,7 @@ async function globalRefresh(){
     if (btn){ btn.disabled = false; btn.textContent = '🔄 새로고침'; }
   }, 600);
 }
-/* PR_VER:77 */
+/* PR_VER:78 */
 function openGamePlay(url, title){
   if (!url) return;
   let ov = $('gamePlayOv');
@@ -2619,7 +2619,7 @@ function renderVrGuestbook(){
   const el = $('vrGbList'); if (!el) return;
   const arr = (S.visitGuestbooks && S.visitGuestbooks[_curVisitCode]) || [];
   if (!arr.length){
-    el.innerHTML = '<div class="tiny" style="text-align:center;color:#7a6b75;padding:10px">아직 방명록이 없어요. 첫 인사를 남겨 보세요!</div>';
+    el.innerHTML = '<div class="tiny" style="text-align:center;color:#7a6b75;padding:10px">아직 한줄톡이 없어요. 첫 한줄톡을 남겨 보세요!</div>';
     return;
   }
   el.innerHTML = arr.slice(0, 40).map((g, i) => `
@@ -2631,7 +2631,7 @@ function renderVrGuestbook(){
 function vrPostGuestbook(){
   const inp = $('vrGbInp'); if (!inp) return;
   const txt = inp.value.trim();
-  if (!txt){ toast('방명록 내용을 입력해 주세요!'); return; }
+  if (!txt){ toast('한줄톡 내용을 입력해 주세요!'); return; }
   S.visitGuestbooks = S.visitGuestbooks || {};
   const arr = S.visitGuestbooks[_curVisitCode] || [];
   const d = new Date();
@@ -2642,7 +2642,7 @@ function vrPostGuestbook(){
   saveState(S);
   renderVrGuestbook();
   if (typeof sbKvSet === 'function') sbKvSet('gb:' + _curVisitCode, S.visitGuestbooks[_curVisitCode]);
-  toast('방명록을 남겼어요! 📝');
+  toast('한줄톡을 남겼어요! 💬');
 }
 function vrDelGuestbook(idx){
   if (!S.visitGuestbooks || !S.visitGuestbooks[_curVisitCode]) return;
@@ -3333,11 +3333,11 @@ renderAll();
         <button type="button" class="btn sm" onclick="closeOv('visitRoomOv')">← 내 미니룸</button>
       </div>
       <div style="border-top:1px dashed #e2c2d2;padding-top:8px">
-        <div style="font-size:12px;font-weight:800;color:#4a3040;margin-bottom:6px">📝 방명록 (친구 아니어도 작성 OK!)</div>
-        <div id="vrGbList" style="max-height:160px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;margin-bottom:8px"></div>
+        <div style="font-size:12px;font-weight:800;color:#4a3040;margin-bottom:6px">💬 한줄톡 남기기 (친구 아니어도 작성 OK!)</div>
+        <div id="vrGbList" style="max-height:170px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;margin-bottom:8px"></div>
         <div style="display:flex;gap:6px">
-          <input id="vrGbInp" maxlength="120" placeholder="방명록·인사 한마디 남기기..." style="flex:1;font-size:12px;padding:7px 9px;border:1.5px solid #e6b8cc;border-radius:10px" onkeydown="if(event.key==='Enter')vrPostGuestbook()">
-          <button type="button" class="btn sm pink" onclick="vrPostGuestbook()">남기기</button>
+          <input id="vrGbInp" maxlength="120" placeholder="이 미니룸에 한줄톡 남기기..." style="flex:1;font-size:12px;padding:7px 9px;border:1.5px solid #e6b8cc;border-radius:10px" onkeydown="if(event.key==='Enter')vrPostGuestbook()">
+          <button type="button" class="btn sm pink" onclick="vrPostGuestbook()">한줄톡</button>
         </div>
       </div>
     </div>
