@@ -142,22 +142,100 @@ const CHAIRMAN_AVATAR = { key:'chairman', label:'👑 핑크 힙 회장님', ful
 const CEO_AVATAR = { key:'ceo', label:'💼 사장·임원 럭셔리 착장', full:'img/char_ceo.png', face:'img/face_ceo.png', ceoOnly:true };
 const PRESET_RANKS = { '0707': 'exec', '7724': 'ceo' };
 const HAIR_COLORS = [
-  { key:'',        label:'원본',       dot:'#c8b8a6', filter:'' },
-  { key:'black',   label:'블랙',       dot:'#1e1e24', filter:'grayscale(0.95) brightness(0.76) contrast(1.18)' },
-  { key:'choco',   label:'초코브라운', dot:'#5c3824', filter:'sepia(0.55) hue-rotate(-10deg) saturate(1.28) brightness(0.9)' },
-  { key:'ash',     label:'애쉬브라운', dot:'#8b7b6e', filter:'sepia(0.32) saturate(0.75) brightness(1.06)' },
-  { key:'blonde',  label:'금발',       dot:'#e6c15a', filter:'sepia(0.8) hue-rotate(14deg) saturate(1.55) brightness(1.1)' },
-  { key:'pink',    label:'핑크',       dot:'#f274a8', filter:'hue-rotate(290deg) saturate(1.65) brightness(1.04)' },
-  { key:'coral',   label:'코랄오렌지', dot:'#f0885a', filter:'hue-rotate(-24deg) saturate(1.65) brightness(1.04)' },
-  { key:'lavender',label:'라벤더',     dot:'#a784e8', filter:'hue-rotate(225deg) saturate(1.4) brightness(1.03)' },
-  { key:'mint',    label:'민트블루',   dot:'#57b8c9', filter:'hue-rotate(142deg) saturate(1.3) brightness(1.03)' },
-  { key:'silver',  label:'실버',       dot:'#cbd2dc', filter:'grayscale(1) brightness(1.16) contrast(0.96)' }
+  { key:'',        label:'원본',       dot:'#c8b8a6', rgb:null },
+  { key:'black',   label:'블랙',       dot:'#1e1e24', rgb:[46,46,56] },
+  { key:'choco',   label:'초코브라운', dot:'#5c3824', rgb:[122,78,52] },
+  { key:'ash',     label:'애쉬브라운', dot:'#8b7b6e', rgb:[158,142,128] },
+  { key:'blonde',  label:'금발',       dot:'#e6c15a', rgb:[242,202,98] },
+  { key:'pink',    label:'핑크',       dot:'#f274a8', rgb:[242,116,168] },
+  { key:'coral',   label:'코랄오렌지', dot:'#f0885a', rgb:[244,136,88] },
+  { key:'lavender',label:'라벤더',     dot:'#a784e8', rgb:[168,132,235] },
+  { key:'mint',    label:'민트블루',   dot:'#57b8c9', rgb:[88,188,205] },
+  { key:'silver',  label:'실버',       dot:'#cbd2dc', rgb:[214,220,230] }
 ];
-function getHairFilter(s){
-  const k = s && s.hairColor;
-  if (!k) return '';
-  const c = HAIR_COLORS.find(x => x.key === k);
-  return c ? c.filter : '';
+const _hairDyeCache = {};
+function getHairFilter(){ return ''; }
+function applyHairDyeToEl(el, rawSrc, colorKey, isFace){
+  if (!el) return;
+  el.style.filter = '';
+  const cObj = colorKey && HAIR_COLORS.find(x => x.key === colorKey && x.rgb);
+  if (!cObj){ el.src = rawSrc; return; }
+  const cacheKey = rawSrc + '|' + colorKey + '|' + (isFace ? 'f' : 'c');
+  if (_hairDyeCache[cacheKey]){ el.src = _hairDyeCache[cacheKey]; return; }
+  const img = new Image();
+  img.onload = () => {
+    try {
+      const w = img.naturalWidth, h = img.naturalHeight;
+      const cv = document.createElement('canvas');
+      cv.width = w; cv.height = h;
+      const ctx = cv.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      const id = ctx.getImageData(0, 0, w, h);
+      const d = id.data;
+      const yLim = isFace ? Math.floor(h * 0.96) : Math.floor(h * 0.365);
+      const [tr, tg, tb] = cObj.rgb;
+      for (let y = 0; y < yLim; y++){
+        for (let x = 0; x < w; x++){
+          const i = (y * w + x) * 4;
+          if (d[i+3] < 140) continue;
+          const r = d[i], g = d[i+1], b = d[i+2];
+          const luma = 0.299*r + 0.587*g + 0.114*b;
+          // Preserve pure black outline, skin, whites, lips & blush — dye ONLY hair strands
+          if (luma >= 22 && luma < 110){
+            const shade = Math.min(1.32, Math.max(0.32, luma / 68));
+            d[i]   = Math.min(255, Math.round(tr * shade));
+            d[i+1] = Math.min(255, Math.round(tg * shade));
+            d[i+2] = Math.min(255, Math.round(tb * shade));
+          }
+        }
+      }
+      ctx.putImageData(id, 0, 0);
+      const url = cv.toDataURL('image/png');
+      _hairDyeCache[cacheKey] = url;
+      el.src = url;
+    } catch(e){
+      el.src = rawSrc;
+    }
+  };
+  img.onerror = () => { el.src = rawSrc; };
+  img.src = rawSrc;
+}
+function applyChairOutfitHair(el, hairFullSrc, colorKey){
+  if (!el) return;
+  el.style.filter = '';
+  const bodySrc = CHAIRMAN_AVATAR.full;
+  const cacheKey = 'chair|' + hairFullSrc + '|' + (colorKey || '');
+  if (_hairDyeCache[cacheKey]){ el.src = _hairDyeCache[cacheKey]; return; }
+  const hImg = new Image();
+  const bImg = new Image();
+  let loaded = 0;
+  const done = () => {
+    loaded++;
+    if (loaded < 2) return;
+    try {
+      const w = bImg.naturalWidth, h = bImg.naturalHeight;
+      const cv = document.createElement('canvas');
+      cv.width = w; cv.height = h;
+      const ctx = cv.getContext('2d');
+      ctx.drawImage(bImg, 0, 0, w, h);
+      const splitY = Math.floor(h * 0.365);
+      ctx.clearRect(0, 0, w, splitY);
+      const hw = hImg.naturalWidth, hh = hImg.naturalHeight;
+      const hSplit = Math.floor(hh * 0.365);
+      ctx.drawImage(hImg, 0, 0, hw, hSplit, 0, 0, w, splitY);
+      const url = cv.toDataURL('image/png');
+      if (colorKey){
+        applyHairDyeToEl(el, url, colorKey, false);
+      } else {
+        _hairDyeCache[cacheKey] = url;
+        el.src = url;
+      }
+    } catch(e){
+      applyHairDyeToEl(el, hairFullSrc, colorKey, false);
+    }
+  };
+  hImg.onload = done; bImg.onload = done;
+  hImg.src = hairFullSrc; bImg.src = bodySrc;
 }
 function isLuxUnlocked(s){
   return !!(s && (s.isChairman || s.appointedRole === 'ceo' || s.appointedRole === 'exec' || String(s.code) === '7724'));

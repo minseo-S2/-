@@ -1069,10 +1069,9 @@ function renderAll(){
   applyPresetSpecials();
   const av = avatarSrc(S);
   const ch = charSrc(S);
-  const hf = (typeof getHairFilter === 'function') ? getHairFilter(S) : '';
   ['sideAvatar','roomAvatar','cardAvatar','previewAvatar'].forEach(id => {
     const el = $(id);
-    if (el){ el.src = av; el.style.filter = hf; }
+    if (el) applyHairDyeToEl(el, av, S.hairColor, true);
   });
   if ($('roomChar')) $('roomChar').src = ch;
 
@@ -2476,7 +2475,7 @@ function globalRefresh(){
       .then(txt => {
         if (!txt) return;
         const m = txt.match(/\/\*\s*PR_VER:(\d+)\s*\*\//);
-        if (m && Number(m[1]) > 68){
+        if (m && Number(m[1]) > 69){
           location.replace(location.pathname + '?v=' + m[1]);
         }
       }).catch(()=>{});
@@ -2485,7 +2484,7 @@ function globalRefresh(){
     if (btn){ btn.disabled = false; btn.textContent = '🔄 새로고침'; }
   }, 600);
 }
-/* PR_VER:68 */
+/* PR_VER:69 */
 function openGuideModal(){ openOv('guideOv'); }
 function openLinkModal(){
   ensureLinkCode(S);
@@ -2627,9 +2626,14 @@ function renderEditModal(){
     const av = curAvatarInfo(S);
     const hl = HAIR_STYLES.find(x => x.key === S.hair);
     const avName = hl ? hl.label : (S.isChairman ? CHAIRMAN_AVATAR.label : '기본 캐릭터');
-    const hfPrev = (typeof getHairFilter === 'function') ? getHairFilter(S) : '';
-    pv.src = charSrc(S);
-    pv.style.filter = hfPrev;
+    const useChairBody = !!(S.isChairman && S.chairOutfit !== false && S.hair && S.hair !== 'ceo');
+    if (useChairBody && typeof applyChairOutfitHair === 'function'){
+      applyChairOutfitHair(pv, charSrc(S), S.hairColor);
+    } else if (typeof applyHairDyeToEl === 'function'){
+      applyHairDyeToEl(pv, charSrc(S), S.hairColor, false);
+    } else {
+      pv.src = charSrc(S);
+    }
     const bgKey2 = S.roomBg || (S.isChairman ? 'chairman' : 'sky');
     const bgObj = ROOM_BGS.find(r => r.key === bgKey2) || ROOM_BGS[0];
     if (pvs) pvs.style.backgroundImage = `url('${bgObj.img}')`;
@@ -2674,6 +2678,10 @@ function renderEditModal(){
     const owned = S.ownedItems || [];
     const its = SHOP_ITEMS.filter(it => (it.kind === 'outfit' || it.kind === 'bubble') && !it.vipOnly);
     let htm = `<button class="btn sm ${S.outfit === 'basic' ? 'pink' : ''}" onclick="pickOutfitItem('basic')">기본 착장</button>`;
+    if (S.isChairman){
+      const coOn = (S.chairOutfit !== false);
+      htm = `<button class="btn sm ${coOn ? 'pink' : ''}" onclick="toggleChairOutfit()">👑 회장님 핑크 힙 의상 ${coOn?'ON':'OFF'}</button>` + htm;
+    }
     htm += its.map(it => {
       const has = owned.includes(it.id);
       const worn = it.kind === 'outfit' ? (S.outfit === it.id) : (S.bubbleSkin === it.id);
@@ -2712,6 +2720,12 @@ function pickBubbleItem(id){
   if (!it) return;
   if (!(S.ownedItems || []).includes(id)){ toast(`🔒 ${it.name}은 상점에서 🍬${it.price}에 살 수 있어요!`); openShopModal(); return; }
   S.bubbleSkin = id; saveState(S); applyRoomVisuals(); openEditModal(); toast(`${it.name} 적용 완료!`);
+}
+function toggleChairOutfit(){
+  S.chairOutfit = (S.chairOutfit === false) ? true : false;
+  saveState(S);
+  syncAllAvatars(); applyRoomVisuals(); renderIdCard(); openEditModal();
+  toast(S.chairOutfit ? '👑 회장님 핑크 힙 의상 ON! (원하는 머리랑 조합 가능)' : '회장님 의상을 일반 착장으로 바꿨어요!');
 }
 function pickHairColor(key){
   if (key && !isHairDyeUnlocked(S)){
@@ -2832,11 +2846,20 @@ function syncAllAvatars(){
     if (el) el.src = srcFace;
   });
   const rc = $('roomChar');
-  const hf2 = (typeof getHairFilter === 'function') ? getHairFilter(S) : '';
-  if (rc){ rc.src = charSrc(S); rc.style.filter = hf2; }
+  const useChairBody2 = !!(S.isChairman && S.chairOutfit !== false && S.hair && S.hair !== 'ceo');
+  if (rc){
+    if (useChairBody2 && typeof applyChairOutfitHair === 'function'){
+      applyChairOutfitHair(rc, charSrc(S), S.hairColor);
+    } else if (typeof applyHairDyeToEl === 'function'){
+      applyHairDyeToEl(rc, charSrc(S), S.hairColor, false);
+    } else {
+      rc.src = charSrc(S);
+    }
+  }
+  const avFace = avatarSrc(S);
   ['sideAvatar','roomAvatar','cardAvatar','previewAvatar'].forEach(id => {
     const el = $(id);
-    if (el) el.style.filter = hf2;
+    if (el && typeof applyHairDyeToEl === 'function') applyHairDyeToEl(el, avFace, S.hairColor, true);
   });
 }
 
