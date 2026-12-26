@@ -833,7 +833,7 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
         </div>
         <div id="idSharePanel" hidden style="margin-top:10px;padding:8px;border:1.5px dashed #b9cde4;border-radius:10px;background:#f7fbff;display:flex;flex-direction:column;gap:6px">
           <div class="tiny" style="font-family:'Jua';color:#284a6e">📣 친구 코드 + 추가 방법 공유</div>
-          <div class="tiny" style="font-size:10px;color:#627b96;line-height:1.35">💡 먼저 <b>[사원증 이미지 저장]</b> 후, 아래 문구·링크를 복사해서 사진과 같이 올려 주세요!</div>
+          <div class="tiny" style="font-size:10px;color:#627b96;line-height:1.35">💡 먼저 <b>[사원증 이미지 저장]</b> 후, 아래 문구·링크를 복사해서 사진과 같이 올려 주세요!<br>🍬 초대 링크로 가입·자동 친구 되면 <b>초대한 사람·친구 둘 다 별사탕 +3개!</b></div>
           <textarea id="idShareTxt" readonly rows="6" style="font-size:11px;line-height:1.45;padding:6px 8px;border:1px solid #c9d8e8;border-radius:7px;background:#fff;color:#22384f;resize:none"></textarea>
           <div class="row" style="gap:4px;flex-wrap:wrap;justify-content:center">
             <button class="btn sm" style="background:#111;color:#fff;border-color:#111" onclick="shareIdTo('x')">𝕏 X</button>
@@ -1133,7 +1133,7 @@ function getIdShareMessage(){
   const nick = (typeof myName === 'function' ? myName() : (S.nick || '회원'));
   const code = S.code || '0000';
   const url = getIdShareUrl();
-  return `🫧 픽셀룸 × 뽀글톡에서 친구 해요!\n내 정보: ${nick} (#${code})\n\n📌 이용 · 친구 추가 방법\n1) 피클 앱 유저: 아래 스토어 링크에서 [받기]\n   (피클 없어도 웹 주소로 바로 이용 OK!)\n2) 가입·로그인하면 #${code} 자동 단짝 추가!\n   (안 뜨면 뽀글톡 [단짝 추가]에 #${code} 입력)\n3) 쪽지·미니룸 꾸미기·계정 홍보·AI 꿀팁까지 한곳에!\n\n🔗 내 초대 링크: ${url}\n📱 피클 앱 다운: https://pickle.com/s/KCuElpZpUxVLNFNnTXYxOw`;
+  return `🫧 픽셀룸 × 뽀글톡에서 친구 해요!\n내 정보: ${nick} (#${code})\n🎁 초대 링크로 가입하면 둘 다 별사탕 +3개!\n\n📌 이용 · 친구 추가 방법\n1) 피클 앱 유저: 아래 스토어 링크에서 [받기]\n   (피클 없어도 웹 주소로 바로 이용 OK!)\n2) 가입·로그인하면 #${code} 자동 단짝 추가 + 별사탕 +3🍬!\n   (안 뜨면 뽀글톡 [단짝 추가]에 #${code} 입력)\n3) 쪽지·미니룸 꾸미기·계정 홍보·AI 꿀팁까지 한곳에!\n\n🔗 내 초대 링크: ${url}\n📱 피클 앱 다운: https://pickle.com/s/KCuElpZpUxVLNFNnTXYxOw`;
 }
 function toggleIdShare(){
   const p = $('idSharePanel'); if (!p) return;
@@ -1275,9 +1275,19 @@ function applyPendingInvite(){
   S.friends = S.friends || [];
   if (!S.friends.some(f => String(f.code) === code)){
     S.friends.push({ code, name: `친구 #${code}`, nick: `친구 #${code}`, status: '초대 링크로 단짝 맺음!' });
+    S.inviteRewardedCodes = Array.isArray(S.inviteRewardedCodes) ? S.inviteRewardedCodes : [];
+    let gotCandy = false;
+    if (!S.inviteRewardedCodes.includes(code)){
+      S.inviteRewardedCodes.push(code);
+      S.candy = (S.candy || 0) + 3;
+      S.pendingCandyRewards = Array.isArray(S.pendingCandyRewards) ? S.pendingCandyRewards : [];
+      S.pendingCandyRewards.push({ toCode: code, fromCode: String(S.code || ''), amount: 3, ts: Date.now() });
+      gotCandy = true;
+    }
     saveState(S);
     if (typeof renderFriends === 'function') renderFriends();
-    toast(`초대 링크로 #${code}님이 단짝에 자동 추가됐어요! 🫧`);
+    if (typeof renderAll === 'function') renderAll();
+    toast(gotCandy ? `초대 링크로 #${code}님과 단짝 완료! 별사탕 +3개 지급! (둘 다 +3🍬)` : `초대 링크로 #${code}님이 단짝에 자동 추가됐어요! 🫧`);
   }
   localStorage.removeItem('pixelroom_pending_add');
 }
