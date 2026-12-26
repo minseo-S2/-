@@ -1218,6 +1218,7 @@ function renderFriends(){
           <option value="">직급</option>
           ${CARD_RANKS.map(r => `<option value="${r.key}" ${curFRank===r.key?'selected':''}>${r.label}</option>`).join('')}
         </select>` : '';
+    const delArmed = (window._armDelFriendCode === code);
     return `
     <div class="fr">
       <div class="fav">${mood || av}</div>
@@ -1231,8 +1232,26 @@ function renderFriends(){
         </div>
       </div>
       <button class="btn sm" onclick="openNoteTo('${esc(disp)}','${esc(code)}')">쪽지</button>
+      <button class="btn sm" style="padding:3px 6px;font-size:10px;${delArmed?'background:#ffe3e3;border-color:#d93025;color:#b00020;font-weight:800':''}" onclick="deleteFriend('${esc(code)}')">${delArmed?'확인?':'삭제'}</button>
     </div>`;
   }).join('');
+}
+function deleteFriend(code){
+  code = String(code || '');
+  if (window._armDelFriendCode !== code){
+    window._armDelFriendCode = code;
+    renderFriends();
+    setTimeout(() => { if (window._armDelFriendCode === code){ window._armDelFriendCode = ''; renderFriends(); } }, 3500);
+    toast('한 번 더 누르면 친구 목록에서 삭제돼요!');
+    return;
+  }
+  window._armDelFriendCode = '';
+  const target = (S.friends || []).find(f => String(f.code) === code);
+  S.friends = (S.friends || []).filter(f => String(f.code) !== code);
+  saveState(S);
+  renderFriends();
+  if ($('friendCount')) $('friendCount').textContent = `${S.friends.length}`;
+  toast(`#${code} ${target ? (target.alias || target.n || '') : ''} 친구를 삭제했어요.`);
 }
 
 function renderOne(){
@@ -2511,7 +2530,7 @@ async function globalRefresh(){
       .then(txt => {
         if (!txt) return;
         const m = txt.match(/\/\*\s*PR_VER:(\d+)\s*\*\//);
-        if (m && Number(m[1]) > 74){
+        if (m && Number(m[1]) > 75){
           location.replace(location.pathname + '?v=' + m[1]);
         }
       }).catch(()=>{});
@@ -2520,7 +2539,7 @@ async function globalRefresh(){
     if (btn){ btn.disabled = false; btn.textContent = '🔄 새로고침'; }
   }, 600);
 }
-/* PR_VER:74 */
+/* PR_VER:75 */
 setTimeout(async () => {
   try {
     if (typeof sbPullShared === 'function' && location.protocol.startsWith('http')){
