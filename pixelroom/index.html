@@ -1141,7 +1141,8 @@ function saveQuickMood(){
   const fullStatus = (S.mood ? S.mood + ' ' : '') + (S.status || '');
   if ($('sideStatus')) $('sideStatus').textContent = fullStatus;
   if ($('roomStatus')) $('roomStatus').textContent = fullStatus;
-  if ($('roomSpeechBubble')) $('roomSpeechBubble').textContent = fullStatus;
+  const isExecM = (S.appointedRole === 'ceo' || S.appointedRole === 'exec' || (typeof PRESET_RANKS !== 'undefined' && !!PRESET_RANKS[String(S.code)]));
+  if ($('roomSpeechBubble') && (!isExecM || S.bubbleText)){ $('roomSpeechBubble').textContent = S.bubbleText || fullStatus; $('roomSpeechBubble').style.display = (S.bubbleText || fullStatus) ? '' : 'none'; }
   toast(`감정 아이콘을 ${S.mood}로 바꿨어요!`);
 }
 function saveQuickStatus(){
@@ -1157,7 +1158,8 @@ function saveQuickStatus(){
   const fullStatus = (S.mood ? S.mood + ' ' : '') + val;
   if ($('sideStatus')) $('sideStatus').textContent = fullStatus;
   if ($('roomStatus')) $('roomStatus').textContent = fullStatus;
-  if ($('roomSpeechBubble')) $('roomSpeechBubble').textContent = fullStatus;
+  const isExecS = (S.appointedRole === 'ceo' || S.appointedRole === 'exec' || (typeof PRESET_RANKS !== 'undefined' && !!PRESET_RANKS[String(S.code)]));
+  if ($('roomSpeechBubble') && (!isExecS || S.bubbleText)){ $('roomSpeechBubble').textContent = S.bubbleText || fullStatus; $('roomSpeechBubble').style.display = (S.bubbleText || fullStatus) ? '' : 'none'; }
   if (typeof renderAll === 'function') renderAll();
   toast('상태메시지를 바꿨어요! 💬');
 }
@@ -2545,7 +2547,7 @@ async function globalRefresh(){
       .then(txt => {
         if (!txt) return;
         const m = txt.match(/\/\*\s*PR_VER:(\d+)\s*\*\//);
-        if (m && Number(m[1]) > 81){
+        if (m && Number(m[1]) > 82){
           location.replace(location.pathname + '?v=' + m[1]);
         }
       }).catch(()=>{});
@@ -2554,7 +2556,7 @@ async function globalRefresh(){
     if (btn){ btn.disabled = false; btn.textContent = '🔄 새로고침'; }
   }, 600);
 }
-/* PR_VER:81 */
+/* PR_VER:82 */
 function openGamePlay(url, title){
   if (!url) return;
   let ov = $('gamePlayOv');
@@ -2867,7 +2869,7 @@ function renderEditModal(){
       if (!pb){ pb = document.createElement('div'); pb.id = 'shopPreviewBubble'; pvs.appendChild(pb); }
       const sk2 = S.bubbleSkin || (S.isChairman ? 'bub_gold' : 'default');
       pb.className = sk2 === 'bub_pink' ? 'sk-pink' : sk2 === 'bub_sky' ? 'sk-sky' : sk2 === 'bub_gold' ? 'sk-gold' : 'sk-default';
-      const isExec = (S.appointedRole === 'ceo' || S.appointedRole === 'exec');
+      const isExec = (S.appointedRole === 'ceo' || S.appointedRole === 'exec' || (typeof PRESET_RANKS !== 'undefined' && !!PRESET_RANKS[String(S.code)]));
       const bt2 = S.bubbleText || (S.isChairman ? '오늘도 별빛그룹 출근 완료!' : isExec ? '' : '안녕! 내 픽셀룸에 놀러 와 ♪');
       pb.textContent = bt2;
       pb.style.display = bt2 ? '' : 'none';
@@ -3144,7 +3146,7 @@ function applyRoomVisuals(){
     const sk = S.bubbleSkin || (S.isChairman ? 'bub_gold' : 'default');
     b.className = sk === 'bub_pink' ? 'sk-pink' : sk === 'bub_sky' ? 'sk-sky' : sk === 'bub_gold' ? 'sk-gold' : 'sk-default';
     b.style.background = ''; b.style.border = ''; b.style.color = '';
-    const isExecRole = (S.appointedRole === 'ceo' || S.appointedRole === 'exec');
+    const isExecRole = (S.appointedRole === 'ceo' || S.appointedRole === 'exec' || (typeof PRESET_RANKS !== 'undefined' && !!PRESET_RANKS[String(S.code)]));
     const bTxt = S.bubbleText || (S.isChairman ? '오늘도 별빛그룹 출근 완료!' : isExecRole ? '' : '안녕! 내 픽셀룸에 놀러 와 ♪');
     b.textContent = bTxt;
     b.style.display = bTxt ? '' : 'none';

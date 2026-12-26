@@ -381,7 +381,7 @@ function defaultState() {
     userId: '',
     nick: '게스트',
     code: '----',
-    status: '반가워요 ♪',
+    status: '',
     gender: 'f',
     outfit: 'basic',
     customAvatar: '',
