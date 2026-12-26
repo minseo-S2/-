@@ -116,8 +116,8 @@ function getTodayPostCount(s){
 
 // --- 피클 앱 ↔ 공개 웹 6자리 연동 코드 & 무료 DB(수파베이스) 연결 슬롯 ---
 const DB_CONFIG = {
-  url: '',     // 연결 시 https://xxxxx.supabase.co
-  anonKey: ''  // 공개 클라이언트 키
+  url: 'https://edxsngnokhtxpyfnifdp.supabase.co',
+  anonKey: 'sb_publishable_5-1euYRHenUZ5j12uoDOpQ_B5p4VW7c'
 };
 
 function isCloudReady(){
