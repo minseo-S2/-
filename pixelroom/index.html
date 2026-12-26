@@ -1255,7 +1255,7 @@ function renderIdCard(){
   if ($('cardSub')) $('cardSub').textContent = cur.sub;
   if ($('cardCode')) $('cardCode').textContent = '코드 #' + S.code;
   if ($('cardLikesTxt')) $('cardLikesTxt').textContent = `글${info.posts||0}·댓${info.cmts||0}·추천${likes}`;
-  if ($('cardNextTxt')) $('cardNextTxt').textContent = next ? `다음: ${next.label}` : '최고 등급!';
+  if ($('cardNextTxt')) $('cardNextTxt').textContent = next ? (next.key === 'mid' ? '다음 중딩: 가입인사 1회' : `다음 ${next.label}: 글${next.minPosts}·댓${next.minCmts}·추천${next.minLikes}`) : '영구 최고 등급 · 운영자';
   if ($('cardProgFill')) { $('cardProgFill').style.width = pct + '%'; $('cardProgFill').style.background = cur.accent; }
 }
 
