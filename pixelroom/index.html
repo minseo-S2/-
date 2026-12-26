@@ -614,7 +614,11 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
           <div style="font-size:9px;color:#7a93ad;margin-top:2px">🪪 탭해서 사원증 크게 보기</div>
         </div>
       </div>
-      <div class="row" style="margin-top:8px;justify-content:space-between">
+      <div class="row" style="margin-top:6px;gap:4px">
+        <input id="quickStatusInp" maxlength="36" placeholder="💬 오늘의 상태메시지 쓰기..." style="flex:1;min-width:0;font-size:10.5px;padding:4px 7px;border:1px solid #c9d8e8;border-radius:7px;background:#f8fbff" onkeydown="if(event.key==='Enter')saveQuickStatus()">
+        <button class="btn sm" style="padding:3px 7px;font-size:10px;flex-shrink:0" onclick="saveQuickStatus()">등록</button>
+      </div>
+      <div class="row" style="margin-top:6px;justify-content:space-between">
         <span class="chip">내 코드 <b>#7724</b></span>
         <button class="btn sm" onclick="copyCode()">복사</button>
       <button class="btn sm pink" id="authSideBtn" onclick="openAuth()">가입·로그인</button>
@@ -1056,6 +1060,42 @@ function renderUnread(){
   if (el){ el.textContent = unread; el.hidden = unread === 0; }
 }
 
+let editingFriendCode = null;
+function startEditFriendAlias(code){
+  editingFriendCode = String(code);
+  renderFriends();
+  setTimeout(() => { const inp = $('frAliasInp_' + code); if (inp){ inp.focus(); inp.select(); } }, 30);
+}
+function cancelEditFriendAlias(){
+  editingFriendCode = null;
+  renderFriends();
+}
+function saveQuickStatus(){
+  const inp = $('quickStatusInp');
+  if (!inp) return;
+  const val = inp.value.trim();
+  if (!val){ toast('상태메시지를 입력해 줘!'); return; }
+  S.status = val;
+  inp.value = '';
+  saveState(S);
+  if ($('sideStatus')) $('sideStatus').textContent = val;
+  if ($('roomStatus')) $('roomStatus').textContent = val;
+  if ($('roomSpeechBubble')) $('roomSpeechBubble').textContent = val;
+  if (typeof renderAll === 'function') renderAll();
+  toast('상태메시지를 바꿨어요! 💬');
+}
+function saveFriendAlias(code){
+  const f = (S.friends || []).find(x => String(x.code) === String(code));
+  if (!f) return;
+  const inp = $('frAliasInp_' + code);
+  const val = inp ? inp.value.trim() : '';
+  if (val) f.alias = val;
+  else delete f.alias;
+  editingFriendCode = null;
+  saveState(S);
+  renderFriends();
+  toast(val ? `별명을 "${val}"로 저장했어요!` : '별명을 지웠어요!');
+}
 function renderFriends(){
   const fl = $('friendList');
   if (!fl) return;
@@ -1064,15 +1104,37 @@ function renderFriends(){
     fl.innerHTML = '<div class="tiny" style="padding:14px 6px;text-align:center">아직 등록된 단짝이 없어요.<br>친구 코드를 입력해 추가해 보세요!</div>';
     return;
   }
-  fl.innerHTML = S.friends.map(f => `
+  fl.innerHTML = S.friends.map(f => {
+    const code = String(f.code || '');
+    const orig = f.n || f.nick || f.name || ('친구 #' + code);
+    const disp = f.alias ? f.alias : orig;
+    const sub = f.m || f.status || '';
+    const av = f.av || '🫧';
+    if (editingFriendCode === code){
+      return `<div class="fr" style="flex-wrap:wrap;gap:4px">
+        <div class="fav">${av}</div>
+        <div class="fi" style="min-width:110px">
+          <input id="frAliasInp_${esc(code)}" value="${esc(f.alias || '')}" maxlength="20" placeholder="별명/메모 (예: 회사 준희)" style="width:100%;font-size:11px;padding:3px 6px;border:1px solid #f0b6d0;border-radius:6px" onkeydown="if(event.key==='Enter')saveFriendAlias('${esc(code)}')">
+          <div class="tiny" style="font-size:9.5px;color:#889bb2;margin-top:2px">원래: ${esc(orig)} (#${esc(code)})</div>
+        </div>
+        <button class="btn sm pink" style="padding:2px 6px;font-size:10px" onclick="saveFriendAlias('${esc(code)}')">저장</button>
+        <button class="btn sm" style="padding:2px 6px;font-size:10px" onclick="cancelEditFriendAlias()">취소</button>
+      </div>`;
+    }
+    return `
     <div class="fr">
-      <div class="fav">${f.av}</div>
+      <div class="fav">${av}</div>
       <div class="fi">
-        <div class="fn">${esc(f.n)}</div>
-        <div class="fm">${esc(f.m)}</div>
+        <div class="fn" style="display:flex;align-items:center;gap:3px;flex-wrap:wrap">
+          <span>${esc(disp)}</span>
+          ${f.alias ? `<span style="font-size:9.5px;color:#889bb2;font-weight:normal">(${esc(orig)})</span>` : ''}
+          <button type="button" onclick="startEditFriendAlias('${esc(code)}')" title="이름(별명) 수정" style="border:none;background:none;padding:0 2px;cursor:pointer;font-size:11px;line-height:1">✏️</button>
+        </div>
+        <div class="fm">${esc(sub)}</div>
       </div>
-      <button class="btn sm" onclick="openNoteTo('${esc(f.n)}','${f.code}')">쪽지</button>
-    </div>`).join('');
+      <button class="btn sm" onclick="openNoteTo('${esc(disp)}','${esc(code)}')">쪽지</button>
+    </div>`;
+  }).join('');
 }
 
 function renderOne(){
