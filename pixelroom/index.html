@@ -615,6 +615,20 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
         </div>
       </div>
       <div class="row" style="margin-top:6px;gap:4px">
+        <select id="moodSel" onchange="saveQuickMood()" title="감정표현 아이콘" style="font-size:13px;padding:3px 2px;border:1px solid #c9d8e8;border-radius:7px;background:#f8fbff;flex-shrink:0">
+          <option value="😊">😊</option>
+          <option value="😆">😆</option>
+          <option value="🥰">🥰</option>
+          <option value="😎">😎</option>
+          <option value="😴">😴</option>
+          <option value="🥺">🥺</option>
+          <option value="😡">😡</option>
+          <option value="🔥">🔥</option>
+          <option value="🎵">🎵</option>
+          <option value="☕">☕</option>
+          <option value="🤒">🤒</option>
+          <option value="✨">✨</option>
+        </select>
         <input id="quickStatusInp" maxlength="36" placeholder="💬 오늘의 상태메시지 쓰기..." style="flex:1;min-width:0;font-size:10.5px;padding:4px 7px;border:1px solid #c9d8e8;border-radius:7px;background:#f8fbff" onkeydown="if(event.key==='Enter')saveQuickStatus()">
         <button class="btn sm" style="padding:3px 7px;font-size:10px;flex-shrink:0" onclick="saveQuickStatus()">등록</button>
       </div>
@@ -1070,17 +1084,31 @@ function cancelEditFriendAlias(){
   editingFriendCode = null;
   renderFriends();
 }
+function saveQuickMood(){
+  const sel = $('moodSel');
+  if (!sel) return;
+  S.mood = sel.value;
+  saveState(S);
+  const fullStatus = (S.mood ? S.mood + ' ' : '') + (S.status || '');
+  if ($('sideStatus')) $('sideStatus').textContent = fullStatus;
+  if ($('roomStatus')) $('roomStatus').textContent = fullStatus;
+  if ($('roomSpeechBubble')) $('roomSpeechBubble').textContent = fullStatus;
+  toast(`감정 아이콘을 ${S.mood}로 바꿨어요!`);
+}
 function saveQuickStatus(){
   const inp = $('quickStatusInp');
+  const sel = $('moodSel');
   if (!inp) return;
   const val = inp.value.trim();
   if (!val){ toast('상태메시지를 입력해 줘!'); return; }
   S.status = val;
+  if (sel && sel.value) S.mood = sel.value;
   inp.value = '';
   saveState(S);
-  if ($('sideStatus')) $('sideStatus').textContent = val;
-  if ($('roomStatus')) $('roomStatus').textContent = val;
-  if ($('roomSpeechBubble')) $('roomSpeechBubble').textContent = val;
+  const fullStatus = (S.mood ? S.mood + ' ' : '') + val;
+  if ($('sideStatus')) $('sideStatus').textContent = fullStatus;
+  if ($('roomStatus')) $('roomStatus').textContent = fullStatus;
+  if ($('roomSpeechBubble')) $('roomSpeechBubble').textContent = fullStatus;
   if (typeof renderAll === 'function') renderAll();
   toast('상태메시지를 바꿨어요! 💬');
 }
@@ -1104,18 +1132,21 @@ function renderFriends(){
     fl.innerHTML = '<div class="tiny" style="padding:14px 6px;text-align:center">아직 등록된 단짝이 없어요.<br>친구 코드를 입력해 추가해 보세요!</div>';
     return;
   }
+  if ($('moodSel') && S.mood) $('moodSel').value = S.mood;
+  if ($('sideStatus') && S.mood){ const cur = S.status || ''; if (!cur.startsWith(S.mood)) $('sideStatus').textContent = S.mood + ' ' + cur; }
   fl.innerHTML = S.friends.map(f => {
     const code = String(f.code || '');
     const orig = f.n || f.nick || f.name || ('친구 #' + code);
     const disp = f.alias ? f.alias : orig;
     const sub = f.m || f.status || '';
+    const mood = f.mood || '';
     const av = f.av || '🫧';
     if (editingFriendCode === code){
       return `<div class="fr" style="flex-wrap:wrap;gap:4px">
         <div class="fav">${av}</div>
         <div class="fi" style="min-width:110px">
+          <div class="tiny" style="font-size:9.5px;color:#4a6785;margin-bottom:2px"><b>#${esc(code)}</b> 원래: ${esc(orig)}</div>
           <input id="frAliasInp_${esc(code)}" value="${esc(f.alias || '')}" maxlength="20" placeholder="별명/메모 (예: 영희, 트친 영수)" style="width:100%;font-size:11px;padding:3px 6px;border:1px solid #f0b6d0;border-radius:6px" onkeydown="if(event.key==='Enter')saveFriendAlias('${esc(code)}')">
-          <div class="tiny" style="font-size:9.5px;color:#889bb2;margin-top:2px">원래: ${esc(orig)} (#${esc(code)})</div>
         </div>
         <button class="btn sm pink" style="padding:2px 6px;font-size:10px" onclick="saveFriendAlias('${esc(code)}')">저장</button>
         <button class="btn sm" style="padding:2px 6px;font-size:10px" onclick="cancelEditFriendAlias()">취소</button>
@@ -1123,14 +1154,14 @@ function renderFriends(){
     }
     return `
     <div class="fr">
-      <div class="fav">${av}</div>
+      <div class="fav">${mood || av}</div>
       <div class="fi">
-        <div class="fn" style="display:flex;align-items:center;gap:3px;flex-wrap:wrap">
+        <div class="fn" style="display:flex;align-items:center;gap:3px;flex-wrap:wrap;line-height:1.25">
+          <span style="font-size:9.5px;color:#6b87a8;font-weight:700">#${esc(code)}</span>
           <span>${esc(disp)}</span>
-          ${f.alias ? `<span style="font-size:9.5px;color:#889bb2;font-weight:normal">(${esc(orig)})</span>` : ''}
+          ${sub ? `<span style="font-size:10px;color:#5a7594;font-weight:normal">(${esc(sub)})</span>` : ''}
           <button type="button" onclick="startEditFriendAlias('${esc(code)}')" title="이름(별명) 수정" style="border:none;background:none;padding:0 2px;cursor:pointer;font-size:11px;line-height:1">✏️</button>
         </div>
-        <div class="fm">${esc(sub)}</div>
       </div>
       <button class="btn sm" onclick="openNoteTo('${esc(disp)}','${esc(code)}')">쪽지</button>
     </div>`;
@@ -2359,7 +2390,7 @@ function regenLinkCode(){
 }
 function exportSyncSnapshot(){
   try {
-    const keys = ['nick','code','status','candy','totalLikes','totalPosts','todayPosts','greetDone','roomBg','avatar','hair','bubbleSkin','ownedItems','friends','boardPosts','notes','adminCfg','inviteRewardedCodes','pendingCandyRewards'];
+    const keys = ['nick','code','status','mood','candy','totalLikes','totalPosts','todayPosts','greetDone','roomBg','avatar','hair','bubbleSkin','ownedItems','friends','boardPosts','notes','adminCfg','inviteRewardedCodes','pendingCandyRewards'];
     const snap = { v: 1, ts: Date.now() };
     keys.forEach(k => { if (S[k] !== undefined) snap[k] = S[k]; });
     const raw = JSON.stringify(snap);
@@ -2395,7 +2426,7 @@ function importSyncSnapshot(){
     const raw = decodeURIComponent(escape(atob(b64)));
     const snap = JSON.parse(raw);
     if (!snap || typeof snap !== 'object') throw new Error('데이터 형식 오류');
-    const keys = ['nick','code','status','candy','totalLikes','totalPosts','todayPosts','greetDone','roomBg','avatar','hair','bubbleSkin','ownedItems','friends','boardPosts','notes','adminCfg','inviteRewardedCodes','pendingCandyRewards'];
+    const keys = ['nick','code','status','mood','candy','totalLikes','totalPosts','todayPosts','greetDone','roomBg','avatar','hair','bubbleSkin','ownedItems','friends','boardPosts','notes','adminCfg','inviteRewardedCodes','pendingCandyRewards'];
     keys.forEach(k => { if (snap[k] !== undefined) S[k] = snap[k]; });
     saveState(S);
     if (typeof applyAdminConfig === 'function') applyAdminConfig();
