@@ -535,10 +535,10 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
               <button class="catbtn" data-cat="ai_cursor" onclick="setCat('ai_cursor')">Cursor</button>
             </div>
             <div id="aiPrefixBar" class="catbar" style="margin-top:6px;padding:6px 8px;background:#f2f8ff;border-radius:10px;border:1.5px dashed #b9d4ee" hidden>
-              <span class="tiny" style="font-family:'Jua';color:#3e5c78;margin-right:4px">말머리</span>
+              <span class="tiny" style="font-family:'Jua';color:#3e5c78;margin-right:4px">앞머리</span>
               <button class="catbtn on" data-pfx="all" onclick="setAiPrefix('all')">전체</button>
-              <button class="catbtn" data-pfx="tip" onclick="setAiPrefix('tip')">활용팁</button>
-              <button class="catbtn" data-pfx="prompt" onclick="setAiPrefix('prompt')">프롬프트 공유</button>
+              <button class="catbtn" data-pfx="tip" onclick="setAiPrefix('tip')">[꿀팁]</button>
+              <button class="catbtn" data-pfx="prompt" onclick="setAiPrefix('prompt')">[프롬프트공유]</button>
             </div>
             <div id="promptPrefixBar" class="catbar" style="margin-top:6px;padding:6px 8px;background:#fff8ec;border-radius:10px;border:1.5px dashed #e7b86a" hidden>
               <span class="tiny" style="font-family:'Jua';color:#7a4d00;margin-right:4px">앞머리</span>
@@ -1307,15 +1307,22 @@ function renderBoard(){
   else if (curCat === 'prompt') list = all.filter(x => x.cat === 'prompt' && (curPromptPrefix === 'all' || (x.ai || 'ai_common') === curPromptPrefix));
   else if (curCat.startsWith('ai_')) list = all.filter(x => (x.ai === curCat || x.cat === curCat) && (curAiPrefix === 'all' || (curAiPrefix === 'tip' ? x.cat === 'aitip' : x.cat === 'prompt')));
   else list = all.filter(x => x.cat === curCat);
-  $('boardBody').innerHTML = list.map(p => {
+  const top3 = list.filter(x => (x.likes || 0) > 0).slice().sort((a, b) => (b.likes || 0) - (a.likes || 0) || (b.id || 0) - (a.id || 0)).slice(0, 3);
+  const topRankMap = new Map(top3.map((x, idx) => [x.id, idx + 1]));
+  const ordered = top3.concat(list.filter(x => !topRankMap.has(x.id)));
+  $('boardBody').innerHTML = ordered.map(p => {
+    const topRank = topRankMap.get(p.id) || 0;
     const cls = (p.cat === 'prompt') ? 'prompt' : (p.cat === 'aitip' ? 'ai' : (p.cat.startsWith('ai_') ? 'ai' : p.cat));
     const cCount = (p.comments || []).length;
-    const pfxTag = p.cat === 'prompt' ? `[${CAT_LABEL[p.ai || 'ai_common'] || '범용'}] ` : '';
+    const pfxTag = curCat.startsWith('ai_')
+      ? (p.cat === 'prompt' ? '[프롬프트공유] ' : (p.cat === 'aitip' ? '[꿀팁] ' : ''))
+      : (p.cat === 'prompt' ? `[${CAT_LABEL[p.ai || 'ai_common'] || '범용'}] ` : '');
     const lab = (CAT_LABEL[p.cat] || '기타') + (p.cat !== 'prompt' && p.ai && CAT_LABEL[p.ai] ? ' · ' + CAT_LABEL[p.ai] : '');
+    const topBadge = topRank ? `<span style="display:inline-block;margin-right:4px;padding:1px 5px;border-radius:6px;background:${topRank===1?'#ff5c8a':(topRank===2?'#ff8c42':'#f0b429')};color:#fff;font-size:10px;font-weight:700;vertical-align:middle">🔥TOP${topRank}</span>` : '';
     return `
-    <div class="board-row" style="cursor:pointer" onclick="openPost(${p.id})">
+    <div class="board-row" style="cursor:pointer;${topRank?'background:#fff8fb;':''}" onclick="openPost(${p.id})">
       <span class="ctag ${cls}">${lab}</span>
-      <span class="board-title">${pfxTag ? `<span style="color:#8a5600;font-weight:700">${esc(pfxTag)}</span>` : ''}${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="color:inherit;text-decoration:none">🔗 ${esc(p.title)}</a>` : esc(p.title)}${cCount ? ` <span style="color:#d85c94;font-size:12px">[${cCount}]</span>` : ''}</span>
+      <span class="board-title">${topBadge}${pfxTag ? `<span style="color:#8a5600;font-weight:700">${esc(pfxTag)}</span>` : ''}${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="color:inherit;text-decoration:none">🔗 ${esc(p.title)}</a>` : esc(p.title)}${cCount ? ` <span style="color:#d85c94;font-size:12px">[${cCount}]</span>` : ''}</span>
       <span class="board-meta hide-m">${esc(p.who)}</span>
       <span class="board-meta hide-m">${p.time}</span>
       <span style="text-align:center" onclick="event.stopPropagation()">
@@ -1488,7 +1495,7 @@ function submitPost(){
     if (cat === 'greet' && !S.greetDone){ S.greetDone = true; S.totalLikes = Math.max(S.totalLikes || 0, 5); S.candy = (S.candy || 0) + 10; toast('가입인사 완료! 중딩 학생증 승급 + 별사탕 10개!'); }
     else { S.candy = (S.candy || 0) + 2; S.totalPosts = (S.totalPosts || 0) + 1; if (S.postCountDate !== tk){ S.postCountDate = tk; S.todayPosts = 0; } S.todayPosts++; }
   }
-  saveState(S); closeOv('writeOv'); setCat(ai || cat); toast('게시글을 등록했어요!');
+  saveState(S); closeOv('writeOv'); setCat(cat === 'prompt' ? 'prompt' : (ai && ai !== 'ai_common' ? ai : cat)); toast(cat === 'prompt' && ai && ai !== 'ai_common' ? `게시글을 등록했어요! (${CAT_LABEL[ai] || ai} 게시판에도 함께 보여요)` : '게시글을 등록했어요!');
 }
 function likeBoard(id){
   const p = (S.boardPosts || []).find(x => x.id === id); if (!p) return;
