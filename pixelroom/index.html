@@ -215,7 +215,7 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
 }
 .ov.show{display:flex}
 .ov .win{width:420px;max-width:100%;max-height:86vh;display:flex;flex-direction:column}
-.ov .body{padding:12px;overflow-y:auto}
+.ov .body{padding:12px;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 
 /* 말풍선 실제 모양 (꼬리 포함 + 스킨별 디자인) */
 #roomSpeechBubble{position:absolute;padding:7px 14px;border-radius:18px;font-size:13px;line-height:1.25;white-space:nowrap;max-width:86%;z-index:5;touch-action:none;cursor:grab;font-family:'GamjaFlower','Jua',sans-serif;transition:background .15s,border-color .15s,box-shadow .15s}
@@ -250,6 +250,11 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
   padding:11px 14px;background:linear-gradient(90deg,#ffd7e8,#e8f4ff);
   border-bottom:2.5px solid #b9d5ec;font-family:'Jua';font-size:17px;color:#2c4a67;
 }
+.modal-b{
+  padding:12px 14px calc(18px + env(safe-area-inset-bottom));flex:1;min-height:0;overflow-y:auto;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+}
+.modal-h{flex-shrink:0}
 
 .notetabs{display:flex;gap:6px;margin-bottom:10px}
 .notetabs button{flex:1}
