@@ -9,8 +9,8 @@ const CARD_RANKS = [
   { key:'alba',   minPosts:30,  minCmts:60,  minLikes:60,  reward:50, limit:12,   card:'명찰',   org:'별빛카페',  label:'알바생', sub:'열일하는 크루',  bg:'#fff5f0', border:'#eb8752', accent:'#994010' },
   { key:'worker', minPosts:50,  minCmts:100, minLikes:100, reward:80, limit:999,  card:'사원증', org:'별빛그룹',  label:'회사원', sub:'신입 직장인',    bg:'#f3f7fa', border:'#4d6e8a', accent:'#1c3b57' },
   { key:'lead',   minPosts:80,  minCmts:160, minLikes:160, reward:100,limit:999,  card:'사원증', org:'별빛그룹',  label:'팀장',   sub:'핵심 에이스',    bg:'#eef2ff', border:'#5268c9', accent:'#1e328a' },
-  { key:'exec',   minPosts:120, minCmts:250, minLikes:250, reward:150,limit:999,  card:'출입증', org:'별빛그룹',  label:'임원',   sub:'본사 임원진',    bg:'#f5f2ff', border:'#6a4bc4', accent:'#321a7a' },
-  { key:'ceo',    minPosts:200, minCmts:400, minLikes:400, reward:250,limit:999,  card:'대표증', org:'별빛그룹',  label:'사장',   sub:'최고 경영자',    bg:'#fff7e8', border:'#d49a24', accent:'#7a5200' }
+  { key:'exec',   minPosts:0, minCmts:0, minLikes:0, reward:0, limit:999, staffOnly:true, card:'출입증', org:'별빛그룹',  label:'임원',   sub:'운영진 · 회장님 임명', bg:'#f5f2ff', border:'#6a4bc4', accent:'#321a7a' },
+  { key:'ceo',    minPosts:0, minCmts:0, minLikes:0, reward:0, limit:999, staffOnly:true, card:'대표증', org:'별빛그룹',  label:'사장',   sub:'부운영진 · 회장님 임명', bg:'#fff7e8', border:'#d49a24', accent:'#7a5200' }
 ];
 const CHAIRMAN_RANK = { key:'chair', minPosts:0, minCmts:0, minLikes:0, limit:9999, card:'회장증', org:'별빛그룹', label:'👑 회장', sub:'창립자 · 영구 VIP', bg:'linear-gradient(135deg,#fff9db,#ffe58f)', border:'#c48a0a', accent:'#784d00' };
 
@@ -49,6 +49,8 @@ const OFFICIAL_GAMES = [
 
 function getCardRank(s){
   if (s && s.isChairman) return { cur: CHAIRMAN_RANK, next: null, posts: s.totalPosts || 0, cmts: s.totalCmts || 0, likes: s.totalLikes || 0, pct: 100 };
+  if (s && s.appointedRole === 'ceo') return { cur: CARD_RANKS.find(r=>r.key==='ceo'), next: null, posts: s.totalPosts || 0, cmts: s.totalCmts || 0, likes: s.totalLikes || 0, pct: 100 };
+  if (s && s.appointedRole === 'exec') return { cur: CARD_RANKS.find(r=>r.key==='exec'), next: null, posts: s.totalPosts || 0, cmts: s.totalCmts || 0, likes: s.totalLikes || 0, pct: 100 };
   const posts = (s && s.totalPosts) || 0;
   const cmts  = (s && s.totalCmts)  || 0;
   const likes = (s && s.totalLikes) || 0;
@@ -58,14 +60,16 @@ function getCardRank(s){
     const r = CARD_RANKS[i];
     if (i === 1) {
       if (greet || (posts >= r.minPosts && likes >= 5)) idx = 1;
-    } else if (posts >= r.minPosts && cmts >= r.minCmts && likes >= r.minLikes) {
+    } else if (r.staffOnly) { break; }
+    else if (posts >= r.minPosts && cmts >= r.minCmts && likes >= r.minLikes) {
       idx = i;
     } else {
       break;
     }
   }
   const cur = CARD_RANKS[idx];
-  const next = CARD_RANKS[idx + 1] || null;
+  const rawNext = CARD_RANKS[idx + 1] || null;
+  const next = (rawNext && rawNext.staffOnly) ? null : rawNext;
   let pct = 100;
   if (next){
     if (idx === 0) pct = greet ? 100 : 10;
