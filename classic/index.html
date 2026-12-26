@@ -1396,21 +1396,50 @@ loadPhotos();
   var ADMIN_HASH = 'b148941d13e823eaa1b35663ff94a9d6fae696a9d0b435c9017e36eb5d119268';
   var POSTS = [];
   var TC_PHOTO = '';
+  var TC_BASE = 'https://mantledb.sh/v2/minseo-cy-tchin-20261225/';
+  var TC_PH_CACHE = {};
   function tcShrink(file, cb){
     var fr = new FileReader();
     fr.onload = function(){
       var im = new Image();
       im.onload = function(){
-        var M = 520, c = document.createElement('canvas');
-        var r = Math.min(M/im.width, M/im.height, 1);
-        c.width = Math.round(im.width*r); c.height = Math.round(im.height*r);
-        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-        cb(c.toDataURL('image/jpeg', 0.68));
+        var steps = [[520,0.68],[440,0.58],[380,0.48],[320,0.40],[260,0.34]];
+        var out = '';
+        for (var i=0;i<steps.length;i++){
+          var M = steps[i][0], q = steps[i][1], c = document.createElement('canvas');
+          var r = Math.min(M/im.width, M/im.height, 1);
+          c.width = Math.round(im.width*r); c.height = Math.round(im.height*r);
+          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+          out = c.toDataURL('image/jpeg', q);
+          if (out.length <= 54000) break;
+        }
+        cb(out);
       };
       im.onerror = function(){ cb(''); };
       im.src = fr.result;
     };
     fr.readAsDataURL(file);
+  }
+  function tcUploadPhoto(pid, dataUrl){
+    if (!dataUrl || dataUrl.indexOf('data:') !== 0) return Promise.resolve(dataUrl || '');
+    var url = TC_BASE + 'photo_' + pid;
+    return fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({data:dataUrl})})
+      .then(function(r){
+        if(!r.ok) throw new Error('사진 저장 실패 (' + r.status + ')');
+        TC_PH_CACHE[url] = dataUrl;
+        return url;
+      });
+  }
+  function tcHydratePhotos(box){
+    if (!box) return;
+    box.querySelectorAll('img[data-tc-ph]').forEach(function(img){
+      var u = img.getAttribute('data-tc-ph');
+      if (!u) return;
+      if (TC_PH_CACHE[u]){ img.src = TC_PH_CACHE[u]; return; }
+      fetch(u, {cache:'force-cache'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+        if (d && d.data){ TC_PH_CACHE[u] = d.data; img.src = d.data; }
+      }).catch(function(){});
+    });
   }
   function esc(s){ return String(s||'').replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function hashStr(s){
@@ -1478,7 +1507,7 @@ loadPhotos();
         var c = cmts[j];
         ch += '<div class="tchin-cmt"><b>'+esc(c.name)+'</b><span>'+esc(c.text)+'</span><button type="button" class="tc-del" data-pid="'+esc(p.id)+'" data-cid="'+esc(c.id)+'">삭제</button></div>';
       }
-      var ph = (p.photo && /^data:image\//.test(p.photo)) ? '<img class="tchin-img" src="'+p.photo+'" alt="첨부 사진">' : '';
+      var ph = p.photo ? (p.photo.indexOf('https://mantledb.sh/') === 0 ? '<img class="tchin-img" data-tc-ph="'+esc(p.photo)+'" alt="첨부 사진">' : (/^data:image\//.test(p.photo) ? '<img class="tchin-img" src="'+p.photo+'" alt="첨부 사진">' : '')) : '';
       html += '<div class="tchin-item">'
         + '<div class="tchin-ih"><b>'+esc(p.name)+'</b><em>'+esc(when(p.ts))+'</em><span class="tchin-acts"><button type="button" class="tchin-edit" data-pid="'+esc(p.id)+'">수정</button><button type="button" class="tchin-del" data-pid="'+esc(p.id)+'">삭제</button></span></div>'
         + lk
@@ -1496,6 +1525,7 @@ loadPhotos();
         + '<button type="submit">댓글</button></form></div></div>';
     }
     box.innerHTML = html;
+    tcHydratePhotos(box);
     box.querySelectorAll('.tchin-edit').forEach(function(btn){
       btn.onclick = function(){
         var pid = this.getAttribute('data-pid');
@@ -1613,8 +1643,13 @@ loadPhotos();
     var tx = document.getElementById('tcText').value.trim();
     if (!nm || !pw || !tx){ notice('닉네임, 암호, 소개글을 다 적어 줘.'); return; }
     var btn = form.querySelector('button[type="submit"]'); if (btn) btn.disabled = true;
-    hashStr('tchin-' + pw).then(function(h){
-      var post = {id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), name:nm, link:lk, links:lks, text:tx, photo:TC_PHOTO||'', delHash:h, ts:Date.now(), comments:[]};
+    var newPid = 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    Promise.all([
+      hashStr('tchin-' + pw),
+      TC_PHOTO ? tcUploadPhoto(newPid, TC_PHOTO) : Promise.resolve('')
+    ]).then(function(res){
+      var h = res[0], phUrl = res[1];
+      var post = {id:newPid, name:nm, link:lk, links:lks, text:tx, photo:phUrl||'', delHash:h, ts:Date.now(), comments:[]};
       return fetch(TC_URL, {cache:'no-store'}).then(function(r){ return r.ok ? r.json() : {posts:[]}; }).catch(function(){ return {posts:[]}; }).then(function(d){
         var cur = (d && Array.isArray(d.posts)) ? d.posts : [];
         return saveRemote([post].concat(cur).slice(0, 120));
@@ -1625,7 +1660,7 @@ loadPhotos();
       document.getElementById('tcText').value = '';
       TC_PHOTO = ''; if (tcPh) tcPh.value = ''; if (tcPv) tcPv.hidden = true; if (tcLbl) tcLbl.classList.remove('on');
       notice('트친소 올렸어!');
-    }).catch(function(){ notice('잠시 뒤 다시 시도해 줘.'); })
+    }).catch(function(err){ notice((err && err.message) ? err.message : '잠시 뒤 다시 시도해 줘.'); })
     .finally(function(){ if (btn) btn.disabled = false; });
   };
   load();
