@@ -427,14 +427,14 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
             <button class="btn sm pink" onclick="openProfileModal()">🖼️ 프사 등록</button>
             <button class="btn sm" onclick="openNoteCompose('1031')">✉️ 쪽지 쓰기</button>
           </div>
-          <div class="tiny" style="margin-top:6px">머리·미니룸은 <b>✏️ 미니룸 수정</b> 버튼에서 바꿔요!</div>
+          <div class="tiny" style="margin-top:6px">머리·미니룸은 <b>✏️ 캐릭터·미니룸 수정</b> 버튼에서 바꿔요!</div>
         </div>
 
         <div class="room-stage">
           <div class="wallpat"></div>
           <div class="floor"></div>
           <span class="room-badge" id="roomBadge">내 아지트 · 기본 올블랙</span>
-          <button class="btn sm pink edit-room-btn" onclick="openShopModal()">✏️ 미니룸 수정</button>
+          <button class="btn sm pink edit-room-btn" onclick="openShopModal()">✏️ 캐릭터·미니룸 수정</button>
           <div class="poster"><span>★</span><span>오늘도</span><span>행복해</span></div>
           <div class="window"></div>
           <span class="deco" style="left:46px;bottom:68px">💻</span>
@@ -1367,14 +1367,14 @@ function openShopModal(){
   const hg = $('hairGrid');
   if (hg){
     let btns = HAIR_STYLES.map(h => `<button class="btn sm ${(S.hair||'')===h.key ? 'pink':''}" onclick="pickHair('${h.key}')">${h.g==='f'?'여':'남'} · ${h.label}</button>`);
-    if (S.isChairman) btns.unshift(`<button class="btn sm ${!S.hair?'pink':''}" onclick="pickHair('')">👑 회장님 핑크 힙</button>`);
+    if (S.isChairman) btns.unshift(`<button class="btn sm ${!S.hair?'pink':''}" onclick="pickHair('')">👑 회장님 착장(핑크 힙)</button>`);
     hg.innerHTML = btns.join('');
   }
   const rg = $('roomGrid');
   if (rg){
     rg.innerHTML = ROOM_BGS.filter(r => !r.vipOnly || S.isChairman).map(r => {
       if (r.vipOnly && !S.isChairman) return '';
-      return `<button class="btn sm ${(S.roomBg||'sky')===r.key ? 'pink':''}" onclick="pickRoomBg('${r.key}')">${r.label}</button>`;
+      return `<button class="btn sm ${((S.isChairman ? 'chairman' : (S.roomBg||'sky'))===r.key ? 'pink':'')}" onclick="pickRoomBg('${r.key}')">${r.label}</button>`;
     }).join('');
   }
   const sl = $('shopItemList');
