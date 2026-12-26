@@ -850,7 +850,7 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
   </div>
 </div>
 
-<script src="common.js?v=11"></script>
+<script src="common.js?v=13"></script>
 <script>
 let S = loadState();
 if (S.loggedIn && S.isChairman && !S.chairCandy10k){ S.candy = 10000; S.chairCandy10k = true; saveState(S); }
@@ -1384,7 +1384,6 @@ function shopThumb(it){
     return h ? `<div class="shop-thumb"><img src="${h.face}" alt=""></div>` : `<div class="shop-thumb">${em('💇')}</div>`;
   }
   if (it.kind === 'outfit'){
-    if (it.id === 'fit_xmas') return `<div class="shop-thumb"><img src="img/face_xmas.png" alt=""></div>`;
     const acc = OUTFIT_ACC[it.id];
     return `<div class="shop-thumb"><img src="img/face_basic_${acc}.png" alt=""></div>`;
   }

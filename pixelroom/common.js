@@ -154,9 +154,6 @@ const SHOP_ITEMS = [
   { id:'ticket_1',  kind:'ticket', name:'📝 추가 글쓰기 티켓', desc:'오늘 글 한도 +1회 즉시 추가',      price:5  },
   { id:'nick_glow', kind:'badge',  name:'🌟 반짝 닉네임 테두리', desc:'이름 옆에 반짝이는 꾸밈 테두리', price:25 },
   { id:'promo_pin', kind:'promo',  name:'📌 홍보글 주간 고정권', desc:'홍보게시판 맨 위 고정 슬롯',     price:40 },
-  { id:'fit_xmas',   kind:'outfit', name:'🎅 크리스마스 루돌프룩', desc:'빨간 산타 원피스 + 루돌프 뿔 세트', price:30 },
-  { id:'fit_ribbon', kind:'outfit', name:'🎀 핑크 리본 헤어핀', desc:'머리 위에 올리는 큼직한 리본', price:10 },
-  { id:'fit_shades', kind:'outfit', name:'🕶️ 힙한 선글라스', desc:'얼굴에 끼우는 반짝 선글라스', price:10 },
   { id:'fit_halo',   kind:'outfit', name:'😇 반짝 천사 고리', desc:'머리 위에 둥실 뜬 천사 고리', price:20 },
   { id:'hair_shortcut', kind:'hair', key:'f_shortcut', name:'✂️ 숏컷 머리', desc:'산뜻한 여성 숏컷 스타일', price:10 },
   { id:'hair_bob',      kind:'hair', key:'f_bob',      name:'💇 단발머리', desc:'귀여운 여성 단발 스타일', price:12 },
@@ -202,6 +199,8 @@ function loadState() {
     const s = JSON.parse(raw);
     const st = Object.assign(defaultState(), s);
     if (Array.isArray(st.games)) st.games = st.games.filter(g => g.id !== 8002 && g.title !== '루네벨 마법학교' && g.title !== '루네벨 마법학교');
+    if (st.outfit === 'fit_ribbon' || st.outfit === 'fit_shades' || st.outfit === 'fit_xmas' || st.outfit === 'xmas') st.outfit = 'basic';
+    if (Array.isArray(st.ownedItems)) st.ownedItems = st.ownedItems.filter(id => id !== 'fit_ribbon' && id !== 'fit_shades' && id !== 'fit_xmas');
     return st;
   } catch (e) {
     return defaultState();
@@ -224,7 +223,7 @@ function curAvatarInfo(s) {
   return { full: HAIR_STYLES[0].full, face: HAIR_STYLES[0].face };
 }
 
-const OUTFIT_ACC = { fit_ribbon:'ribbon', fit_shades:'shades', fit_halo:'halo' };
+const OUTFIT_ACC = { fit_halo:'halo' };
 function withAcc(path, outfit) {
   const acc = OUTFIT_ACC[outfit];
   if (!acc) return path;
@@ -233,15 +232,13 @@ function withAcc(path, outfit) {
 function avatarSrc(s) {
   s = s || (typeof S !== 'undefined' ? S : null);
   if (s && s.customAvatar) return s.customAvatar;
-  if (s && (s.outfit === 'fit_xmas' || s.outfit === 'xmas')) return 'img/face_xmas.png?v=11';
-  return withAcc(curAvatarInfo(s).face, s && s.outfit) + '?v=11';
+  return withAcc(curAvatarInfo(s).face, s && s.outfit) + '?v=13';
 }
 
 function charSrc(s) {
-  if (s && (s.outfit === 'fit_xmas' || s.outfit === 'xmas')) return 'img/char_xmas.png?v=11';
-  return withAcc(curAvatarInfo(s).full, s && s.outfit) + '?v=11';
+  return withAcc(curAvatarInfo(s).full, s && s.outfit) + '?v=13';
 }
-const OUTFIT_OVERLAYS = { fit_ribbon:'🎀', fit_shades:'🕶️', fit_halo:'😇' };
+const OUTFIT_OVERLAYS = { fit_halo:'😇' };
 
 function y2kConvert(raw) {
   const map = { '안':'ㅇr', '녕':'녕', '하':'ㅎr', '세':'ㅅㅔ', '요':'요', '반':'ㅂrㄴ', '가':'ㄱr', '워':'워', '사':'ㅅr', '랑':'ㄹrㅇ', '해':'ㅎㅐ', '고':'ㄱㅗ', '마':'ㅁr', '좋':'ㅈㅗㅎ', '아':'ㅇr', '재':'ㅈㅐ', '미':'ㅁㅣ', '기':'ㄱㅣ', '분':'ㅂㅜㄴ', '최':'ㅊㅚ' };
