@@ -2,17 +2,17 @@ const LS = 'pogeul_v6';
 const DEMO = [];
 
 const CARD_RANKS = [
-  { key:'elem',   min:0,   card:'학생증', org:'별빛초',    label:'초딩',  sub:'1학년 꿈나무',   bg:'#fffdf2', border:'#f0b84b', accent:'#a66a00' },
-  { key:'mid',    min:5,   card:'학생증', org:'별빛중',    label:'중딩',  sub:'2학년 질풍노도', bg:'#f2fff6', border:'#4eb878', accent:'#196b3b' },
-  { key:'high',   min:15,  card:'학생증', org:'별빛고',    label:'고딩',  sub:'3학년 반짝반짝', bg:'#f8f3ff', border:'#9f7be0', accent:'#4d2b99' },
-  { key:'univ',   min:35,  card:'학생증', org:'별빛대',    label:'대딩',  sub:'캠퍼스 새내기',   bg:'#f0f8ff', border:'#539be0', accent:'#1b4e8f' },
-  { key:'alba',   min:60,  card:'명찰',   org:'별빛카페',  label:'알바생', sub:'열일하는 크루',  bg:'#fff5f0', border:'#eb8752', accent:'#994010' },
-  { key:'worker', min:100, card:'사원증', org:'별빛그룹',  label:'회사원', sub:'신입 직장인',    bg:'#f3f7fa', border:'#4d6e8a', accent:'#1c3b57' },
-  { key:'lead',   min:160, card:'사원증', org:'별빛그룹',  label:'팀장',   sub:'핵심 에이스',    bg:'#eef2ff', border:'#5268c9', accent:'#1e328a' },
-  { key:'exec',   min:250, card:'출입증', org:'별빛그룹',  label:'임원',   sub:'본사 임원진',    bg:'#f5f2ff', border:'#6a4bc4', accent:'#321a7a' },
-  { key:'ceo',    min:400, card:'대표증', org:'별빛그룹',  label:'사장',   sub:'최고 경영자',    bg:'#fff7e8', border:'#d49a24', accent:'#7a5200' }
+  { key:'elem',   minPosts:0,   minCmts:0,   minLikes:0,   reward:0,  limit:1,    card:'학생증', org:'별빛초',    label:'초딩',  sub:'1학년 꿈나무',   bg:'#fffdf2', border:'#f0b84b', accent:'#a66a00' },
+  { key:'mid',    minPosts:1,   minCmts:0,   minLikes:0,   reward:10, limit:3,    card:'학생증', org:'별빛중',    label:'중딩',  sub:'2학년 질풍노도', bg:'#f2fff6', border:'#4eb878', accent:'#196b3b' },
+  { key:'high',   minPosts:5,   minCmts:10,  minLikes:15,  reward:20, limit:5,    card:'학생증', org:'별빛고',    label:'고딩',  sub:'3학년 반짝반짝', bg:'#f8f3ff', border:'#9f7be0', accent:'#4d2b99' },
+  { key:'univ',   minPosts:15,  minCmts:30,  minLikes:35,  reward:35, limit:8,    card:'학생증', org:'별빛대',    label:'대딩',  sub:'캠퍼스 새내기',   bg:'#f0f8ff', border:'#539be0', accent:'#1b4e8f' },
+  { key:'alba',   minPosts:30,  minCmts:60,  minLikes:60,  reward:50, limit:12,   card:'명찰',   org:'별빛카페',  label:'알바생', sub:'열일하는 크루',  bg:'#fff5f0', border:'#eb8752', accent:'#994010' },
+  { key:'worker', minPosts:50,  minCmts:100, minLikes:100, reward:80, limit:999,  card:'사원증', org:'별빛그룹',  label:'회사원', sub:'신입 직장인',    bg:'#f3f7fa', border:'#4d6e8a', accent:'#1c3b57' },
+  { key:'lead',   minPosts:80,  minCmts:160, minLikes:160, reward:100,limit:999,  card:'사원증', org:'별빛그룹',  label:'팀장',   sub:'핵심 에이스',    bg:'#eef2ff', border:'#5268c9', accent:'#1e328a' },
+  { key:'exec',   minPosts:120, minCmts:250, minLikes:250, reward:150,limit:999,  card:'출입증', org:'별빛그룹',  label:'임원',   sub:'본사 임원진',    bg:'#f5f2ff', border:'#6a4bc4', accent:'#321a7a' },
+  { key:'ceo',    minPosts:200, minCmts:400, minLikes:400, reward:250,limit:999,  card:'대표증', org:'별빛그룹',  label:'사장',   sub:'최고 경영자',    bg:'#fff7e8', border:'#d49a24', accent:'#7a5200' }
 ];
-const CHAIRMAN_RANK = { key:'chair', min:99999, card:'회장증', org:'별빛그룹', label:'👑 회장', sub:'창립자 · 영구 VIP', bg:'linear-gradient(135deg,#fff9db,#ffe58f)', border:'#c48a0a', accent:'#784d00' };
+const CHAIRMAN_RANK = { key:'chair', minPosts:0, minCmts:0, minLikes:0, limit:9999, card:'회장증', org:'별빛그룹', label:'👑 회장', sub:'창립자 · 영구 VIP', bg:'linear-gradient(135deg,#fff9db,#ffe58f)', border:'#c48a0a', accent:'#784d00' };
 
 const OFFICIAL_PROMO_POSTS = [
   {
@@ -48,18 +48,36 @@ const OFFICIAL_GAMES = [
 ];
 
 function getCardRank(s){
-  if (s && s.isChairman) return { cur: CHAIRMAN_RANK, next: null, likes: s.totalLikes || 0, pct: 100 };
-  const likes = (s && typeof s.totalLikes === 'number') ? s.totalLikes : 0;
+  if (s && s.isChairman) return { cur: CHAIRMAN_RANK, next: null, posts: s.totalPosts || 0, cmts: s.totalCmts || 0, likes: s.totalLikes || 0, pct: 100 };
+  const posts = (s && s.totalPosts) || 0;
+  const cmts  = (s && s.totalCmts)  || 0;
+  const likes = (s && s.totalLikes) || 0;
+  const greet = !!(s && s.greetDone);
   let idx = 0;
-  for (let i = 0; i < CARD_RANKS.length; i++){
-    if (likes >= CARD_RANKS[i].min) idx = i;
+  for (let i = 1; i < CARD_RANKS.length; i++){
+    const r = CARD_RANKS[i];
+    if (i === 1) {
+      if (greet || (posts >= r.minPosts && likes >= 5)) idx = 1;
+    } else if (posts >= r.minPosts && cmts >= r.minCmts && likes >= r.minLikes) {
+      idx = i;
+    } else {
+      break;
+    }
   }
   const cur = CARD_RANKS[idx];
   const next = CARD_RANKS[idx + 1] || null;
-  const pct = next ? Math.min(100, Math.round(((likes - cur.min) / (next.min - cur.min)) * 100)) : 100;
-  return { cur, next, likes, pct };
+  let pct = 100;
+  if (next){
+    if (idx === 0) pct = greet ? 100 : 10;
+    else {
+      const p1 = Math.min(1, posts / Math.max(1, next.minPosts));
+      const p2 = Math.min(1, cmts  / Math.max(1, next.minCmts));
+      const p3 = Math.min(1, likes / Math.max(1, next.minLikes));
+      pct = Math.round(((p1 + p2 + p3) / 3) * 100);
+    }
+  }
+  return { cur, next, posts, cmts, likes, pct };
 }
-
 
 const DAILY_LIMIT = {
   elem: 1,   // 가입인사 1회
@@ -103,6 +121,8 @@ function defaultState() {
     customAvatar: '',
     candy: 0,
     candyLog: [],
+    totalPosts: 0,
+    totalCmts: 0,
     totalLikes: 0,
     isChairman: false,
     users: [],
