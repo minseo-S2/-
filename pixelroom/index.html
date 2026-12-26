@@ -937,7 +937,7 @@ function renderAll(){
     const avObj = (typeof curAvatarInfo === 'function') ? curAvatarInfo() : { label:'기본' };
     $('roomBadge').textContent = S.isChairman
       ? `👑 민서회장님 · ${bgObj.label.replace(/^[^가-힣A-Za-z]+/, '').trim()}`
-      : `내 아지트 · ${avObj.label}`;
+      : `내 아지트 · ${avObj.name || avObj.label || '기본'} · ${bgObj.label.replace(/^[^가-힣A-Za-z]+/, '').trim()}`;
   }
 
   renderUnread();
