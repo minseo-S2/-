@@ -233,13 +233,13 @@ function withAcc(path, outfit) {
 function avatarSrc(s) {
   s = s || (typeof S !== 'undefined' ? S : null);
   if (s && s.customAvatar) return s.customAvatar;
-  if (s && s.outfit === 'fit_xmas') return 'img/face_xmas.png';
-  return withAcc(curAvatarInfo(s).face, s && s.outfit);
+  if (s && (s.outfit === 'fit_xmas' || s.outfit === 'xmas')) return 'img/face_xmas.png?v=11';
+  return withAcc(curAvatarInfo(s).face, s && s.outfit) + '?v=11';
 }
 
 function charSrc(s) {
-  if (s && s.outfit === 'fit_xmas') return 'img/char_xmas.png';
-  return withAcc(curAvatarInfo(s).full, s && s.outfit);
+  if (s && (s.outfit === 'fit_xmas' || s.outfit === 'xmas')) return 'img/char_xmas.png?v=11';
+  return withAcc(curAvatarInfo(s).full, s && s.outfit) + '?v=11';
 }
 const OUTFIT_OVERLAYS = { fit_ribbon:'🎀', fit_shades:'🕶️', fit_halo:'😇' };
 

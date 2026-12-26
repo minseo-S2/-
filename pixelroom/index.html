@@ -850,7 +850,7 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
   </div>
 </div>
 
-<script src="common.js"></script>
+<script src="common.js?v=11"></script>
 <script>
 let S = loadState();
 if (S.loggedIn && S.isChairman && !S.chairCandy10k){ S.candy = 10000; S.chairCandy10k = true; saveState(S); }
@@ -1491,7 +1491,7 @@ function pickBubbleItem(id){
 }
 function pickHair(key){
   if (!key){
-    S.hair = ''; if (S.outfit === 'fit_xmas') S.outfit = 'basic'; saveState(S);
+    S.hair = ''; if (S.outfit === 'fit_xmas' || S.outfit === 'xmas') S.outfit = 'basic'; saveState(S);
     syncAllAvatars(); applyRoomVisuals(); renderIdCard(); openEditModal();
     return;
   }
@@ -1505,7 +1505,7 @@ function pickHair(key){
   }
   S.hair = h.key;
   S.gender = h.g;
-  if (S.outfit === 'fit_xmas') S.outfit = 'basic';
+  if (S.outfit === 'fit_xmas' || S.outfit === 'xmas') S.outfit = 'basic';
   saveState(S);
   syncAllAvatars(); applyRoomVisuals(); renderIdCard();
   openEditModal();
