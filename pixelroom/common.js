@@ -1,6 +1,5 @@
-const LS = 'pogeul_v4';
+const LS = 'pogeul_v5';
 const DEMO = [];
-
 
 const CARD_RANKS = [
   { key:'elem',   min:0,   card:'학생증', org:'별빛초',    label:'초딩',  sub:'1학년 꿈나무',   bg:'#fffdf2', border:'#f0b84b', accent:'#a66a00' },
@@ -14,6 +13,72 @@ const CARD_RANKS = [
   { key:'ceo',    min:400, card:'대표증', org:'별빛그룹',  label:'사장',   sub:'최고 경영자',    bg:'#fff7e8', border:'#d49a24', accent:'#7a5200' }
 ];
 const CHAIRMAN_RANK = { key:'chair', min:99999, card:'회장증', org:'별빛그룹', label:'👑 회장', sub:'창립자 · 영구 VIP', bg:'linear-gradient(135deg,#fff9db,#ffe58f)', border:'#c48a0a', accent:'#784d00' };
+
+const OFFICIAL_PROMO_POSTS = [
+  {
+    id: 9001, cat: 'promo', title: '국회 국민동의청원 · 원하청 성희롱·강제추행 사각지대 개선',
+    body: '제목 누르거나 아래 버튼 누르면 국회 국민동의청원 페이지로 바로 열려요.\n동의기간: 2026-12-18 ~ 2027-01-17',
+    url: 'https://petitions.assembly.go.kr/proceed/onGoingAll/5CB3F592A22F565DE064B49691C6967B',
+    who: '👑 민서 회장', time: '고정', likes: 0, like: 0, comments: []
+  },
+  {
+    id: 9002, cat: 'promo', title: '소리내봄 · 진행 중인 국민청원 한 번에 보기',
+    body: '클릭하면 소리내봄 사이트로 바로 이동해요.',
+    url: 'https://www.sorinaebom.kr/',
+    who: '👑 민서 회장', time: '고정', likes: 0, like: 0, comments: []
+  },
+  {
+    id: 9003, cat: 'promo', title: '민서 X(트위터) 본계 · @minseo__S2',
+    body: '클릭하면 X 본계 프로필로 바로 이동해요.',
+    url: 'https://x.com/minseo__S2',
+    who: '👑 민서 회장', time: '고정', likes: 0, like: 0, comments: []
+  },
+  {
+    id: 9004, cat: 'promo', title: '민서 유튜브 · 팩트와 멘트 (@factnment)',
+    body: '클릭하면 유튜브 채널로 바로 이동해요.',
+    url: 'https://www.youtube.com/@factnment',
+    who: '👑 민서 회장', time: '고정', likes: 0, like: 0, comments: []
+  },
+  {
+    id: 9005, cat: 'promo', title: '민서의 싸이월드 감성 미니홈피 (공개 웹)',
+    body: '클릭하면 공개 미니홈피로 바로 이동해요.',
+    url: 'https://minseo-s2.github.io/-/',
+    who: '👑 민서 회장', time: '고정', likes: 0, like: 0, comments: []
+  },
+  {
+    id: 9006, cat: 'promo', title: '싸이월드감성미니홈피 (세로형 · 피클 스토어)',
+    body: '피클 앱에서 바로 받아서 꾸밀 수 있는 세로형 미니홈피예요.',
+    url: 'https://pickle.com/s/J6Ehg6Mn2w985ScxjqrKfg',
+    who: '👑 민서 회장', time: '고정', likes: 0, like: 0, comments: []
+  },
+  {
+    id: 9007, cat: 'promo', title: '싸이월드감성 미니홈피 (가로형 · 피클 스토어)',
+    body: '피클 앱에서 바로 받아서 꾸밀 수 있는 가로형 미니홈피예요.',
+    url: 'https://pickle.com/s/ItPHDJoHxODLbg5YCtqpkQ',
+    who: '👑 민서 회장', time: '고정', likes: 0, like: 0, comments: []
+  },
+  {
+    id: 9008, cat: 'promo', title: '먹고싸고 · 병맛 낙서 똥 게임 (피클 스토어)',
+    body: '오락실 감성 배경음 탑재! 링크 누르면 바로 플레이할 수 있어요.',
+    url: 'https://pickle.com/s/e-nZjkdlvbz-RybfPuOr_Q',
+    who: '👑 민서 회장', time: '고정', likes: 0, like: 0, comments: []
+  }
+];
+
+const OFFICIAL_GAMES = [
+  {
+    id: 8001, icon: '💩', title: '먹고싸고',
+    desc: '음식 먹고 작은 똥을 한 줄씩 쌓는 병맛 오락실 감성 게임!',
+    url: 'https://pickle.com/s/e-nZjkdlvbz-RybfPuOr_Q',
+    who: '👑 민서 회장', time: '공식', likes: 0, like: 0
+  },
+  {
+    id: 8002, icon: '🪄', title: '루네벨 마법학교',
+    desc: '입학 허가서부터 연회장 로맨스까지, 마법사 육성 미연시 RPG!',
+    url: '',
+    who: '👑 민서 회장', time: '공식', likes: 0, like: 0
+  }
+];
 
 function getCardRank(s){
   if (s && s.isChairman) return { cur: CHAIRMAN_RANK, next: null, likes: s.totalLikes || 0, pct: 100 };
@@ -35,21 +100,21 @@ function defaultState() {
     nick: '게스트',
     code: '----',
     status: '반가워요 ♪',
-    gender: 'f',       // 'f' | 'm'
-    outfit: 'basic',   // 'basic' | 'xmas' (for female)
+    gender: 'f',
+    outfit: 'basic',
     customAvatar: '',
     candy: 0,
     candyLog: [],
     totalLikes: 0,
     isChairman: false,
-    users: [],         // [{id, pw, nick, gender, code}] - NO email/phone/real name!
+    users: [],
     friends: [],
     notes: [],
     oneline: [],
     guestbook: [],
-    boardPosts: [],    // [{id, cat, title, body, who, time, likes, like, comments:[{who,text,time}]}]
+    boardPosts: OFFICIAL_PROMO_POSTS.map(x => ({ ...x, comments: [] })),
     prompts: [],
-    games: []        // [{id, title, body, who, time, likes, like}]
+    games: OFFICIAL_GAMES.map(x => ({ ...x }))
   };
 }
 
