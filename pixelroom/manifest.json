@@ -1,0 +1,12 @@
+{
+  "name": "픽셀룸 × 뽀글톡",
+  "short_name": "픽셀룸",
+  "description": "픽셀룸, 버디 감성 쪽지, 에이아이별 팁 게시판을 한 곳에 모은 커뮤니티",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#d8eefc",
+  "theme_color": "#ffb4d4",
+  "icons": [
+    { "src": "img/face_basic.png", "sizes": "128x128", "type": "image/png" }
+  ]
+}
