@@ -232,11 +232,11 @@ function withAcc(path, outfit) {
 function avatarSrc(s) {
   s = s || (typeof S !== 'undefined' ? S : null);
   if (s && s.customAvatar) return s.customAvatar;
-  return withAcc(curAvatarInfo(s).face, s && s.outfit) + '?v=13';
+  return withAcc(curAvatarInfo(s).face, s && s.outfit) + '?v=14';
 }
 
 function charSrc(s) {
-  return withAcc(curAvatarInfo(s).full, s && s.outfit) + '?v=13';
+  return withAcc(curAvatarInfo(s).full, s && s.outfit) + '?v=14';
 }
 const OUTFIT_OVERLAYS = { fit_halo:'😇' };
 

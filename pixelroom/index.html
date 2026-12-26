@@ -214,6 +214,21 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
 .ov.show{display:flex}
 .ov .win{width:420px;max-width:100%;max-height:86vh;display:flex;flex-direction:column}
 .ov .body{padding:12px;overflow-y:auto}
+
+/* 말풍선 실제 모양 (꼬리 포함 + 스킨별 디자인) */
+#roomSpeechBubble{position:absolute;padding:7px 14px;border-radius:18px;font-size:13px;line-height:1.25;white-space:nowrap;max-width:86%;z-index:5;touch-action:none;cursor:grab;font-family:'GamjaFlower','Jua',sans-serif;transition:background .15s,border-color .15s,box-shadow .15s}
+#roomSpeechBubble::before,#roomSpeechBubble::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:0;height:0;border-style:solid;pointer-events:none}
+#roomSpeechBubble::before{bottom:-10px;border-width:10px 8px 0 8px;border-color:var(--b-bd,#8ea5c4) transparent transparent transparent}
+#roomSpeechBubble::after{bottom:-7px;border-width:8px 6px 0 6px;border-color:var(--b-bg,#fff) transparent transparent transparent}
+#roomSpeechBubble.sk-default{--b-bg:#fff;--b-bd:#8ea5c4;background:#fff;border:2.5px solid #8ea5c4;color:#29415c;box-shadow:0 3px 10px rgba(41,65,92,.14)}
+#roomSpeechBubble.sk-pink{--b-bg:#fff0f7;--b-bd:#ec72ad;background:linear-gradient(180deg,#fff7fb,#ffe4f1);border:2.5px solid #ec72ad;color:#942357;border-radius:22px;box-shadow:0 3px 12px rgba(236,114,173,.32)}
+#roomSpeechBubble.sk-sky{--b-bg:#eef8ff;--b-bd:#59a8e8;background:linear-gradient(180deg,#ffffff,#e4f4ff);border:2.5px solid #59a8e8;color:#1d517d;border-radius:24px;box-shadow:0 3px 12px rgba(89,168,232,.30),0 0 0 3px rgba(255,255,255,.55)}
+#roomSpeechBubble.sk-gold{--b-bg:#fff9e6;--b-bd:#e0a218;background:linear-gradient(180deg,#fffdf2,#ffefb3);border:2.5px solid #e0a218;color:#613800;border-radius:18px;box-shadow:0 3px 14px rgba(224,162,24,.36)}
+#shopPreviewBubble{position:absolute;left:50%;top:6px;transform:translateX(-50%);padding:3px 8px;border-radius:12px;font-size:10px;max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:3;pointer-events:none;border:2px solid #8ea5c4;background:#fff;color:#29415c}
+#shopPreviewBubble.sk-pink{background:linear-gradient(180deg,#fff7fb,#ffe4f1);border-color:#ec72ad;color:#942357}
+#shopPreviewBubble.sk-sky{background:linear-gradient(180deg,#ffffff,#e4f4ff);border-color:#59a8e8;color:#1d517d}
+#shopPreviewBubble.sk-gold{background:linear-gradient(180deg,#fffdf2,#ffefb3);border-color:#e0a218;color:#613800}
+
 /* 상점·연동 모달 창 (뽀글톡 창 스타일) */
 .modal{
   width:560px;max-width:100%;max-height:88vh;display:flex;flex-direction:column;
@@ -850,7 +865,7 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
   </div>
 </div>
 
-<script src="common.js?v=13"></script>
+<script src="common.js?v=14"></script>
 <script>
 let S = loadState();
 if (S.loggedIn && S.isChairman && !S.chairCandy10k){ S.candy = 10000; S.chairCandy10k = true; saveState(S); }
@@ -1432,6 +1447,13 @@ function renderEditModal(){
     const bgObj = ROOM_BGS.find(r => r.key === bgKey2) || ROOM_BGS[0];
     if (pvs) pvs.style.backgroundImage = `url('${bgObj.img}')`;
     if (pvn) pvn.textContent = avName + ' · ' + bgObj.label;
+    if (pvs){
+      let pb = $('shopPreviewBubble');
+      if (!pb){ pb = document.createElement('div'); pb.id = 'shopPreviewBubble'; pvs.appendChild(pb); }
+      const sk2 = S.bubbleSkin || (S.isChairman ? 'bub_gold' : 'default');
+      pb.className = sk2 === 'bub_pink' ? 'sk-pink' : sk2 === 'bub_sky' ? 'sk-sky' : sk2 === 'bub_gold' ? 'sk-gold' : 'sk-default';
+      pb.textContent = S.bubbleText || (S.isChairman ? '오늘도 별빛그룹 출근 완료!' : '안녕! 내 픽셀룸에 놀러 와 ♪');
+    }
   }
   if ($('bubInp')) $('bubInp').value = S.bubbleText || '';
   const hg = $('hairGrid');
@@ -1608,7 +1630,7 @@ function applyRoomVisuals(){
     if (!b){
       b = document.createElement('div');
       b.id = 'roomSpeechBubble';
-      b.style.cssText = 'position:absolute;padding:6px 14px;border-radius:16px;font-size:13px;white-space:nowrap;max-width:88%;overflow:hidden;text-overflow:ellipsis;z-index:5;touch-action:none;box-shadow:0 3px 10px rgba(0,0,0,.12)';
+      // styled via CSS #roomSpeechBubble
       b.onclick = openEditModal;
       stage.appendChild(b);
       b.addEventListener('pointerdown', e => {
@@ -1628,12 +1650,17 @@ function applyRoomVisuals(){
     b.style.left = (S.bubbleX == null ? 50 : S.bubbleX) + '%';
     b.style.top = (S.bubbleY == null ? 4 : S.bubbleY) + '%';
     b.style.transform = S.bubbleX == null ? 'translateX(-50%)' : 'none';
-    const sk = S.isChairman ? 'bub_gold' : (S.bubbleSkin || 'default');
-    if (sk === 'bub_pink'){ b.style.background='#fff0f7'; b.style.border='2.5px solid #ec72ad'; b.style.color='#942357'; }
-    else if (sk === 'bub_sky'){ b.style.background='#eef8ff'; b.style.border='2.5px solid #59a8e8'; b.style.color='#1d517d'; }
-    else if (sk === 'bub_gold'){ b.style.background='#fff9e6'; b.style.border='2.5px solid #e0a218'; b.style.color='#613800'; }
-    else { b.style.background='#fff'; b.style.border='2px solid #8ea5c4'; b.style.color='#29415c'; }
+    const sk = S.bubbleSkin || (S.isChairman ? 'bub_gold' : 'default');
+    b.className = sk === 'bub_pink' ? 'sk-pink' : sk === 'bub_sky' ? 'sk-sky' : sk === 'bub_gold' ? 'sk-gold' : 'sk-default';
+    b.style.background = ''; b.style.border = ''; b.style.color = '';
     b.textContent = S.bubbleText || (S.isChairman ? '오늘도 별빛그룹 출근 완료!' : '안녕! 내 픽셀룸에 놀러 와 ♪');
+    const pvs = $('shopPreviewStage');
+    if (pvs){
+      let pb = $('shopPreviewBubble');
+      if (!pb){ pb = document.createElement('div'); pb.id = 'shopPreviewBubble'; pvs.appendChild(pb); }
+      pb.className = b.className;
+      pb.textContent = b.textContent;
+    }
   }
 }
 
