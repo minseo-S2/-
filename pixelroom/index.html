@@ -384,6 +384,7 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
       <button class="navbtn" data-view="plaza" onclick="switchView('plaza')">🌐 광장</button>
       <button class="navbtn" data-view="games" onclick="switchView('games')">🎮 미니게임</button>
       <button class="navbtn" onclick="visitRandom()">🎲 놀러가기</button>
+      <button class="navbtn" onclick="openShopModal()">🍬 상점</button>
       <span class="urlbar" id="urlbar">pixelroom.app/@하늘하늘</span>
     </div>
 
@@ -468,12 +469,12 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
               <button class="catbtn" data-cat="daily" onclick="setCat('daily')">일상글</button>
               <button class="catbtn promo" data-cat="promo" onclick="setCat('promo')">홍보글</button>
               <button class="catbtn" data-cat="qna" onclick="setCat('qna')">Q&amp;A</button>
-              <button class="catbtn" data-cat="tip" onclick="setCat('tip')">활용팁</button>
-              <button class="catbtn" data-cat="prompt" onclick="setCat('prompt')">프롬프트 공유</button>
+              <button class="catbtn" data-cat="aitip" onclick="setCat('aitip')">🤖 AI 활용 팁</button>
+              <button class="catbtn" data-cat="prompt" onclick="setCat('prompt')">💡 프롬프트 공유</button>
             </div>
-            <div class="catrow-label">🤖 AI별 전용 게시판</div>
+            <div class="catrow-label">🤖 AI별 게시판 (누르면 그 AI의 활용 팁 · 프롬프트만 모아서 보여줘요!)</div>
             <div class="catbar ai-tabs" id="aiCatBar">
-              <button class="catbtn" data-cat="ai_pickle" onclick="setCat('ai_pickle')">피클</button>
+              <button class="catbtn" data-cat="ai_pickle" onclick="setCat('ai_pickle')">🍥 피클</button>
               <button class="catbtn" data-cat="ai_claude" onclick="setCat('ai_claude')">Claude</button>
               <button class="catbtn" data-cat="ai_gpt" onclick="setCat('ai_gpt')">ChatGPT</button>
               <button class="catbtn" data-cat="ai_gemini" onclick="setCat('ai_gemini')">Gemini</button>
@@ -482,6 +483,12 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
               <button class="catbtn" data-cat="ai_mj" onclick="setCat('ai_mj')">Midjourney</button>
               <button class="catbtn" data-cat="ai_suno" onclick="setCat('ai_suno')">Suno</button>
               <button class="catbtn" data-cat="ai_cursor" onclick="setCat('ai_cursor')">Cursor</button>
+            </div>
+            <div id="aiPrefixBar" class="catbar" style="margin-top:6px;padding:6px 8px;background:#f2f8ff;border-radius:10px;border:1.5px dashed #b9d4ee" hidden>
+              <span class="tiny" style="font-family:'Jua';color:#3e5c78;margin-right:4px">말머리</span>
+              <button class="catbtn on" data-pfx="all" onclick="setAiPrefix('all')">전체</button>
+              <button class="catbtn" data-pfx="tip" onclick="setAiPrefix('tip')">활용팁</button>
+              <button class="catbtn" data-pfx="prompt" onclick="setAiPrefix('prompt')">프롬프트 공유</button>
             </div>
             <div class="qna-banner" id="qnaBanner" hidden>
               <span>⭐ Q&amp;A 보상: 추천 받을 때마다 별사탕 적립! (베스트 답변 +10 · 인기 질문 +20)</span>
@@ -675,25 +682,30 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
     </div>
     <div class="body">
       <div class="tiny" style="margin-bottom:3px">카테고리</div>
-      <select id="wCat" style="margin-bottom:8px">
+      <select id="wCat" style="margin-bottom:8px" onchange="syncWriteAi()">
         <option value="notice">📢 공지사항</option>
         <option value="greet">👋 가입인사 (1회 쓰면 중딩 승급!)</option>
         <option value="free">자유게시판</option>
         <option value="daily">일상글</option>
         <option value="promo">홍보글</option>
         <option value="qna">Q&amp;A</option>
-        <option value="tip">활용팁</option>
-        <option value="prompt">프롬프트 공유</option>
-        <option value="ai_pickle">피클 게시판</option>
-        <option value="ai_claude">Claude 게시판</option>
-        <option value="ai_gpt">ChatGPT 게시판</option>
-        <option value="ai_gemini">Gemini 게시판</option>
-        <option value="ai_pplx">Perplexity 게시판</option>
-        <option value="ai_grok">Grok 게시판</option>
-        <option value="ai_mj">Midjourney 게시판</option>
-        <option value="ai_suno">Suno 게시판</option>
-        <option value="ai_cursor">Cursor 게시판</option>
+        <option value="aitip">🤖 AI 활용 팁</option>
+        <option value="prompt">💡 프롬프트 공유</option>
       </select>
+      <div id="wAiWrap" hidden style="margin-bottom:8px">
+        <div class="tiny" style="margin-bottom:3px">🤖 어느 AI 게시판에 올릴까요?</div>
+        <select id="wAi">
+          <option value="ai_pickle">🍥 피클 (Pickle)</option>
+          <option value="ai_claude">Claude</option>
+          <option value="ai_gpt">ChatGPT</option>
+          <option value="ai_gemini">Gemini</option>
+          <option value="ai_pplx">Perplexity</option>
+          <option value="ai_grok">Grok</option>
+          <option value="ai_mj">Midjourney</option>
+          <option value="ai_suno">Suno</option>
+          <option value="ai_cursor">Cursor</option>
+        </select>
+      </div>
       <div class="tiny" style="margin-bottom:3px">제목</div>
       <input id="wTitle" placeholder="제목을 입력해 주세요" style="margin-bottom:8px">
       <div class="tiny" style="margin-bottom:3px">내용 (프롬프트 공유는 복사할 문구 그대로!)</div>
@@ -825,8 +837,8 @@ const CAT_LABEL = {
   daily: '일상글',
   promo: '홍보글',
   qna: 'Q&A',
-  tip: '활용팁',
-  prompt: '프롬프트',
+  aitip: '활용 팁',
+  prompt: '프롬프트 공유',
   ai_pickle: '피클',
   ai_claude: 'Claude',
   ai_gpt: 'ChatGPT',
@@ -839,6 +851,7 @@ const CAT_LABEL = {
 };
 
 let curCat = 'all';
+let curAiPrefix = 'all';
 let curPostId = null;
 let authMode = 'join';
 let authGender = 'f';
@@ -1089,8 +1102,15 @@ function onPfFile(e){
 function resetPf(){ S.customAvatar = ''; saveState(S); renderAll(); toast('기본 픽셀 얼굴로 돌렸어요!'); }
 
 /* ---------- Board ---------- */
+function setAiPrefix(pfx){
+  curAiPrefix = pfx;
+  document.querySelectorAll('#aiPrefixBar .catbtn').forEach(b => b.classList.toggle('on', b.dataset.pfx === pfx));
+  renderBoard();
+}
 function setCat(cat){
   curCat = cat;
+  if ($('aiPrefixBar')) $('aiPrefixBar').hidden = !cat.startsWith('ai_');
+  if (!cat.startsWith('ai_')) curAiPrefix = 'all';
   document.querySelectorAll('#catBar .catbtn, #aiCatBar .catbtn').forEach(b => b.classList.toggle('on', b.dataset.cat === cat));
   renderBoard();
   renderIdCard();
@@ -1099,34 +1119,24 @@ function setCat(cat){
   renderGames();
 }
 function renderBoard(){
-  const isPrompt = curCat === 'prompt';
   const isQna = curCat === 'qna';
   if ($('qnaBanner')) $('qnaBanner').hidden = !isQna;
-  if ($('boardWrap')) $('boardWrap').hidden = isPrompt;
+  if ($('boardWrap')) $('boardWrap').hidden = false;
   if ($('aiWrap')) $('aiWrap').hidden = true;
-  if ($('promptWrap')) $('promptWrap').hidden = !isPrompt;
-
-  if (isPrompt){
-    const arr = S.prompts || [];
-    $('promptList').innerHTML = arr.map((pr, i) => `
-      <div class="prompt-box">
-        <div class="phd">
-          <span style="font-family:'Jua';font-size:15px;color:#1b5c66">${esc(pr.title)} <span class="tiny">· ${esc(pr.who)}</span></span>
-          <button class="btn sm" onclick="copyPrompt(${i})">복사</button>
-        </div>
-        <pre>${esc(pr.body)}</pre>
-      </div>`).join('') || '<div class="tiny" style="padding:26px;text-align:center">아직 공유된 프롬프트가 없어요.<br>오른쪽 위 <b>글쓰기</b> 버튼으로 첫 프롬프트를 올려 보세요!</div>';
-    return;
-  }
+  if ($('promptWrap')) $('promptWrap').hidden = true;
 
   const all = S.boardPosts || [];
-  const list = curCat === 'all' ? all : all.filter(x => x.cat === curCat);
+  let list;
+  if (curCat === 'all') list = all;
+  else if (curCat.startsWith('ai_')) list = all.filter(x => x.ai === curCat || x.cat === curCat);
+  else list = all.filter(x => x.cat === curCat);
   $('boardBody').innerHTML = list.map(p => {
-    const cls = p.cat.startsWith('ai_') ? 'ai' : p.cat;
+    const cls = (p.cat === 'prompt') ? 'prompt' : (p.cat === 'aitip' ? 'ai' : (p.cat.startsWith('ai_') ? 'ai' : p.cat));
     const cCount = (p.comments || []).length;
+    const lab = (CAT_LABEL[p.cat] || '기타') + (p.ai && CAT_LABEL[p.ai] ? ' · ' + CAT_LABEL[p.ai] : '');
     return `
     <div class="board-row" style="cursor:pointer" onclick="openPost(${p.id})">
-      <span class="ctag ${cls}">${CAT_LABEL[p.cat] || '기타'}</span>
+      <span class="ctag ${cls}">${lab}</span>
       <span class="board-title">${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="color:inherit;text-decoration:none">🔗 ${esc(p.title)}</a>` : esc(p.title)}${cCount ? ` <span style="color:#d85c94;font-size:12px">[${cCount}]</span>` : ''}</span>
       <span class="board-meta hide-m">${esc(p.who)}</span>
       <span class="board-meta hide-m">${p.time}</span>
@@ -1137,12 +1147,21 @@ function renderBoard(){
   }).join('') || '<div class="tiny" style="padding:28px;text-align:center">아직 등록된 글이 없어요.<br>오른쪽 위 <b>글쓰기</b> 버튼으로 첫 글을 남겨 보세요!</div>';
 }
 
+function syncWriteAi(){
+  const c = $('wCat') ? $('wCat').value : '';
+  if ($('wAiWrap')) $('wAiWrap').hidden = !(c === 'aitip' || c === 'prompt');
+}
 function openWrite(){
   if (!S.loggedIn){ openAuth(); toast('글 쓰기 전에 아이디부터 만들어 주세요!'); return; }
-  $('wCat').value = (curCat !== 'all' && curCat !== 'prompt') ? curCat : (curCat === 'prompt' ? 'prompt' : 'free');
+  if (curCat === 'all') $('wCat').value = 'free';
+  else if (curCat.startsWith('ai_')){ $('wCat').value = 'aitip'; if ($('wAi')) $('wAi').value = curCat; }
+  else $('wCat').value = curCat;
+  syncWriteAi();
   $('wTitle').value = ''; $('wBody').value = '';
   const lim = getDailyLimit(S), used = getTodayPostCount(S);
   if (!S.isChairman) toast(`오늘 남은 글쓰기: ${Math.max(0, lim - used)}/${lim}개`);
+  if ($('wAiPrefixWrap')) $('wAiPrefixWrap').hidden = !$('wCat').value.startsWith('ai_');
+  $('wCat').onchange = () => { if ($('wAiPrefixWrap')) $('wAiPrefixWrap').hidden = !$('wCat').value.startsWith('ai_'); };
   openOv('writeOv');
 }
 function applyY2K(target){
@@ -1158,6 +1177,7 @@ function applyY2K(target){
 function submitPost(){
   if (!S.loggedIn){ openAuth(); return; }
   const cat = $('wCat').value;
+  const ai = (cat === 'aitip' || cat === 'prompt') ? ($('wAi') ? $('wAi').value : 'ai_pickle') : '';
   const title = $('wTitle').value.trim();
   const body = $('wBody').value.trim();
   if (!title){ toast('제목을 입력해 주세요.'); return; }
@@ -1173,16 +1193,13 @@ function submitPost(){
     return;
   }
   if (!body){ toast('내용을 입력해 주세요.'); return; }
-  if (cat === 'prompt'){
-    S.prompts = S.prompts || [];
-    S.prompts.unshift({ id: Date.now(), title, body, who: myName(), time: '방금', likes: 0, like: 0 });
-  } else {
+  {
     S.boardPosts = S.boardPosts || [];
-    S.boardPosts.unshift({ id: Date.now(), cat, title, body, who: myName(), time: '방금', likes: 0, like: 0, comments: [] });
+    S.boardPosts.unshift({ id: Date.now(), cat, ai, title, body, who: myName(), time: '방금', likes: 0, like: 0, comments: [] });
     if (cat === 'greet' && !S.greetDone){ S.greetDone = true; S.totalLikes = Math.max(S.totalLikes || 0, 5); S.candy = (S.candy || 0) + 10; toast('가입인사 완료! 중딩 학생증 승급 + 별사탕 10개!'); }
     else { S.candy = (S.candy || 0) + 2; S.totalPosts = (S.totalPosts || 0) + 1; const tk = todayKey(); if (S.postCountDate !== tk){ S.postCountDate = tk; S.todayPosts = 0; } S.todayPosts++; }
   }
-  saveState(S); closeOv('writeOv'); setCat(cat); toast('게시글을 등록했어요!');
+  saveState(S); closeOv('writeOv'); setCat(ai || cat); toast('게시글을 등록했어요!');
 }
 function likeBoard(id){
   const p = (S.boardPosts || []).find(x => x.id === id); if (!p) return;
@@ -1201,10 +1218,22 @@ function openPost(id){
   curPostId = id; renderPostDetail(p); openOv('postOv');
 }
 function renderPostDetail(p){
-  const cls = p.cat.startsWith('ai_') ? 'ai' : p.cat;
-  $('pdHeader').textContent = (CAT_LABEL[p.cat] || '게시판') + ' 글 보기';
+  const cls = (p.cat === 'aitip' || p.cat.startsWith('ai_')) ? 'ai' : p.cat;
+  $('pdHeader').textContent = ((CAT_LABEL[p.cat] || '게시판') + (p.ai && CAT_LABEL[p.ai] ? ' · ' + CAT_LABEL[p.ai] : '')) + ' 글 보기';
   $('pdCat').className = 'ctag ' + cls;
-  $('pdCat').textContent = CAT_LABEL[p.cat] || '기타';
+  $('pdCat').textContent = (CAT_LABEL[p.cat] || '기타') + (p.ai && CAT_LABEL[p.ai] ? ' · ' + CAT_LABEL[p.ai] : '');
+  let cpBtn = $('pdCopyBtn');
+  if (p.cat === 'prompt'){
+    if (!cpBtn){
+      cpBtn = document.createElement('button');
+      cpBtn.id = 'pdCopyBtn'; cpBtn.className = 'btn sm';
+      cpBtn.style.marginLeft = '6px';
+      $('pdLikeBtn').parentElement.appendChild(cpBtn);
+    }
+    cpBtn.hidden = false;
+    cpBtn.textContent = '📋 프롬프트 복사';
+    cpBtn.onclick = () => { navigator.clipboard.writeText(p.body).then(()=>toast('프롬프트를 복사했어요!')).catch(()=>toast('복사가 막혔어요. 길게 눌러 복사해 주세요!')); };
+  } else if (cpBtn){ cpBtn.hidden = true; }
   $('pdWho').textContent = p.who; $('pdTime').textContent = p.time;
   $('pdTitle').textContent = p.title; $('pdBody').textContent = p.body;
   if ($('pdLinkWrap')) {
@@ -1306,24 +1335,24 @@ function openShopModal(){
   const hg = $('hairGrid');
   if (hg){
     let btns = HAIR_STYLES.map(h => `<button class="btn sm ${(S.hair||'f_bun')===h.key && !S.isChairman ? 'pink':''}" onclick="pickHair('${h.key}')">${h.g==='f'?'여':'남'} · ${h.label}</button>`);
-    if (S.isChairman) btns.unshift(`<button class="btn sm pink" onclick="toast('👑 민서회장님 전용 핑크 힙 착장 적용 중!')">👑 핑크 힙 회장님 (전용)</button>`);
+    if (S.isChairman) btns.unshift(`<button class="btn sm pink" onclick="toast('👑 민서회장님 전용 핑크 힙 착장 적용 중!')">👑 핑크 힙 회장님</button>`);
     hg.innerHTML = btns.join('');
   }
   const rg = $('roomGrid');
   if (rg){
-    rg.innerHTML = ROOM_BGS.map(r => {
-      if (r.vipOnly && !S.isChairman) return `<button class="btn sm" disabled style="opacity:.55">🔒 ${r.label} (회장님 전용)</button>`;
+    rg.innerHTML = ROOM_BGS.filter(r => !r.vipOnly || S.isChairman).map(r => {
+      if (r.vipOnly && !S.isChairman) return '';
       return `<button class="btn sm ${(S.roomBg||'sky')===r.key ? 'pink':''}" onclick="pickRoomBg('${r.key}')">${r.label}</button>`;
     }).join('');
   }
   const sl = $('shopItemList');
   if (sl){
     const owned = S.ownedItems || [];
-    sl.innerHTML = SHOP_ITEMS.map(it => {
+    sl.innerHTML = SHOP_ITEMS.filter(it => !it.vipOnly || S.isChairman).map(it => {
       if (it.vipOnly){
         return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:1.5px dashed #d49a24;border-radius:10px;background:#fff9e6">
-          <div><b>${it.name}</b><div style="font-size:11px;color:#805a10">${it.desc}</div></div>
-          <span style="font-size:11px;color:#996300;white-space:nowrap">${S.isChairman ? '보유중(전용)' : '판매 불가'}</span>
+          <div><b>${it.name}</b><div style="font-size:11px;color:#805a10">회장님 착용 중</div></div>
+          <span style="font-size:11px;color:#996300;white-space:nowrap">보유중</span>
         </div>`;
       }
       const has = owned.includes(it.id);
@@ -1520,7 +1549,7 @@ function renderIdCard(){
       <div style="font-size:10.5px;opacity:.9">${cur.card}</div>
     </div>
     ${showChip ? '<div style="position:absolute;left:14px;top:98px;width:28px;height:20px;border-radius:4px;background:linear-gradient(135deg,#ffe9a3,#d6a332 55%,#fff1bd);border:1px solid #996d10"></div>' : ''}
-    <img id="cardAvatar" src="${faceSrc}" style="width:92px;height:102px;border-radius:11px;object-fit:cover;background:#fff;border:2.5px solid ${pal.bd};margin-top:10px">
+    <img id="cardAvatar" src="${faceSrc}" style="width:96px;height:108px;border-radius:11px;object-fit:cover;object-position:top center;background:#fff;border:2.5px solid ${pal.bd};margin-top:10px">
     <div style="font-size:17px;font-weight:bold;margin-top:8px">${esc(S.loggedIn ? S.nick : '로그인 필요')}</div>
     <div style="display:inline-block;margin-top:4px;padding:2px 10px;border-radius:999px;background:${pal.pill};color:${pal.pillC};font-size:11px">${cur.label}</div>
     <div style="font-size:10.5px;margin:6px 12px 0;padding:5px 8px;border-radius:8px;background:${isDark?'rgba(255,255,255,.14)':'rgba(255,255,255,.68)'};border:1px solid ${isDark?'rgba(255,255,255,.25)':'rgba(0,0,0,.08)'}">${condLine}</div>
