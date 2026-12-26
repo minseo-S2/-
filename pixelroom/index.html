@@ -2311,6 +2311,19 @@ function exportSyncSnapshot(){
     }
   } catch(e){ toast('데이터 코드 생성에 실패했어요.'); }
 }
+function copySyncSnapshot(){
+  const box = $('syncDataBox');
+  if (!box || !box.value.trim()){ exportSyncSnapshot(); return; }
+  box.focus(); box.select();
+  try {
+    document.execCommand('copy');
+    toast('데이터 코드를 복사했어요! 앱/웹 [연동]에 붙여넣어 반영하세요!');
+  } catch(e){
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(box.value.trim()).then(() => toast('데이터 코드를 복사했어요!')).catch(() => toast('위 코드 칸을 길게 눌러 복사하세요!'));
+    } else toast('위 코드 칸을 길게 눌러 복사하세요!');
+  }
+}
 function importSyncSnapshot(){
   const box = $('syncDataBox');
   const txt = box ? box.value.trim() : '';
@@ -2811,6 +2824,7 @@ renderAll();
         <textarea id="syncDataBox" rows="3" placeholder="여기에 PR1:... 동기화 코드가 생기거나 붙여넣으세요" style="width:100%;font-size:10.5px;padding:6px 8px;border:1px solid #c9d8e8;border-radius:8px;background:#f9fcff;resize:none;word-break:break-all"></textarea>
         <div class="row" style="gap:6px;flex-wrap:wrap">
           <button class="btn sm" onclick="exportSyncSnapshot()">📤 내 데이터 코드 만들기</button>
+          <button class="btn sm" onclick="copySyncSnapshot()">📋 코드 복사</button>
           <button class="btn sm pink" onclick="importSyncSnapshot()">📥 반영하기</button>
         </div>
       </div>
