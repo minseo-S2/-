@@ -865,7 +865,7 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
   </div>
 </div>
 
-<script src="common.js?v=14"></script>
+<script src="common.js?v=15"></script>
 <script>
 let S = loadState();
 if (S.loggedIn && S.isChairman && !S.chairCandy10k){ S.candy = 10000; S.chairCandy10k = true; saveState(S); }
@@ -897,8 +897,8 @@ let curPostId = null;
 let authMode = 'join';
 let authGender = 'f';
 
-function openOv(id){ $(id).classList.add('show'); }
-function closeOv(id){ $(id).classList.remove('show'); }
+function openOv(id){ const el = $(id); if (el) el.classList.add('show'); }
+function closeOv(id){ const el = $(id); if (el) el.classList.remove('show'); }
 function myName(){ return S.loggedIn ? S.nick : '게스트'; }
 function esc(str){ return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
@@ -970,7 +970,7 @@ function renderFriends(){
 }
 
 function renderOne(){
-  const el = $('oneList');
+  const el = $('onelineList');
   if (!el) return;
   if (!S.oneline.length){
     el.innerHTML = '<div class="tiny" style="padding:10px;text-align:center">아직 한줄톡이 없어요.</div>';
@@ -1010,9 +1010,9 @@ function setOutfit(kind){
   toast(kind === 'xmas' ? '루돌프 옷 갈아입었어요!' : '기본 올블랙으로 바꿨어요!');
 }
 function addOne(){
-  const v = $('oneIn').value.trim(); if (!v) return;
+  const v = $('onelineIn').value.trim(); if (!v) return;
   if (!S.loggedIn){ openAuth(); toast('먼저 아이디를 만들어 주세요!'); return; }
-  S.oneline.unshift([myName(), v]); $('oneIn').value = ''; saveState(S); renderOne();
+  S.oneline.unshift([myName(), v]); $('onelineIn').value = ''; saveState(S); renderOne();
 }
 function addGuest(){
   const v = $('guestIn').value.trim(); if (!v) return;
@@ -1025,12 +1025,12 @@ function copyCode(){
   toast('내 코드 #' + S.code + ' 복사했어요!');
 }
 function addFriend(){
-  const raw = ($('friendCodeIn').value || '').replace('#', '').trim();
+  const raw = ($('addCode').value || '').replace('#', '').trim();
   if (!raw){ toast('친구 코드를 입력해 주세요!'); return; }
   if (!S.loggedIn){ openAuth(); return; }
   if (S.friends.some(f => f.code === raw)){ toast('이미 추가된 단짝이에요.'); return; }
   S.friends.push({ n: '친구 #' + raw, code: raw, av: '😊', m: '방금 단짝 추가됨' });
-  $('friendCodeIn').value = ''; saveState(S); renderFriends(); toast('단짝 추가 완료!');
+  $('addCode').value = ''; saveState(S); renderFriends(); toast('단짝 추가 완료!');
 }
 
 /* ---------- Auth (ID + PW ONLY) ---------- */
@@ -1120,44 +1120,74 @@ async function submitAuth(){
 }
 
 /* ---------- Notes ---------- */
-function openNotes(tab){ switchNoteTab(tab || 'in'); openOv('noteOv'); }
+function fillNoteRecipients(preselect){
+  const sel = $('noteTo'); if (!sel) return;
+  const opts = (S.friends || []).map(f => `${f.n} #${f.code}`);
+  if (!opts.includes('민서회장님 #0001')) opts.unshift('민서회장님 #0001');
+  if (!opts.includes('따까리 #0707')) opts.push('따까리 #0707');
+  if (preselect && !opts.includes(preselect)) opts.unshift(preselect);
+  sel.innerHTML = opts.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('');
+  if (preselect) sel.value = preselect;
+}
+function openNotes(tab){
+  fillNoteRecipients('');
+  switchNoteTab(tab || 'in');
+  openOv('noteOv');
+}
 function openNoteTo(name, code){
-  if (!S.loggedIn){ openAuth(); return; }
-  openNotes('write');
-  $('noteTo').value = name + (code ? ' #' + code : '');
+  if (!S.loggedIn){ openAuth(); toast('쪽지 쓰기 전에 아이디부터 만들어 주세요!'); return; }
+  const target = name ? (name + (code ? ' #' + code : '')) : '';
+  fillNoteRecipients(target);
+  switchNoteTab('write');
+  openOv('noteOv');
 }
 function switchNoteTab(tab){
-  $('ntIn').className = 'btn sm ' + (tab === 'in' ? 'pink' : '');
-  $('ntOut').className = 'btn sm ' + (tab === 'out' ? 'pink' : '');
-  $('ntWrite').className = 'btn sm ' + (tab === 'write' ? 'pink' : '');
-  $('noteListWrap').hidden = tab === 'write';
-  $('noteWriteWrap').hidden = tab !== 'write';
-  if (tab !== 'write'){
+  if ($('ntabIn')) $('ntabIn').className = 'btn sm ' + (tab === 'in' ? 'pink' : '');
+  if ($('ntabOut')) $('ntabOut').className = 'btn sm ' + (tab === 'out' ? 'pink' : '');
+  if ($('ntabNew')) $('ntabNew').className = 'btn sm ' + (tab === 'write' ? 'pink' : '');
+  if ($('noteListBox')) $('noteListBox').hidden = tab === 'write';
+  if ($('noteComposeBox')) $('noteComposeBox').hidden = tab !== 'write';
+  if (tab === 'write') fillNoteRecipients($('noteTo') ? $('noteTo').value : '');
+  if (tab !== 'write' && $('noteListBox')){
     const arr = (S.notes || []).filter(n => n.dir === tab);
     if (tab === 'in'){ arr.forEach(n => n.read = true); saveState(S); renderUnread(); }
-    $('noteList').innerHTML = arr.map(n => `
+    $('noteListBox').innerHTML = arr.map(n => `
       <div class="lineitem"><b>${esc(n.who)}</b> <span class="tiny">${n.time}</span><div>${esc(n.text)}</div></div>
     `).join('') || '<div class="tiny" style="padding:18px;text-align:center">아직 쪽지가 없어요.</div>';
   }
 }
 function sendNote(){
-  if (!S.loggedIn){ openAuth(); return; }
-  const to = $('noteTo').value.trim();
-  const text = $('noteTxt').value.trim();
+  if (!S.loggedIn){ openAuth(); toast('쪽지 쓰기 전에 아이디부터 만들어 주세요!'); return; }
+  const to = ($('noteTo') ? $('noteTo').value : '').trim();
+  const text = ($('noteText') ? $('noteText').value : '').trim();
   if (!to || !text){ toast('받는 사람과 내용을 입력해 주세요.'); return; }
   S.notes.unshift({ id: Date.now(), dir: 'out', who: to, time: '방금', text, read: true });
-  $('noteTxt').value = ''; saveState(S); switchNoteTab('out'); toast('쪽지를 보냈어요!');
+  if ($('noteText')) $('noteText').value = '';
+  saveState(S); switchNoteTab('out'); toast('쪽지를 보냈어요!');
 }
 
 /* ---------- Profile photo ---------- */
-function openPf(){ openOv('pfOv'); }
+function openPf(){
+  if ($('previewAvatar')) $('previewAvatar').src = avatarSrc(S);
+  if ($('nickIn')) $('nickIn').value = S.nick || '';
+  if ($('statusIn')) $('statusIn').value = S.status || '';
+  openOv('profileOv');
+}
 function onPfFile(e){
   const f = e.target.files && e.target.files[0]; if (!f) return;
   const r = new FileReader();
-  r.onload = () => { S.customAvatar = r.result; saveState(S); renderAll(); toast('프사를 등록했어요!'); };
+  r.onload = () => {
+    S.customAvatar = r.result; saveState(S);
+    if ($('previewAvatar')) $('previewAvatar').src = r.result;
+    renderAll(); toast('프사를 등록했어요!');
+  };
   r.readAsDataURL(f);
 }
-function resetPf(){ S.customAvatar = ''; saveState(S); renderAll(); toast('기본 픽셀 얼굴로 돌렸어요!'); }
+function resetPf(){
+  S.customAvatar = ''; saveState(S);
+  if ($('previewAvatar')) $('previewAvatar').src = avatarSrc(S);
+  renderAll(); toast('기본 픽셀 얼굴로 돌렸어요!');
+}
 
 /* ---------- Board ---------- */
 function setAiPrefix(pfx){
@@ -1678,11 +1708,11 @@ function openProfileModal(){ return openPf(); }
 function resetAvatar(){ return resetPf(); }
 function uploadAvatar(e){ return onPfFile(e); }
 function saveProfile(){
-  const n = ($('pfNick') ? $('pfNick').value.trim() : '');
-  const st = ($('pfStatus') ? $('pfStatus').value.trim() : '');
+  const n = ($('nickIn') ? $('nickIn').value.trim() : '');
+  const st = ($('statusIn') ? $('statusIn').value.trim() : '');
   if (n) S.nick = n;
   if (st) S.status = st;
-  saveState(S); renderAll(); closeOv('pfOv');
+  saveState(S); renderAll(); closeOv('profileOv');
   toast('프로필을 저장했어요!');
 }
 function toggleMessenger(){
