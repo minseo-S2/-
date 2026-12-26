@@ -1058,13 +1058,14 @@ function applyPresetSpecials(){
     if (S.appointedMap['7724'] !== 'ceo'){ S.appointedMap['7724'] = 'ceo'; dirty = true; }
     if (S.appointedMap['4841'] !== 'ceo'){ S.appointedMap['4841'] = 'ceo'; dirty = true; }
     S.friends = S.friends || [];
-    [['7724','사장님 #7724'],['4841','RINA #4841']].forEach(([c, nm]) => {
-      if (!S.friends.some(f => String(f.code) === c)){
-        S.friends.push({ code:c, n:nm, m:'회장님 바로 아래 VIP', av:'💼', rank:'ceo' });
+    [['7724','사장님'],['4841','RINA']].forEach(([c, nm]) => {
+      const ff = S.friends.find(f => String(f.code) === c);
+      if (!ff){
+        S.friends.push({ code:c, n:nm, m:'', av:'💼', rank:'ceo' });
         dirty = true;
       } else {
-        const ff = S.friends.find(f => String(f.code) === c);
-        if (ff && ff.rank !== 'ceo'){ ff.rank = 'ceo'; dirty = true; }
+        if (ff.rank !== 'ceo'){ ff.rank = 'ceo'; dirty = true; }
+        if (ff.m === '회장님 바로 아래 VIP'){ ff.m = ''; dirty = true; }
       }
     });
   }
@@ -2547,7 +2548,7 @@ async function globalRefresh(){
       .then(txt => {
         if (!txt) return;
         const m = txt.match(/\/\*\s*PR_VER:(\d+)\s*\*\//);
-        if (m && Number(m[1]) > 82){
+        if (m && Number(m[1]) > 83){
           location.replace(location.pathname + '?v=' + m[1]);
         }
       }).catch(()=>{});
@@ -2556,7 +2557,7 @@ async function globalRefresh(){
     if (btn){ btn.disabled = false; btn.textContent = '🔄 새로고침'; }
   }, 600);
 }
-/* PR_VER:82 */
+/* PR_VER:83 */
 function openGamePlay(url, title){
   if (!url) return;
   let ov = $('gamePlayOv');
@@ -2599,7 +2600,8 @@ async function visitFriendRoom(code, name){
   _curVisitCode = code;
   _curVisitName = name;
   const rank = (f && f.rank) || (S.appointedMap && S.appointedMap[code]) || (typeof PRESET_RANKS !== 'undefined' && PRESET_RANKS[code]) || '';
-  if ($('vrTitle')) $('vrTitle').textContent = `🏠 ${name} (#${code})의 미니룸`;
+  const cleanName = String(name || '').replace(/\s*#\d{4}$/, '').trim() || name;
+  if ($('vrTitle')) $('vrTitle').textContent = `🏠 ${cleanName} (#${code})의 미니룸`;
   if ($('vrBgImg')) $('vrBgImg').src = _vrRankBg(code, rank);
   const cEl = $('vrCharImg');
   if (cEl){ cEl.src = _vrRankChar(code, rank); cEl.style.filter = ''; }
@@ -2611,7 +2613,7 @@ async function visitFriendRoom(code, name){
     const isCeo = isRina || rank === 'ceo';
     const isExec = rank === 'exec';
     faceEl.src = isChair ? 'img/face_chairman.png' : isRina ? 'img/face_rina.png' : (isCeo || isExec) ? 'img/face_ceo.png' : 'img/face_basic.png';
-    idName.textContent = name;
+    idName.textContent = cleanName;
     idNo.textContent = `NO. ${code}`;
     if (isChair){
       cardEl.style.background = 'linear-gradient(135deg,#fff6c2,#f2c94c)';
@@ -2631,7 +2633,7 @@ async function visitFriendRoom(code, name){
       idBadge.textContent = '픽셀 주민'; idBadge.style.background = 'rgba(40,90,150,.12)';
     }
   }
-  const vrMsg = (f && (f.m || f.status)) ? (f.m || f.status) : '';
+  const vrMsg = (f && (f.m || f.status) && (f.m !== '회장님 바로 아래 VIP')) ? (f.m || f.status) : '';
   if ($('vrBubble')){
     if (vrMsg){ $('vrBubble').style.display = ''; $('vrBubble').textContent = vrMsg; }
     else { $('vrBubble').style.display = 'none'; }
