@@ -475,7 +475,10 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
           <div class="wallpat"></div>
           <div class="floor"></div>
           <span class="room-badge" id="roomBadge">내 아지트 · 기본 올블랙</span>
-          <button class="btn sm pink edit-room-btn" onclick="openEditModal()">✏️ 캐릭터·미니룸 수정</button>
+          <div style="position:absolute;right:10px;top:10px;z-index:8;display:flex;flex-direction:column;gap:5px;align-items:flex-end">
+            <button class="btn sm pink edit-room-btn" style="position:static" onclick="openEditModal()">✏️ 캐릭터·미니룸 수정</button>
+            <button class="btn sm" style="background:linear-gradient(180deg,#ff7fb0,#f04e8e);color:#fff;border-color:#d43877;font-weight:700;box-shadow:0 3px 9px rgba(0,0,0,.18)" onclick="openInviteModal()">💌 친구 초대하기</button>
+          </div>
           <div class="poster"><span>★</span><span>오늘도</span><span>행복해</span></div>
           <div class="window"></div>
           <span class="deco" style="left:46px;bottom:68px">💻</span>
