@@ -113,6 +113,27 @@ function getTodayPostCount(s){
   return s.todayPosts || 0;
 }
 
+
+// --- 피클 앱 ↔ 공개 웹 6자리 연동 코드 & 무료 DB(수파베이스) 연결 슬롯 ---
+const DB_CONFIG = {
+  url: '',     // 연결 시 https://xxxxx.supabase.co
+  anonKey: ''  // 공개 클라이언트 키
+};
+
+function isCloudReady(){
+  return !!(DB_CONFIG.url && DB_CONFIG.anonKey);
+}
+
+function genLinkCode(){
+  const n = Math.floor(100000 + Math.random() * 900000);
+  return String(n);
+}
+
+function ensureLinkCode(s){
+  if (!s.linkCode || !/^\d{6}$/.test(s.linkCode)) s.linkCode = genLinkCode();
+  return s.linkCode;
+}
+
 function defaultState() {
   return {
     loggedIn: false,
