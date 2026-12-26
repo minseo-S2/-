@@ -134,6 +134,36 @@ function ensureLinkCode(s){
   return s.linkCode;
 }
 
+
+const HAIR_STYLES = [
+  { key:'f_bun',      g:'f', label:'올림머리',     full:'img/char_basic.png',      face:'img/face_basic.png' },
+  { key:'f_shortcut', g:'f', label:'숏컷',         full:'img/char_f_shortcut.png', face:'img/face_f_shortcut.png' },
+  { key:'f_bob',      g:'f', label:'단발머리',     full:'img/char_f_bob.png',      face:'img/face_f_bob.png' },
+  { key:'f_long',     g:'f', label:'긴 생머리',    full:'img/char_f_long.png',     face:'img/face_f_long.png' },
+  { key:'m_down',     g:'m', label:'덮은머리',     full:'img/char_male.png',       face:'img/face_male.png' },
+  { key:'m_comma',    g:'m', label:'가르마 펌',    full:'img/char_m_comma.png',    face:'img/face_m_comma.png' },
+  { key:'m_short',    g:'m', label:'짧은 투블럭',  full:'img/char_m_short.png',    face:'img/face_m_short.png' }
+];
+const CHAIRMAN_AVATAR = { key:'chairman', label:'👑 핑크 힙 회장님', full:'img/char_chairman.png', face:'img/face_chairman.png' };
+
+const ROOM_BGS = [
+  { key:'sky',      label:'파스텔 하늘방',  img:'img/room_basic_sky.png',      price:0,  free:true },
+  { key:'cozy',     label:'따뜻한 크림방',  img:'img/room_basic_cozy.png',     price:0,  free:true },
+  { key:'cafe',     label:'핑크 카페방',    img:'img/room_basic_cafe.png',     price:0,  free:true },
+  { key:'chairman', label:'👑 회장님 펜트하우스', img:'img/room_chairman_bg.png', price:0, vipOnly:true }
+];
+
+const SHOP_ITEMS = [
+  { id:'bub_pink',  kind:'bubble', name:'💖 하트핑크 말풍선', desc:'통통 튀는 분홍 테두리 말풍선 스킨', price:15 },
+  { id:'bub_sky',   kind:'bubble', name:'☁️ 구름하늘 말풍선', desc:'몽글몽글 파스텔 하늘 말풍선 스킨', price:15 },
+  { id:'bub_gold',  kind:'bubble', name:'✨ 골드빛 말풍선',   desc:'반짝이는 금테 말풍선 스킨',         price:30 },
+  { id:'ticket_1',  kind:'ticket', name:'📝 추가 글쓰기 티켓', desc:'오늘 글 한도 +1회 즉시 추가',      price:5  },
+  { id:'nick_glow', kind:'badge',  name:'🌟 반짝 닉네임 테두리', desc:'이름 옆에 반짝이는 꾸밈 테두리', price:25 },
+  { id:'promo_pin', kind:'promo',  name:'📌 홍보글 주간 고정권', desc:'홍보게시판 맨 위 고정 슬롯',     price:40 },
+  { id:'vip_chair', kind:'vip',    name:'👑 핑크 힙 회장님 착장', desc:'민서회장님 1명 전용 · 구매 불가', price:0, vipOnly:true },
+  { id:'vip_room',  kind:'vip',    name:'🏰 개부자 회장님방',     desc:'민서회장님 1명 전용 · 구매 불가', price:0, vipOnly:true }
+];
+
 function defaultState() {
   return {
     loggedIn: false,
