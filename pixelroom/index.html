@@ -839,7 +839,8 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
             <button class="btn sm" style="background:#222;color:#fff;border-color:#222" onclick="shareIdTo('threads')">🧵 스레드</button>
             <button class="btn sm" style="background:linear-gradient(135deg,#f58529,#dd2a7b,#8134af);color:#fff;border-color:transparent" onclick="shareIdTo('insta')">📸 인스타</button>
             <button class="btn sm pink" onclick="copyIdShareText()">📋 문구·코드 복사</button>
-            <button class="btn sm" onclick="copyIdShareLink()">🔗 링크 복사</button>
+            <button class="btn sm" onclick="copyIdShareLink()">🔗 초대 링크 복사</button>
+            <button class="btn sm" onclick="saveIdCardImage()">🖼️ 사원증 이미지 저장</button>
           </div>
         </div>
       </div>
@@ -1123,10 +1124,15 @@ function addGuest(){
   if (!S.loggedIn){ openAuth(); toast('먼저 아이디를 만들어 주세요!'); return; }
   S.guestbook.unshift([myName(), v]); $('guestIn').value = ''; saveState(S); renderGuest();
 }
+function getIdShareUrl(){
+  const code = S.code || '0000';
+  return `https://minseo-s2.github.io/-/pixelroom/?add=${encodeURIComponent(code)}`;
+}
 function getIdShareMessage(){
   const nick = (typeof myName === 'function' ? myName() : (S.nick || '회원'));
   const code = S.code || '0000';
-  return `🫧 픽셀룸 × 뽀글톡에서 친구 해요!\n내 친구 코드: #${code} (${nick})\n\n📌 친구 추가 · 사용법\n1) 아래 링크 열기 (PC 웹·피클 앱 둘 다 OK!)\n2) 가입 후 뽀글톡 [단짝 추가]에 #${code} 입력\n3) 쪽지·미니룸 꾸미기·계정 홍보·AI 꿀팁까지 한곳에!\n\n🌐 웹: https://minseo-s2.github.io/-/pixelroom/\n📱 피클 앱: https://pickle.com/s/KCuElpZpUxVLNFNnTXYxOw`;
+  const url = getIdShareUrl();
+  return `🫧 픽셀룸 × 뽀글톡에서 친구 해요!\n내 친구 코드: #${code} (${nick})\n\n📌 친구 추가 · 사용법\n1) 아래 초대 링크 열기 (PC 웹·모바일 OK!)\n2) 가입·로그인하면 #${code} 자동 단짝 추가!\n3) 쪽지·미니룸 꾸미기·계정 홍보·AI 꿀팁까지 한곳에!\n\n🔗 초대 링크: ${url}\n📱 피클 앱: https://pickle.com/s/KCuElpZpUxVLNFNnTXYxOw`;
 }
 function toggleIdShare(){
   const p = $('idSharePanel'); if (!p) return;
@@ -1153,7 +1159,93 @@ function fallbackSelectCopy(text, msg){
   return false;
 }
 function copyIdShareText(){ fallbackSelectCopy(getIdShareMessage(), '친구 코드·사용법 문구를 복사했어요!'); }
-function copyIdShareLink(){ fallbackSelectCopy('https://minseo-s2.github.io/-/pixelroom/', '웹 링크를 복사했어요!'); }
+function drawIdCardCanvas(){
+  return new Promise((resolve) => {
+    const info = (typeof getCardRank === 'function') ? getCardRank(S) : { cur: { label: '초딩', org: '별빛초', card: '학생증', accent: '#a66a00' } };
+    const cur = info.cur || { label: '초딩', org: '별빛초', card: '학생증', accent: '#a66a00' };
+    const isGold = !!S.isChairman;
+    const W = 720, H = 440;
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d');
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    if (isGold){ bg.addColorStop(0, '#fffdf0'); bg.addColorStop(1, '#ffe49e'); }
+    else { bg.addColorStop(0, '#ffffff'); bg.addColorStop(1, '#e6f1ff'); }
+    ctx.fillStyle = bg;
+    ctx.beginPath(); ctx.roundRect(14, 14, W-28, H-28, 28); ctx.fill();
+    ctx.lineWidth = 5; ctx.strokeStyle = isGold ? '#d4a017' : cur.accent; ctx.stroke();
+    // top bar
+    ctx.fillStyle = isGold ? '#d4a017' : cur.accent;
+    ctx.beginPath(); ctx.roundRect(14, 14, W-28, 72, [28,28,0,0]); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 28px Jua, sans-serif';
+    ctx.fillText(cur.org || '픽셀룸 × 뽀글톡', 40, 60);
+    ctx.textAlign = 'right'; ctx.fillText(isGold ? '회장증 VIP' : (cur.card || '신분증'), W-40, 60); ctx.textAlign = 'left';
+    // text info
+    const nick = (typeof myName === 'function' ? myName() : (S.nick || '회원'));
+    const code = S.code || '0000';
+    ctx.fillStyle = '#1f3b5c'; ctx.font = 'bold 42px Jua, sans-serif';
+    ctx.fillText(nick, 272, 168);
+    ctx.fillStyle = cur.accent; ctx.beginPath(); ctx.roundRect(272, 186, 128, 36, 12); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 20px Jua, sans-serif';
+    ctx.fillText(cur.label || '회원', 292, 211);
+    ctx.fillStyle = '#3d5c78'; ctx.font = '26px Jua, sans-serif';
+    ctx.fillText(`친구 코드  #${code}`, 272, 266);
+    ctx.fillStyle = '#5c7896'; ctx.font = '20px sans-serif';
+    ctx.fillText('픽셀룸 × 뽀글톡에서 단짝 맺기!', 272, 308);
+    // barcode
+    ctx.fillStyle = '#22384f';
+    for (let i = 0; i < 42; i++){
+      const bw = ((i * 7 + parseInt(code, 10) || 1) % 3) + 2;
+      ctx.fillRect(272 + i * 9, 336, bw, 46);
+    }
+    ctx.fillStyle = '#7a93ad'; ctx.font = '16px sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText('minseo-s2.github.io/-/pixelroom', W-38, H-28);
+    ctx.textAlign = 'left';
+    // photo
+    const imgEl = $('cardAvatar');
+    const finish = () => resolve(cv);
+    if (imgEl && imgEl.src){
+      const im = new Image(); im.crossOrigin = 'anonymous';
+      im.onload = () => {
+        ctx.save(); ctx.beginPath(); ctx.roundRect(42, 118, 200, 264, 18); ctx.clip();
+        ctx.fillStyle = '#fff'; ctx.fillRect(42, 118, 200, 264);
+        const r = Math.max(200 / im.width, 264 / im.height);
+        const dw = im.width * r, dh = im.height * r;
+        ctx.drawImage(im, 42 + (200 - dw) / 2, 118, dw, dh);
+        ctx.restore();
+        ctx.lineWidth = 4; ctx.strokeStyle = isGold ? '#d4a017' : '#9eb8d4';
+        ctx.beginPath(); ctx.roundRect(42, 118, 200, 264, 18); ctx.stroke();
+        finish();
+      };
+      im.onerror = finish;
+      im.src = imgEl.src;
+    } else finish();
+  });
+}
+function saveIdCardImage(){
+  drawIdCardCanvas().then(cv => {
+    const code = S.code || '0000';
+    cv.toBlob(blob => {
+      if (!blob){ toast('이미지 저장에 실패했어요'); return; }
+      const file = new File([blob], `pixelroom-card-${code}.png`, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })){
+        navigator.share({ files: [file], title: '픽셀룸 × 뽀글톡 사원증', text: getIdShareMessage() })
+          .catch(() => triggerPngDownload(blob, code));
+      } else {
+        triggerPngDownload(blob, code);
+      }
+    }, 'image/png');
+  });
+}
+function triggerPngDownload(blob, code){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `pixelroom-card-${code}.png`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  toast('사원증 이미지를 저장했어요! 글 올릴 때 같이 첨부해 주세요!');
+}
+function copyIdShareLink(){ fallbackSelectCopy(getIdShareUrl(), `내 초대 링크(?add=${S.code||'0000'})를 복사했어요!`); }
 function shareIdTo(kind){
   const msg = getIdShareMessage();
   if (kind === 'x'){
@@ -1170,6 +1262,25 @@ function shareIdTo(kind){
     }
   }
 }
+function applyPendingInvite(){
+  try {
+    const params = new URLSearchParams(location.search);
+    const urlCode = (params.get('add') || '').replace(/[^0-9A-Za-z]/g, '').slice(0, 8);
+    if (urlCode) localStorage.setItem('pixelroom_pending_add', urlCode);
+  } catch(e){}
+  const code = (localStorage.getItem('pixelroom_pending_add') || '').trim();
+  if (!code || !S.loggedIn) return;
+  if (code === String(S.code || '')){ localStorage.removeItem('pixelroom_pending_add'); return; }
+  S.friends = S.friends || [];
+  if (!S.friends.some(f => String(f.code) === code)){
+    S.friends.push({ code, name: `친구 #${code}`, nick: `친구 #${code}`, status: '초대 링크로 단짝 맺음!' });
+    saveState(S);
+    if (typeof renderFriends === 'function') renderFriends();
+    toast(`초대 링크로 #${code}님이 단짝에 자동 추가됐어요! 🫧`);
+  }
+  localStorage.removeItem('pixelroom_pending_add');
+}
+setTimeout(applyPendingInvite, 400);
 function copyCode(){
   if (!S.loggedIn){ openAuth(); toast('가입하면 내 코드가 생겨요!'); return; }
   if (navigator.clipboard) navigator.clipboard.writeText('#' + S.code).catch(() => {});
