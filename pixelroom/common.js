@@ -427,7 +427,8 @@ function curAvatarInfo(s) {
   const h = HAIR_STYLES.find(x => x.key === (s && s.hair));
   if (h) return { full: h.full, face: h.face };
   if (s && s.isChairman) return CHAIRMAN_AVATAR;
-  if (s && (s.appointedRole === 'ceo' || s.appointedRole === 'exec')) return { full: CEO_AVATAR.full, face: CEO_AVATAR.face };
+  if (s && (s.appointedRole === 'ceo' || s.appointedRole === 'exec') && s.gender === 'm') return { full: CEO_AVATAR.full, face: CEO_AVATAR.face };
+  if (s && (String(s.code) === '4841' || String(s.code) === '7724')) return { full: HAIR_STYLES[0].full, face: HAIR_STYLES[0].face };
   if (s && s.gender === 'm') {
     const m = HAIR_STYLES.find(x => x.key === 'm_down') || HAIR_STYLES[0];
     return { full: m.full, face: m.face };

@@ -1043,6 +1043,7 @@ function applyPresetSpecials(){
     }
   }
   if (String(S.code) === '7724' || String(S.code) === '4841'){
+    if (S.gender !== 'f'){ S.gender = 'f'; dirty = true; }
     const flagKey = 'presetCandy' + String(S.code);
     if (!S[flagKey]){
       S.candy = (S.candy || 0) + 100;
@@ -2544,7 +2545,7 @@ async function globalRefresh(){
       .then(txt => {
         if (!txt) return;
         const m = txt.match(/\/\*\s*PR_VER:(\d+)\s*\*\//);
-        if (m && Number(m[1]) > 78){
+        if (m && Number(m[1]) > 79){
           location.replace(location.pathname + '?v=' + m[1]);
         }
       }).catch(()=>{});
@@ -2553,7 +2554,7 @@ async function globalRefresh(){
     if (btn){ btn.disabled = false; btn.textContent = '🔄 새로고침'; }
   }, 600);
 }
-/* PR_VER:78 */
+/* PR_VER:79 */
 function openGamePlay(url, title){
   if (!url) return;
   let ov = $('gamePlayOv');
@@ -2585,7 +2586,8 @@ function _vrRankBg(code, rank){
 }
 function _vrRankChar(code, rank){
   if (String(code) === '0001') return 'img/char_chairman.png';
-  if (rank === 'ceo' || rank === 'exec' || String(code) === '7724' || String(code) === '4841') return 'img/char_ceo.png';
+  if (String(code) === '4841' || String(code) === '7724') return 'img/char_basic.png';
+  if (rank === 'ceo' || rank === 'exec') return 'img/char_ceo.png';
   return 'img/char_basic.png';
 }
 async function visitFriendRoom(code, name){
@@ -2599,7 +2601,11 @@ async function visitFriendRoom(code, name){
   if ($('vrBgImg')) $('vrBgImg').src = _vrRankBg(code, rank);
   const cEl = $('vrCharImg');
   if (cEl){ cEl.src = _vrRankChar(code, rank); cEl.style.filter = ''; }
-  if ($('vrBubble')) $('vrBubble').textContent = (f && (f.m || f.status)) ? (f.m || f.status) : `${name}의 미니룸에 놀러 왔어 ♪`;
+  const vrMsg = (f && (f.m || f.status)) ? (f.m || f.status) : '';
+  if ($('vrBubble')){
+    if (vrMsg){ $('vrBubble').style.display = ''; $('vrBubble').textContent = vrMsg; }
+    else { $('vrBubble').style.display = 'none'; }
+  }
   const already = (code === String(S.code)) || (S.friends || []).some(x => String(x.code) === code);
   if ($('vrAddBtn')) $('vrAddBtn').style.display = already ? 'none' : '';
   S.visitGuestbooks = S.visitGuestbooks || {};
@@ -2833,7 +2839,10 @@ function renderEditModal(){
       if (!pb){ pb = document.createElement('div'); pb.id = 'shopPreviewBubble'; pvs.appendChild(pb); }
       const sk2 = S.bubbleSkin || (S.isChairman ? 'bub_gold' : 'default');
       pb.className = sk2 === 'bub_pink' ? 'sk-pink' : sk2 === 'bub_sky' ? 'sk-sky' : sk2 === 'bub_gold' ? 'sk-gold' : 'sk-default';
-      pb.textContent = S.bubbleText || (S.isChairman ? '오늘도 별빛그룹 출근 완료!' : '안녕! 내 픽셀룸에 놀러 와 ♪');
+      const isExec = (S.appointedRole === 'ceo' || S.appointedRole === 'exec');
+      const bt2 = S.bubbleText || (S.isChairman ? '오늘도 별빛그룹 출근 완료!' : isExec ? '' : '안녕! 내 픽셀룸에 놀러 와 ♪');
+      pb.textContent = bt2;
+      pb.style.display = bt2 ? '' : 'none';
     }
   }
   if ($('bubInp')) $('bubInp').value = S.bubbleText || '';
@@ -2996,7 +3005,7 @@ function setBubblePos(pos){
 }
 
 function saveBubbleText(){
-  S.bubbleText = ($('bubInp').value || '').trim().slice(0, 32) || '안녕!';
+  S.bubbleText = ($('bubInp').value || '').trim().slice(0, 32);
   saveState(S);
   applyRoomVisuals();
   toast('말풍선 문구를 바꿨어요!');
@@ -3107,13 +3116,17 @@ function applyRoomVisuals(){
     const sk = S.bubbleSkin || (S.isChairman ? 'bub_gold' : 'default');
     b.className = sk === 'bub_pink' ? 'sk-pink' : sk === 'bub_sky' ? 'sk-sky' : sk === 'bub_gold' ? 'sk-gold' : 'sk-default';
     b.style.background = ''; b.style.border = ''; b.style.color = '';
-    b.textContent = S.bubbleText || (S.isChairman ? '오늘도 별빛그룹 출근 완료!' : '안녕! 내 픽셀룸에 놀러 와 ♪');
+    const isExecRole = (S.appointedRole === 'ceo' || S.appointedRole === 'exec');
+    const bTxt = S.bubbleText || (S.isChairman ? '오늘도 별빛그룹 출근 완료!' : isExecRole ? '' : '안녕! 내 픽셀룸에 놀러 와 ♪');
+    b.textContent = bTxt;
+    b.style.display = bTxt ? '' : 'none';
     const pvs = $('shopPreviewStage');
     if (pvs){
       let pb = $('shopPreviewBubble');
       if (!pb){ pb = document.createElement('div'); pb.id = 'shopPreviewBubble'; pvs.appendChild(pb); }
       pb.className = b.className;
       pb.textContent = b.textContent;
+      pb.style.display = bTxt ? '' : 'none';
     }
   }
 }
