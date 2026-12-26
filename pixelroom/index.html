@@ -141,7 +141,7 @@ body{
 .item b{font-family:'Jua';font-weight:normal;color:#284a6e;margin-right:6px}
 
 /* 광장 본문 */
-.plaza-grid{display:grid;grid-template-columns:1fr 300px;gap:14px;align-items:start}
+.plaza-grid{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}
 .convout{
   margin-top:8px;padding:10px 12px;border:2px dashed #8fb9da;border-radius:10px;
   background:#f7fdff;font-size:18px;color:#1f4a72;min-height:46px;word-break:break-all;
@@ -579,52 +579,6 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
               <div id="promptList"></div>
             </div>
           </div>
-
-          
-        </div>
-
-        <div style="display:flex;flex-direction:column;gap:12px">
-          <div class="subbox pink">
-            <h3 id="idBoxTitle">🎓 내 학생증 (초딩)</h3>
-            <div class="idcard" id="idCardEl">
-              <div class="top"><span id="cardOrg">별빛초</span><span id="cardKind">학생증</span></div>
-              <div class="in">
-                <img class="pic" id="cardAvatar" src="img/face_basic.png" alt="신분증 사진">
-                <div class="info">
-                  <b id="cardNick">손님</b><span class="card-rank-pill" id="cardRankPill" style="background:#a66a00">초딩</span><br>
-                  <span id="cardSub">1학년 꿈나무</span><br>
-                  <span id="cardCode">코드 #----</span>
-                </div>
-              </div>
-              <div class="card-prog-wrap">
-                <div class="card-prog-lbl">
-                  <span id="cardLikesTxt">누적 추천 0</span>
-                  <span id="cardNextTxt">다음: 중딩 학생증 (5)</span>
-                </div>
-                <div class="card-prog-bar"><div class="card-prog-fill" id="cardProgFill" style="width:0%;background:#a66a00"></div></div>
-              </div>
-              <div class="barcode"></div>
-              <div class="row" style="margin-top:10px">
-                <button class="btn sm pink" onclick="openProfileModal()">사진 바꾸기</button>
-                <button class="btn sm" onclick="copyCode()">공유</button>
-              </div>
-            </div>
-          </div>
-          <div class="subbox">
-            <h3>🏅 신분증 레벨업 사다리</h3>
-            <div class="tiny" style="line-height:1.8">
-              초딩(가입인사 1회) → <b>중딩(하루 3개)</b> → <b>고딩(하루 5개)</b> → 대딩(35·하루 8개)<br>
-              → 알바생(60) → <b>회사원 사원증(100)</b><br>
-              → 팀장(160) → 임원(250) → 사장(400)<br>
-              <b style="color:#8f6000">👑 회장 · 운영자 영구 골드 VIP</b><br><span style="color:#3e5c78">🍬 별사탕: 가입인사(+10)·글(+2)·Q&A 답글 추천(+2)으로 얻는 활동 토큰!</span>
-            </div>
-          </div>
-          <div class="subbox">
-            <h3>📌 광장 수익 자리 안내</h3>
-            <div class="item"><b>상단 고정</b> 홍보글 맨 위 고정 슬롯</div>
-            <div class="item"><b>별사탕 샵</b> 한정 의상·배경·테두리</div>
-            <div class="item"><b>미니게임</b> 먹고싸고 연결</div>
-          </div>
         </div>
       </div>
     </div>
@@ -649,11 +603,15 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
       <span class="b"><i onclick="winCtl(this,'min')">—</i><i onclick="winCtl(this,'max')">□</i><i onclick="winCtl(this,'close')">×</i></span>
     </div>
     <div class="side-me">
-      <div class="row">
-        <img class="av" id="sideAvatar" src="img/face_basic.png" alt="내 프로필">
+      <div id="sideMiniIdCard" onclick="openOv('idZoomOv')" title="클릭하면 사원증 크게 보기" style="cursor:pointer;border:1.5px solid #c9d8e8;border-radius:10px;background:linear-gradient(135deg,#ffffff,#eef5ff);padding:6px 8px;display:flex;align-items:center;gap:8px;box-shadow:0 2px 6px rgba(45,80,120,.1);transition:transform .12s">
+        <img class="av" id="sideAvatar" src="img/face_basic.png" alt="내 사원증" style="width:42px;height:52px;object-fit:cover;object-position:top center;border-radius:7px;border:1.5px solid #9eb8d4;background:#fff;flex-shrink:0">
         <div style="min-width:0;flex:1">
-          <div style="font-family:'Jua';font-size:15px" id="sideNick">하늘하늘</div>
-          <div class="tiny" id="sideStatus" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">오늘 기분 최고 ♪</div>
+          <div style="display:flex;align-items:center;gap:4px">
+            <span style="font-family:'Jua';font-size:13px;color:#1f3b5c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="sideNick">하늘하늘</span>
+            <span id="sideRankBadge" style="font-size:9px;padding:1px 5px;border-radius:6px;background:#a66a00;color:#fff;font-weight:700;flex-shrink:0">초딩</span>
+          </div>
+          <div class="tiny" id="sideStatus" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px;color:#4a6785;margin-top:1px">오늘 기분 최고 ♪</div>
+          <div style="font-size:9px;color:#7a93ad;margin-top:2px">🪪 탭해서 사원증 크게 보기</div>
         </div>
       </div>
       <div class="row" style="margin-top:8px;justify-content:space-between">
@@ -841,6 +799,46 @@ input:focus,textarea:focus,select:focus{border-color:#4e8ec2;background:#fff}
       <div class="row" style="margin-top:10px;justify-content:flex-end">
         <button class="btn sm" onclick="closeOv('greetOv')">나중에</button>
         <button class="btn pink" onclick="submitGreet()">인사 올리고 중딩 승급</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 사원증 / 학생증 확대 보기 모달 -->
+<div class="ov" id="idZoomOv">
+  <div class="modal" style="max-width:360px">
+    <div class="hdr"><span id="idBoxTitle">🎓 내 학생증 (초딩)</span><button class="win-x" onclick="closeOv('idZoomOv')">×</button></div>
+    <div class="body modal-b" style="display:flex;flex-direction:column;gap:10px">
+      <div class="idcard" id="idCardEl">
+        <div class="top"><span id="cardOrg">별빛초</span><span id="cardKind">학생증</span></div>
+        <div class="in">
+          <img class="pic" id="cardAvatar" src="img/face_basic.png" alt="신분증 사진">
+          <div class="info">
+            <b id="cardNick">손님</b><span class="card-rank-pill" id="cardRankPill" style="background:#a66a00">초딩</span><br>
+            <span id="cardSub">1학년 꿈나무</span><br>
+            <span id="cardCode">코드 #----</span>
+          </div>
+        </div>
+        <div class="card-prog-wrap">
+          <div class="card-prog-lbl">
+            <span id="cardLikesTxt">누적 추천 0</span>
+            <span id="cardNextTxt">다음: 중딩 학생증 (5)</span>
+          </div>
+          <div class="card-prog-bar"><div class="card-prog-fill" id="cardProgFill" style="width:0%;background:#a66a00"></div></div>
+        </div>
+        <div class="barcode"></div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn sm pink" onclick="closeOv('idZoomOv');openProfileModal()">사진 바꾸기</button>
+          <button class="btn sm" onclick="copyCode()">공유</button>
+        </div>
+      </div>
+      <div class="subbox" style="margin:0;padding:8px 10px">
+        <h3 style="font-size:13px;margin-bottom:4px">🏅 신분증 레벨업 사다리</h3>
+        <div class="tiny" style="line-height:1.7">
+          초딩(가입인사 1회) → <b>중딩(하루 3개)</b> → <b>고딩(하루 5개)</b> → 대딩(35·하루 8개)<br>
+          → 알바생(60) → <b>회사원 사원증(100)</b> → 팀장(160) → 임원(250) → 사장(400)<br>
+          <b style="color:#8f6000">👑 회장 · 운영자 영구 골드 VIP</b>
+        </div>
       </div>
     </div>
   </div>
@@ -2458,6 +2456,11 @@ function renderIdCard(){
   const info = getCardRank(S);
   if ($('idBoxTitle')) $('idBoxTitle').textContent = S.isChairman ? '👑 내 회장증 (운영자 · VIP)' : `🪪 내 ${info.cur.card} (${info.cur.label})`;
   const { cur, next, pct } = info;
+  if ($('sideRankBadge')){ $('sideRankBadge').textContent = cur.label; $('sideRankBadge').style.background = cur.accent; }
+  if ($('sideMiniIdCard')){
+    $('sideMiniIdCard').style.borderColor = S.isChairman ? '#d8a62a' : '#c9d8e8';
+    $('sideMiniIdCard').style.background = S.isChairman ? 'linear-gradient(135deg,#fffdf2,#ffe8a3)' : 'linear-gradient(135deg,#ffffff,#eef5ff)';
+  }
     const isDark = ['lead','exec','ceo'].includes(cur.key);
   const isGold = cur.key === 'chair';
   const showChip = ['worker','lead','exec','ceo','chair'].includes(cur.key);
