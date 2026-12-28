@@ -3091,14 +3091,23 @@
     px(131, 28, 7, 7, dark ? '#30543a' : '#65b572');
     px(133, 25, 3, 3, dark ? '#3f6e4c' : '#86cf91');
 
-    // Floor Lamp (right)
+    // Floor Lamp (right) — warm circular glow centered on the lamp shade
+    if (S.lightOn && period === 'night') {
+      const lampGlow = ctx.createRadialGradient(143, 82, 2, 143, 82, 62);
+      lampGlow.addColorStop(0, 'rgba(255, 238, 180, 0.46)');
+      lampGlow.addColorStop(0.3, 'rgba(255, 232, 163, 0.24)');
+      lampGlow.addColorStop(0.62, 'rgba(255, 226, 150, 0.09)');
+      lampGlow.addColorStop(1, 'rgba(255, 226, 150, 0)');
+      ctx.save();
+      ctx.fillStyle = lampGlow;
+      ctx.beginPath();
+      ctx.arc(143, 82, 62, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
     px(142, 86, 2, 38, dark ? '#221e2b' : '#735847');
     px(137, 122, 12, 3, dark ? '#221e2b' : '#735847');
     px(134, 74, 18, 12, dark ? '#443c54' : '#ffe1a8');
-    if (S.lightOn && period === 'night') {
-      ctx.fillStyle = 'rgba(255, 232, 163, 0.14)';
-      ctx.fillRect(114, 86, 46, 62);
-    }
 
     // Subtle moonlight beams when lights off
     if (dark) {
