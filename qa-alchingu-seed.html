@@ -1,0 +1,26 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>알친구 QA 시드 (임시)</title>
+<script>
+const p = new URLSearchParams(location.search);
+const now = Date.now();
+const stage = parseInt(p.get('stage') || '3', 10);
+const variant = p.get('variant') || 'dog_cream';
+const light = p.get('light') !== '0';
+const sleeping = p.get('sleeping') === '1';
+const state = {
+  gen: 1, stage, variantId: variant, gender: '여', isBreedEgg: false,
+  coins: 120, outfit: 'none', ownedOutfits: ['none'], ownedRoomItems: [], placedRoomItems: [],
+  roomItemPos: {}, roomTheme: 'default', ownedRoomThemes: ['default'],
+  name: p.get('name') || '인절미', personality: '겁쟁이',
+  bornAt: now - 86400000, hatchedAt: now - 86400000, lastTickAt: now, eggWarm: 100,
+  exp: 0, stats: { hunger: 80, clean: 85, happy: 85, health: 96, bond: 60, energy: 90 },
+  care: { pet: 0, feed: 0, snack: 0, water: 0, clean: 0, play: 0, sleep: 0, heal: 0, neglect: 0 },
+  poops: 0, sick: false, sleeping, lightOn: light, visitingArchiveId: null, savedReturnState: null
+};
+localStorage.setItem('alchingu_state_v1', JSON.stringify(state));
+localStorage.setItem('alchingu_dex_v1', JSON.stringify({}));
+localStorage.setItem('alchingu_archive_v1', JSON.stringify([]));
+localStorage.setItem('alchingu_sound_v1', '0');
+location.replace('./alchingu/');
+</script>
