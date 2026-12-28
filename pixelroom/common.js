@@ -39,6 +39,12 @@ const OFFICIAL_GAMES = [
     url: 'https://minseo-s2.github.io/-/ddong-worm/',
     storeUrl: 'https://pickle.com/s/e-nZjkdlvbz-RybfPuOr_Q',
     who: '👑 민서 회장', time: '공식', likes: 0, like: 0
+  },
+  {
+    id: 8003, icon: '🐣', title: '삐빅! 알친구',
+    desc: '그 시절 문방구 전자완구 감성! 7종 도트 친구 부화·육성·산책·교배',
+    url: 'https://minseo-s2.github.io/-/alchingu/',
+    who: '👑 민서 회장', time: '공식', likes: 0, like: 0
   }
 ];
 
@@ -410,7 +416,12 @@ function loadState() {
     if (!raw) return defaultState();
     const s = JSON.parse(raw);
     const st = Object.assign(defaultState(), s);
-    if (Array.isArray(st.games)) st.games = st.games.filter(g => g.id !== 8002 && g.title !== '루네벨 마법학교' && g.title !== '루네벨 마법학교');
+    if (!Array.isArray(st.games)) st.games = [];
+    st.games = st.games.filter(g => g && g.id !== 8002 && g.title !== '루네벨 마법학교');
+    // v87: 공식 미니게임(먹고싸고·삐빅! 알친구)을 기존 저장 사용자에게도 중복 없이 자동 반영
+    OFFICIAL_GAMES.forEach(og => {
+      if (!st.games.some(g => g && (g.id === og.id || g.title === og.title))) st.games.push({ ...og });
+    });
     if (st.outfit === 'fit_ribbon' || st.outfit === 'fit_shades' || st.outfit === 'fit_xmas' || st.outfit === 'xmas') st.outfit = 'basic';
     if (Array.isArray(st.ownedItems)) st.ownedItems = st.ownedItems.filter(id => id !== 'fit_ribbon' && id !== 'fit_shades' && id !== 'fit_xmas');
     return st;
