@@ -1,0 +1,4682 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>삐빅! 알친구</title>
+<style>
+  :root {
+    --desk: #f4ebe6;
+    --shell-light: #ffd5e1;
+    --shell-main: #f8b4c8;
+    --shell-deep: #dc7e9b;
+    --shell-shadow: #b85c79;
+    --shell-rim: #fff0f5;
+    --bezel-bg: #fbf4eb;
+    --bezel-edge: #dfd0c0;
+    --btn-bg: #fff5f8;
+    --btn-side: #df90a8;
+    --btn-ink: #7d3650;
+    --lcd-bg: #fef9ee;
+    --ink: #3c2a32;
+    --ink-soft: #755864;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100dvh;
+    background-color: var(--desk);
+    background-image:
+      radial-gradient(circle at 12px 12px, #e7d8d0 1.2px, transparent 1.3px);
+    background-size: 24px 24px;
+    font-family: "Galmuri11", "Pretendard", sans-serif;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 480px;
+    min-height: 100dvh;
+    padding: 0 2px max(4px, env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  /* Compact empty top bar for sound & reset toggles */
+  .top-snd {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 5px;
+    padding: max(4px, env(safe-area-inset-top)) 6px 0;
+    background: transparent;
+  }
+  .rst-btn {
+    appearance: none;
+    border: 2px solid #c99ca9;
+    background: #fff5f7;
+    color: #8f475c;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 700;
+    border-radius: 8px;
+    padding: 4px 8px;
+    cursor: pointer;
+    box-shadow: 0 2px 0 #c99ca9, inset 0 1px 0 #fff;
+    min-width: 52px;
+    min-height: 26px;
+    line-height: 1;
+  }
+  .rst-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 0 0 #c99ca9;
+  }
+
+  /* Full-Screen Plump Egg-Shaped Retro Strawberry-Milk Shell */
+  .device {
+    position: relative;
+    width: calc(100% - 2px);
+    max-width: 468px;
+    flex: 1 1 auto;
+    min-height: calc(100dvh - 82px - max(4px, env(safe-area-inset-bottom)));
+    background: radial-gradient(circle at 36% 20%, #ffe6ef 0%, var(--shell-light) 30%, var(--shell-main) 68%, #ec92ae 100%);
+    border-radius: 50% 50% 46% 46% / 24% 24% 22% 22%;
+    padding: 20px 16px 20px;
+    border: 4px solid #e48ca7;
+    box-shadow:
+      inset 0 8px 14px rgba(255, 255, 255, 0.72),
+      inset 0 -14px 18px rgba(196, 94, 126, 0.34),
+      inset 8px 0 12px rgba(255, 255, 255, 0.35),
+      inset -8px 0 12px rgba(188, 92, 121, 0.22),
+      0 8px 0 var(--shell-deep),
+      0 11px 0 var(--shell-shadow),
+      0 18px 28px rgba(96, 46, 63, 0.2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    overflow: hidden;
+  }
+
+  .device::before { display: none; }
+  .strap-loop { display: none; }
+
+  /* Top strap loop bump */
+  .strap-loop {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 46px;
+    height: 18px;
+    border-radius: 18px 18px 0 0;
+    background: var(--shell-light);
+    border: 3px solid #e793ad;
+    border-bottom: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .strap-loop::after {
+    content: "";
+    width: 18px;
+    height: 6px;
+    border-radius: 99px;
+    background: var(--desk);
+    border: 2px solid #d4839c;
+  }
+
+  /* Tiny corner screws */
+  .screw {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #eb9fb7;
+    border: 1.5px solid #c96f8b;
+    box-shadow: inset 0 1px 1px rgba(255,255,255,0.6);
+  }
+  .screw::after {
+    content: "";
+    position: absolute;
+    top: 50%; left: 1px; right: 1px;
+    height: 1.5px;
+    background: #b85c79;
+    transform: translateY(-50%) rotate(32deg);
+  }
+  .screw { display: none; }
+
+  /* Brand Header Plate */
+  .shell-top {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 8px;
+    margin-top: 0;
+    gap: 8px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .speaker {
+    display: grid;
+    grid-template-columns: repeat(3, 4px);
+    gap: 3px;
+  }
+  .speaker i {
+    display: block;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #c76d8a;
+    box-shadow: inset 0 1px 0 rgba(90, 35, 52, 0.35), 0 1px 0 rgba(255, 255, 255, 0.45);
+  }
+
+  .brand {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: #8f3956;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.72);
+    background: rgba(255, 240, 245, 0.65);
+    border: 2px solid #e295ad;
+    border-radius: 99px;
+    padding: 3px 12px;
+    box-shadow: inset 0 -2px 0 rgba(208, 118, 146, 0.28);
+  }
+
+  .snd-btn {
+    appearance: none;
+    border: 2px solid #d57f9a;
+    background: #ffeef4;
+    color: #8a3a55;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 700;
+    border-radius: 8px;
+    padding: 4px 6px;
+    cursor: pointer;
+    box-shadow: 0 2px 0 #c96f8b, inset 0 1px 0 #fff;
+    min-width: 44px;
+    min-height: 28px;
+    line-height: 1;
+  }
+  .snd-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 0 0 #c96f8b;
+  }
+  .snd-btn.off {
+    background: #ecc7d3;
+    color: #8b5b6b;
+  }
+
+  .bezel {
+    width: 93%;
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    background: var(--bezel-bg);
+    border: 3px solid #de8ca6;
+    border-radius: 22px;
+    padding: 6px;
+    box-shadow:
+      inset 0 3px 0 #e6d8c9,
+      inset 0 0 0 2px #f2e8dc,
+      0 2px 0 rgba(255, 255, 255, 0.58);
+    position: relative;
+    z-index: 2;
+  }
+
+  .lcd-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 160 / 192;
+    flex: 0 0 auto;
+    border-radius: 15px;
+    overflow: hidden;
+    background: var(--lcd-bg);
+    border: 3px solid #6b525c;
+    box-shadow: inset 0 2px 6px rgba(60, 42, 50, 0.22);
+  }
+
+  canvas#lcd {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .lcd-grid {
+    display: none;
+  }
+
+  /* Inline Pixel-Style Modal (for naming input only) */
+  .name-modal {
+    position: absolute;
+    inset: 0;
+    background: rgba(60, 42, 50, 0.72);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    z-index: 10;
+  }
+  .name-modal.open {
+    display: flex;
+  }
+  .name-box {
+    width: 100%;
+    background: #fffaf0;
+    border: 3px solid #593f4a;
+    border-radius: 10px;
+    padding: 12px;
+    box-shadow: inset 0 0 0 2px #f2d9c2, 0 4px 0 #3c2a32;
+    text-align: center;
+  }
+  .name-box h3 {
+    margin: 0 0 4px;
+    font-size: 13px;
+    color: #593f4a;
+  }
+  .name-box p {
+    margin: 0 0 8px;
+    font-size: 11px;
+    color: #7d5b68;
+    line-height: 1.4;
+  }
+  .name-box input {
+    width: 100%;
+    border: 2px solid #7d5b68;
+    border-radius: 6px;
+    background: #ffffff;
+    padding: 8px 10px;
+    font-family: inherit;
+    font-size: 14px;
+    color: #3c2a32;
+    text-align: center;
+    outline: none;
+    margin-bottom: 8px;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .name-box input:focus {
+    border-color: #d45d82;
+  }
+  .name-ok {
+    width: 100%;
+    min-height: 40px;
+    border: 2px solid #593f4a;
+    border-radius: 8px;
+    background: #ffbfd2;
+    color: #4f2233;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #c96f8b;
+  }
+  .name-ok:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #c96f8b;
+  }
+
+  /* Quick Sub-caption Strip on Bezel */
+  .bezel-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 4px 0;
+    font-size: 10px;
+    color: #82626f;
+    line-height: 1.2;
+  }
+  .bezel-meta .badge {
+    background: #f3e4d7;
+    border: 1.5px solid #d5bfa9;
+    border-radius: 6px;
+    padding: 2px 6px;
+    color: #6b4e3d;
+  }
+
+  /* Physical 3-button controls curved along lower egg belly */
+  .controls {
+    width: 82%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    padding: 0 4px 6px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hw-btn-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+  .hw-btn-wrap.mid {
+    transform: translateY(8px);
+  }
+
+  .hw-btn {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: 3px solid #c96f8b;
+    background: radial-gradient(circle at 35% 30%, #ffffff 0%, var(--btn-bg) 52%, #f8cfdc 100%);
+    color: var(--btn-ink);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow:
+      inset 0 2px 2px rgba(255, 255, 255, 0.9),
+      inset 0 -3px 4px rgba(212, 120, 149, 0.35),
+      0 5px 0 var(--btn-side),
+      0 7px 0 #a94f6c,
+      0 10px 14px rgba(102, 46, 65, 0.24);
+    transition: transform 0.06s ease, box-shadow 0.06s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .hw-btn:active, .hw-btn.pressed {
+    transform: translateY(5px);
+    box-shadow:
+      inset 0 2px 4px rgba(180, 92, 120, 0.3),
+      0 1px 0 var(--btn-side),
+      0 2px 0 #a94f6c;
+  }
+
+  .hw-label {
+    display: none;
+  }
+
+  /* Compact Care Hint Line under device */
+  .dock-note {
+    margin: 2px 2px 0;
+    width: calc(100% - 4px);
+    max-width: 472px;
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 2px;
+    background: rgba(255, 250, 244, 0.96);
+    border: 2px solid #e4c4cf;
+    border-radius: 16px;
+    padding: 3px 2px;
+  }
+
+  /* Friend code modal */
+  .friend-list {
+    max-height: 126px;
+    overflow-y: auto;
+    text-align: left;
+    margin: 6px 0 8px;
+    border: 1.5px solid #e4d2c0;
+    border-radius: 8px;
+    background: #fffdf8;
+    padding: 5px 6px;
+    font-size: 11px;
+    color: #593f4a;
+  }
+  .friend-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 0;
+    border-bottom: 1px dashed #eeddcf;
+  }
+  .friend-row:last-child { border-bottom: none; }
+  .friend-acts { display: flex; gap: 3px; flex-wrap: nowrap; }
+  .friend-act {
+    border: none;
+    background: #d8ecff;
+    color: #2b4c73;
+    border-radius: 5px;
+    font-family: inherit;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 3px 5px;
+    cursor: pointer;
+  }
+  .friend-act.breed { background: #ffe0ec; color: #8c274f; }
+  .friend-act.del { background: #f2e4e4; color: #7a4242; }
+  .friend-code-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #ffeef4;
+    border: 2px solid #e4a3b8;
+    border-radius: 8px;
+    padding: 6px 8px;
+    margin-bottom: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #6e2340;
+  }
+  .friend-code-box span {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .mini-btn {
+    border: 1.5px solid #c96f8b;
+    background: #fff;
+    color: #7a2c47;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 8px;
+    cursor: pointer;
+  }
+  .friend-input-row {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 6px;
+  }
+  .friend-input-row input {
+    margin-bottom: 0;
+    flex: 1;
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+  .dock-key {
+    font-family: inherit;
+    border: none;
+    background: transparent;
+    color: #774759;
+    font-size: 10px;
+    padding: 5px 2px;
+    border-radius: 7px;
+    cursor: pointer;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: 1.2;
+  }
+  .dock-key.active {
+    background: #ffd9e5;
+    color: #4f1f32;
+    font-weight: 700;
+    box-shadow: inset 0 -2px 0 #e091aa;
+  }
+  .dock-key:active {
+    background: #ffc3d6;
+  }
+  /* Retro Start / Title Screen — 2000s stationery-store blister-card vibe! */
+  .start-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background-color: #ffe9ef;
+    background-image:
+      linear-gradient(90deg, rgba(247, 178, 200, 0.34) 50%, transparent 50%),
+      linear-gradient(rgba(247, 178, 200, 0.34) 50%, transparent 50%);
+    background-size: 28px 28px;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
+  }
+  .start-screen.hidden {
+    display: none;
+  }
+  .start-card {
+    width: 100%;
+    max-width: 440px;
+    min-height: 100%;
+    background: #fffaf0;
+    border: 4px solid #593544;
+    border-radius: 28px;
+    padding: 28px 20px 24px;
+    box-shadow:
+      inset 0 0 0 5px #ffd9e6,
+      inset 0 0 0 8px #fff3d6,
+      0 8px 0 #d97e9b,
+      0 12px 0 #593544,
+      0 18px 28px rgba(89, 53, 68, 0.26);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .start-badge {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #7d3650;
+    background: #fff2b8;
+    border: 2.5px solid #593544;
+    border-radius: 99px;
+    padding: 4px 14px;
+    box-shadow: 0 3px 0 #d8b85a;
+  }
+  .start-logo-img {
+    width: 210px;
+    max-width: 62vw;
+    height: auto;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    animation: bobLogo 1.8s steps(2, end) infinite;
+    filter: drop-shadow(0 7px 0 rgba(188, 92, 121, 0.24));
+  }
+  @keyframes bobLogo {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+  }
+  .start-logo {
+    font-size: 38px;
+    font-weight: 700;
+    color: #ff6999;
+    letter-spacing: 1px;
+    margin: 2px 0 0;
+    text-shadow:
+      -2.5px -2.5px 0 #593544,
+       2.5px -2.5px 0 #593544,
+      -2.5px  2.5px 0 #593544,
+       2.5px  2.5px 0 #593544,
+       0px  5px 0 #593544,
+       0px  8px 0 #ffd8e4;
+    line-height: 1.15;
+  }
+  .start-sub {
+    font-size: 13px;
+    color: #6b4956;
+    margin: 2px 0 4px;
+    line-height: 1.6;
+  }
+  .start-btn {
+    width: 100%;
+    min-height: 58px;
+    border: 3px solid #593544;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #ffdeea 0%, #ff9fbe 100%);
+    color: #4f182d;
+    font-family: inherit;
+    font-size: 19px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #c96484, 0 9px 0 #593544, inset 0 2px 0 rgba(255,255,255,0.8);
+    letter-spacing: 0.8px;
+  }
+  .start-btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #c96484, 0 5px 0 #593544;
+  }
+  .help-toggle {
+    width: 100%;
+    min-height: 46px;
+    border: 2.5px solid #593544;
+    border-radius: 14px;
+    background: #fff7d9;
+    color: #634420;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #d6be78;
+    margin-top: 2px;
+  }
+  .help-toggle:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #d6be78;
+  }
+  .help-box {
+    display: none;
+  }
+  /* Full-screen retro Help Popup with top-right X button */
+  .help-popup {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: rgba(89, 53, 68, 0.55);
+    padding: max(12px, env(safe-area-inset-top)) 10px max(12px, env(safe-area-inset-bottom));
+    align-items: stretch;
+    justify-content: center;
+  }
+  .help-popup.open {
+    display: flex;
+  }
+  .help-sheet {
+    width: 100%;
+    max-width: 440px;
+    background: #fffaf0;
+    border: 4px solid #593544;
+    border-radius: 26px;
+    box-shadow: inset 0 0 0 4px #ffd9e6, 0 10px 0 #d97e9b, 0 14px 0 #593544;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .help-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #ffd6e4;
+    border-bottom: 3px solid #593544;
+    padding: 14px 14px 12px 18px;
+  }
+  .help-head h2 {
+    margin: 0;
+    font-size: 18px;
+    color: #59263c;
+    font-weight: 700;
+  }
+  .help-x {
+    width: 40px;
+    height: 40px;
+    border: 3px solid #593544;
+    border-radius: 12px;
+    background: #fffaf0;
+    color: #59263c;
+    font-family: inherit;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #c96888;
+  }
+  .help-x:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #c96888;
+  }
+  .help-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 16px 18px 22px;
+    text-align: left;
+    font-size: 13px;
+    line-height: 1.75;
+    color: #4f3540;
+  }
+  .help-item {
+    background: #fffdf9;
+    border: 2.5px solid #eccfd9;
+    border-radius: 14px;
+    padding: 11px 13px;
+    margin-bottom: 10px;
+  }
+  .help-item b {
+    display: block;
+    font-size: 14px;
+    color: #9e3259;
+    margin-bottom: 4px;
+  }
+</style>
+</head>
+<body>
+<!-- Title / Start Screen -->
+<div class="start-screen" id="startScreen" role="dialog" aria-modal="true" aria-label="삐빅! 알친구 시작 화면">
+  <div class="start-card">
+    <span class="start-badge">디지털 육성 완구 · 레트로판</span>
+    <img src="logo.png" alt="삐빅! 알친구 로고" class="start-logo-img">
+    <h1 class="start-logo">삐빅! 알친구</h1>
+    <p class="start-sub">그 시절 문방구 전자완구 감성 그대로<br>나만의 작은 도트 친구를 키워 봐!</p>
+    <button type="button" class="start-btn" id="startPlayBtn">시작하기</button>
+    <button type="button" class="help-toggle" id="startHelpBtn">도움말 보기</button>
+  </div>
+</div>
+
+<!-- Full-screen Help Popup -->
+<div class="help-popup" id="helpPopup" role="dialog" aria-modal="true" aria-label="도움말">
+  <div class="help-sheet">
+    <div class="help-head">
+      <h2>도움말 · 놀이 설명</h2>
+      <button type="button" class="help-x" id="helpCloseX" aria-label="닫기">×</button>
+    </div>
+    <div class="help-body">
+      <div class="help-item">
+        <b>1. 알 부화 & 돌보기</b>
+        알을 톡톡 쓰다듬으면 금이 가고 부화해! 고양이·강아지·햄스터·병아리·공룡 5종(희귀·초희귀 포함 총 16개체)이 랜덤으로 태어나.
+      </div>
+      <div class="help-item">
+        <b>2. 코인 버는 법 (기본 20코인)</b>
+        밥 주기 +3코인 / 쓰다듬기 +2코인 / 산책 가기 +10코인 / 친구와 같이 산책 +15코인 / 별 잡기 기본 +5코인 + 별 1개당 +3코인
+      </div>
+      <div class="help-item">
+        <b>3. 의상 상점 꾸미기</b>
+        놀이 → 의상 상점에서 코인으로 핑크 리본·딸기 모자·하늘 목도리·반짝 선글라스·황금 왕관을 사서 입힐 수 있어!
+      </div>
+      <div class="help-item">
+        <b>4. 친구 코드 · 산책 · 교배</b>
+        친구 메뉴에서 내 4자리 코드를 복사하거나 친구 코드를 등록해! 친구랑 같이 도트 공원을 산책하고, 성체가 되면 교배해서 희귀 확률이 높은 알을 받을 수 있어.
+      </div>
+      <div class="help-item">
+        <b>5. 성별 · 보관함 · 도감</b>
+        부화할 때 여/남 성별이 랜덤으로 정해져. `여` 성별 성체는 직접 알을 낳을 수 있고, 다 키운 친구는 보관함에 저장돼.
+      </div>
+      <div class="help-item">
+        <b>6. 상태 게이지 확인 방법</b>
+        아래 메뉴에서 <b>`상태`</b> 버튼을 누르면 <b>포만감 · 행복도 · 청결도 · 건강 · 친밀도 · 체력</b> 게이지를 한눈에 볼 수 있어!<br>
+        · 왼쪽 위 노란 금화는 지금 가진 코인 개수야.<br>
+        · 방 아무 곳이나 톡 누르면 <b>"이리와!"</b> 하고 그쪽으로 쪼르르 달려와!<br>
+        · 산책을 다녀오면 발이 조금 꼬질해져서 청결도가 살짝 깎여. 얼룩이 보이면 씻겨 줘!
+      </div>
+      <div class="help-item">
+        <b>7. 버튼 조작 & 리셋</b>
+        본체 `이동 · 선택 · 뒤로` 버튼이나 액정 위 아이콘을 직접 눌러 조작해! 화면 오른쪽 위에서 소리 켬/끔과 리셋(새 알만/도감까지)을 할 수 있어.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="top-snd">
+    <button type="button" id="homeBtn" class="rst-btn" aria-label="홈 화면">홈</button>
+    <button type="button" id="sndBtn" class="snd-btn" aria-label="소리 켜기 끄기">소리 켬</button>
+    <button type="button" id="rstBtn" class="rst-btn" aria-label="리셋">리셋</button>
+  </div>
+  <div class="device" role="application" aria-label="삐빅! 알친구">
+    <div class="strap-loop" aria-hidden="true"></div>
+    <span class="screw tl" aria-hidden="true"></span>
+    <span class="screw tr" aria-hidden="true"></span>
+    <span class="screw bl" aria-hidden="true"></span>
+    <span class="screw br" aria-hidden="true"></span>
+
+    <div class="shell-top">
+      <div class="speaker" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <div class="brand">삐빅! 알친구</div>
+    </div>
+
+    <div class="bezel">
+      <div class="lcd-frame" id="lcdFrame">
+        <canvas id="lcd" width="160" height="192"></canvas>
+        <div class="lcd-grid" aria-hidden="true"></div>
+
+        <!-- Naming overlay after hatch -->
+        <div class="name-modal" id="nameModal" aria-modal="true" role="dialog">
+          <div class="name-box">
+            <h3 id="nameTitle">알이 깨어났어!</h3>
+            <p id="nameDesc">새로운 친구가 태어났어. 이름을 지어 줘.</p>
+            <input type="text" id="nameInput" maxlength="8" placeholder="이름 입력 (최대 8자)" autocomplete="off">
+            <button type="button" class="name-ok" id="nameOk">이름 결정</button>
+          </div>
+        </div>
+
+        <!-- Friend Code Modal -->
+        <div class="name-modal" id="friendModal" aria-modal="true" role="dialog">
+          <div class="name-box">
+            <h3>친구 코드</h3>
+            <p>친구랑 같이 도트 산책도 하고, 성체끼리 교배해서 희귀 알을 얻을 수 있어!</p>
+            <div class="friend-code-box">
+              <span id="myCodeTxt">내 코드: #0000</span>
+              <button type="button" class="mini-btn" id="copyCodeBtn">복사</button>
+            </div>
+            <div class="friend-input-row">
+              <input type="text" id="friendCodeInput" maxlength="6" placeholder="#1234 또는 1234" autocomplete="off">
+              <button type="button" class="mini-btn" id="addFriendBtn">추가</button>
+            </div>
+            <div class="friend-list" id="friendList"></div>
+            <button type="button" class="name-ok" id="friendCloseBtn">닫기</button>
+          </div>
+        </div>
+
+        <!-- Outfit Shop Modal -->
+        <div class="name-modal" id="shopModal" aria-modal="true" role="dialog">
+          <div class="name-box">
+            <h3>상점 (우유 · 의상)</h3>
+            <p id="shopCoinTxt">보유 코인: 20개 (산책·놀이로 획득!)</p>
+            <p id="shopMsg" style="min-height:16px;margin:2px 0 6px;font-size:11px;font-weight:700;color:#d6336c;"></p>
+            <div class="friend-list" id="shopList"></div>
+            <button type="button" class="name-ok" id="shopCloseBtn">닫기</button>
+          </div>
+        </div>
+
+        <!-- Gauge Info Modal (tap right-side mini HUD!) -->
+        <div class="name-modal" id="hudInfoModal" aria-modal="true" role="dialog">
+          <div class="name-box">
+            <h3>상태 게이지 설명</h3>
+            <div id="hudInfoBody" style="text-align:left;font-size:12px;line-height:1.7;color:#4f3540;margin:6px 0 10px;"></div>
+            <button type="button" class="name-ok" id="hudInfoCloseBtn">닫기</button>
+          </div>
+        </div>
+
+        <!-- Reset Confirm Modal -->
+        <div class="name-modal" id="resetModal" aria-modal="true" role="dialog">
+          <div class="name-box">
+            <h3>처음부터 리셋</h3>
+            <p>지금 알·친구를 초기화하고 새 알부터 다시 시작할까?</p>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="name-ok" id="resetCancelBtn" style="background:#efe6dc;color:#5e4950;box-shadow:0 3px 0 #cbb8a6;">취소</button>
+              <button type="button" class="name-ok" id="resetSoftBtn" style="background:#ffd4e2;color:#632940;">새 알만</button>
+            </div>
+            <button type="button" class="name-ok" id="resetAllBtn" style="margin-top:6px;background:#f7b2be;color:#6e1d33;font-size:11px;min-height:34px;">도감까지 완전 리셋</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bezel-meta">
+        <span id="metaLeft" class="badge">알 단계</span>
+        <span id="metaRight">도감 0/20</span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="hw-btn-wrap">
+        <button type="button" class="hw-btn" id="btnA" aria-label="이동">이동</button>
+        <span class="hw-label" id="lblA">이동</span>
+      </div>
+      <div class="hw-btn-wrap mid">
+        <button type="button" class="hw-btn" id="btnB" aria-label="선택">선택</button>
+        <span class="hw-label" id="lblB">선택</span>
+      </div>
+      <div class="hw-btn-wrap">
+        <button type="button" class="hw-btn" id="btnC" aria-label="뒤로가기">뒤로</button>
+        <span class="hw-label" id="lblC">뒤로가기</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="dock-note" id="dockNote" aria-label="메뉴 바로가기">
+    <button type="button" class="dock-key" data-idx="0">먹이</button>
+    <button type="button" class="dock-key" data-idx="1">청소</button>
+    <button type="button" class="dock-key" data-idx="2">놀이</button>
+    <button type="button" class="dock-key" data-idx="3">치료</button>
+    <button type="button" class="dock-key" data-idx="4">수면</button>
+    <button type="button" class="dock-key" data-idx="5">상태</button>
+    <button type="button" class="dock-key" data-idx="6">도감</button>
+    <button type="button" class="dock-key" id="dockFriendBtn">친구</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ─────────────────────────────────────────────
+  // Storage (separate keys so values stay clean)
+  // ─────────────────────────────────────────────
+  const K_STATE   = 'alchingu_state_v1';
+  const K_DEX     = 'alchingu_dex_v1';
+  const K_ARCHIVE = 'alchingu_archive_v1';
+  const K_SOUND   = 'alchingu_sound_v1';
+  const K_MYCODE  = 'alchingu_mycode_v1';
+  const K_FRIENDS = 'alchingu_friends_v1';
+
+  // ─────────────────────────────────────────────
+  // Catalog: 7 Species × 20 Variants (MapleStory-pet style!)
+  // ─────────────────────────────────────────────
+  const SPECIES_META = {
+    cat:     { label: '고양이', base: '야옹' },
+    dog:     { label: '강아지', base: '멍멍' },
+    hamster: { label: '햄스터', base: '찍찍' },
+    chick:   { label: '병아리', base: '삐약' },
+    dino:    { label: '공룡',   base: '크앙' },
+    rabbit:  { label: '토끼',   base: '깡총' },
+    duck:    { label: '오리',   base: '꽥꽥' }
+  };
+
+  const VARIANTS = [
+    // 고양이 (4)
+    { id: 'cat_cheese', species: 'cat', name: '치즈 고양이', rarity: '일반', weight: 16,
+      p: { body: '#f0a856', belly: '#fff2d8', accent: '#c9742c', ear: '#f4b0b0', outline: '#452b20' } },
+    { id: 'cat_black',  species: 'cat', name: '까만 고양이', rarity: '일반', weight: 14,
+      p: { body: '#474352', belly: '#69647a', accent: '#2c2836', ear: '#d98f9e', outline: '#1e1b24' } },
+    { id: 'cat_white',  species: 'cat', name: '하얀 고양이', rarity: '일반', weight: 14,
+      p: { body: '#faf6f0', belly: '#ffffff', accent: '#e0d3c5', ear: '#f2b6c1', outline: '#4e3e42' } },
+    { id: 'cat_calico', species: 'cat', name: '삼색 고양이', rarity: '희귀', weight: 5,
+      p: { body: '#fbf4ea', belly: '#ffffff', accent: '#e3873b', accent2: '#463d48', ear: '#f0aeb8', outline: '#3c2b30' } },
+
+    // 강아지 (3)
+    { id: 'dog_brown',  species: 'dog', name: '갈색 강아지', rarity: '일반', weight: 16,
+      p: { body: '#b87d52', belly: '#eed0b0', accent: '#7a4b2a', ear: '#6b3f22', outline: '#3d261a' } },
+    { id: 'dog_cream',  species: 'dog', name: '크림 강아지', rarity: '일반', weight: 15,
+      p: { body: '#f5e1be', belly: '#fff9ed', accent: '#d8b786', ear: '#cfa56e', outline: '#4c3a2b' } },
+    { id: 'dog_spot',   species: 'dog', name: '얼룩 강아지', rarity: '희귀', weight: 5,
+      p: { body: '#f8f5ef', belly: '#ffffff', accent: '#5a4a44', accent2: '#c98a5b', ear: '#4c3e3a', outline: '#342724' } },
+
+    // 햄스터 (3)
+    { id: 'ham_gold',   species: 'hamster', name: '골든 햄스터', rarity: '일반', weight: 15,
+      p: { body: '#e8ad66', belly: '#fff4e0', accent: '#c9823c', ear: '#f0a6b3', outline: '#4a2e1e' } },
+    { id: 'ham_white',  species: 'hamster', name: '흰 햄스터',   rarity: '일반', weight: 14,
+      p: { body: '#faf7f2', belly: '#ffffff', accent: '#ddd3c8', ear: '#f4b5c2', outline: '#4f3f44' } },
+    { id: 'ham_gray',   species: 'hamster', name: '회색 햄스터', rarity: '희귀', weight: 5,
+      p: { body: '#a8acb8', belly: '#f4f5f8', accent: '#6b7080', ear: '#e6a5b2', outline: '#343642' } },
+
+    // 병아리 (3)
+    { id: 'chk_yellow', species: 'chick', name: '노란 병아리', rarity: '일반', weight: 16,
+      p: { body: '#f9d857', belly: '#fff4ad', accent: '#f0913c', ear: '#e3a82b', outline: '#4f3a1c' } },
+    { id: 'chk_white',  species: 'chick', name: '하얀 병아리', rarity: '일반', weight: 13,
+      p: { body: '#fbf8f2', belly: '#ffffff', accent: '#f2994a', ear: '#ded6c8', outline: '#4a3f3a' } },
+    { id: 'chk_brown',  species: 'chick', name: '갈색 병아리', rarity: '희귀', weight: 5,
+      p: { body: '#c48d5a', belly: '#edd0b0', accent: '#e87e3c', ear: '#8f5a30', outline: '#3f2818' } },
+
+    // 공룡 (3)
+    { id: 'dino_green',  species: 'dino', name: '초록 공룡', rarity: '일반', weight: 13,
+      p: { body: '#7dc98a', belly: '#e4f7c8', accent: '#448a57', ear: '#5ea86b', outline: '#274230' } },
+    { id: 'dino_pink',   species: 'dino', name: '분홍 공룡', rarity: '희귀', weight: 4,
+      p: { body: '#f49cbb', belly: '#ffe8f0', accent: '#c95c84', ear: '#e377a0', outline: '#4a2434' } },
+    { id: 'dino_purple', species: 'dino', name: '보라 공룡', rarity: '초희귀', weight: 2,
+      p: { body: '#b395e8', belly: '#efe5ff', accent: '#6b47ad', ear: '#9370d6', outline: '#32224f' } },
+
+    { id: 'rabbit_pink',  species: 'rabbit', name: '분홍 토끼', rarity: '일반', weight: 12,
+      p: { body: '#ffd6e4', belly: '#fff5f8', accent: '#f08aa8', ear: '#f7b2c7', outline: '#4d2b38' } },
+    { id: 'rabbit_white', species: 'rabbit', name: '흰 토끼',   rarity: '희귀', weight: 5,
+      p: { body: '#fffaf4', belly: '#ffffff', accent: '#f29eb6', ear: '#ffd4e2', outline: '#4d3a42' } },
+
+    { id: 'duck_white', species: 'duck', name: '아기 오리', rarity: '일반', weight: 12,
+      p: { body: '#fffaf0', belly: '#ffffff', accent: '#ff9f43', ear: '#ffd8a8', outline: '#4d3a2c' } },
+    { id: 'duck_gold',  species: 'duck', name: '황금 오리', rarity: '초희귀', weight: 2,
+      p: { body: '#ffe066', belly: '#fff8cc', accent: '#ff922b', ear: '#ffd43b', outline: '#523b18' } }
+  ];
+
+  const VARIANT_MAP = Object.fromEntries(VARIANTS.map(v => [v.id, v]));
+
+  const STAGES = ['알', '유아기', '성장기', '성체'];
+
+  const MENU_ITEMS = [
+    { key: 'feed',  label: '먹이' },
+    { key: 'clean', label: '청소' },
+    { key: 'play',  label: '놀이' },
+    { key: 'heal',  label: '치료' },
+    { key: 'sleep', label: '수면' },
+    { key: 'stat',  label: '상태' },
+    { key: 'dex',   label: '도감' }
+  ];
+
+  const SUBMENUS = {
+    feed: [
+      { id: 'meal',  label: '밥 주기',   desc: '포만감 +28 체력 +6' },
+      { id: 'snack', label: '간식 주기', desc: '행복 +20 포만 +10' },
+      { id: 'water', label: '물 주기',   desc: '건강 +8 청결 +5' }
+    ],
+    clean: [
+      { id: 'poop', label: '똥 치우기', desc: '청결 +26 행복 +8' },
+      { id: 'bath', label: '씻기기',   desc: '청결 +35 건강 +10' }
+    ],
+    play: [
+      { id: 'walk',   label: '산책 가기', desc: '도트 공원 (+10코인)' },
+      { id: 'game',   label: '별 잡기',   desc: '행복·코인 크게 상승' },
+      { id: 'ball',   label: '공놀이',    desc: '탱탱볼 쫓기 (+7코인)' },
+      { id: 'hide',   label: '숨바꼭질',  desc: '깜짝 찾기 (+8코인)' },
+      { id: 'tickle', label: '간지럼',    desc: '까르르 친밀 +14' },
+      { id: 'pet',    label: '쓰다듬기',  desc: '친밀도 +12 (+2코인)' },
+      { id: 'sit',    label: '앉아!',     desc: '훈련 · 얌전히 쏙!' },
+      { id: 'lie',    label: '엎드려!',   desc: '훈련 · 배 깔고 촥!' },
+      { id: 'bang',   label: '빵야!',     desc: '훈련 · 데구르르 척!' },
+      { id: 'shop',   label: '상점',      desc: '우유 · 의상 · 방 가구' }
+    ],
+    sleep: [
+      { id: 'nap',   label: '재우기/깨우기', desc: '체력 회복' },
+      { id: 'light', label: '불 켜기/끄기',  desc: '방 조명 전환' }
+    ]
+  };
+
+  // ─────────────────────────────────────────────
+  // 8-bit Retro Sound & Chiptune BGM (<audio> mp3 for iOS!)
+  // ─────────────────────────────────────────────
+  let soundOn = true;
+  let audioUnlocked = false;
+  try {
+    const sv = localStorage.getItem(K_SOUND);
+    if (sv === '0') soundOn = false;
+  } catch (e) {}
+
+  function makeAudio(src, loop = false, vol = 0.7) {
+    const a = new Audio(src);
+    a.loop = loop;
+    a.preload = 'auto';
+    a.volume = vol;
+    return a;
+  }
+
+  const bgmDay = makeAudio('bgm_day.mp3', true, 0.36);
+  const bgmNight = makeAudio('bgm_night.mp3', true, 0.34);
+  const sfxFiles = {
+    move:  makeAudio('sfx_move.mp3', false, 0.85),
+    ok:    makeAudio('sfx_ok.mp3', false, 0.85),
+    back:  makeAudio('sfx_back.mp3', false, 0.80),
+    happy: makeAudio('sfx_happy.mp3', false, 0.85),
+    hatch: makeAudio('sfx_hatch.mp3', false, 0.90)
+  };
+
+  function playFileSfx(key) {
+    if (!soundOn) return;
+    const base = sfxFiles[key];
+    if (!base) return;
+    try {
+      base.currentTime = 0;
+      const p = base.play();
+      if (p && p.catch) p.catch(() => {});
+    } catch (e) {}
+  }
+
+  function syncBgm() {
+    if (!soundOn || !audioUnlocked) {
+      bgmDay.pause();
+      bgmNight.pause();
+      return;
+    }
+    const isNight = (typeof S !== 'undefined' && S && (S.sleeping || !S.lightOn));
+    const target = isNight ? bgmNight : bgmDay;
+    const other = isNight ? bgmDay : bgmNight;
+    other.pause();
+    if (target.paused) {
+      const p = target.play();
+      if (p && p.catch) p.catch(() => {});
+    }
+  }
+
+  function startBgm() {
+    syncBgm();
+  }
+
+  function stopBgm() {
+    bgmDay.pause();
+    bgmNight.pause();
+  }
+
+  function unlockAudio() {
+    audioUnlocked = true;
+    if (!soundOn) return;
+    syncBgm();
+  }
+  document.addEventListener('pointerdown', unlockAudio, { passive: true, capture: true });
+  document.addEventListener('touchstart', unlockAudio, { passive: true, capture: true });
+  document.addEventListener('click', unlockAudio, { passive: true, capture: true });
+
+  const SFX = {
+    move()      { playFileSfx('move'); },
+    ok()        { playFileSfx('ok'); },
+    cancel()    { playFileSfx('back'); },
+    pet()       { playFileSfx('happy'); },
+    eat()       { playFileSfx('happy'); },
+    wash()      { playFileSfx('happy'); },
+    crack()     { playFileSfx('move'); },
+    hatch()     { playFileSfx('hatch'); },
+    evolve()    { playFileSfx('hatch'); },
+    rare()      { playFileSfx('hatch'); },
+    star()      { playFileSfx('ok'); },
+    bonk()      { playFileSfx('back'); },
+    sleep()     { playFileSfx('back'); setTimeout(syncBgm, 120); },
+    beepAlert() { playFileSfx('move'); setTimeout(() => playFileSfx('move'), 130); },
+    heal()      { playFileSfx('happy'); }
+  };
+
+  // ─────────────────────────────────────────────
+  // Helpers
+  // ─────────────────────────────────────────────
+  function clamp(v, lo = 0, hi = 100) {
+    return Math.max(lo, Math.min(hi, v));
+  }
+
+  function fmtDate(ts) {
+    const d = new Date(ts);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}.${m}.${day}`;
+  }
+
+  function fmtClock(now = new Date()) {
+    return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  }
+
+  function getTimePeriod(now = new Date()) {
+    const h = now.getHours();
+    if (h >= 6 && h < 10)  return 'morning';
+    if (h >= 10 && h < 17) return 'day';
+    if (h >= 17 && h < 20) return 'evening';
+    return 'night';
+  }
+
+  function getSeason(now = new Date()) {
+    const m = now.getMonth() + 1;
+    if (m >= 3 && m <= 5)  return 'spring';
+    if (m >= 6 && m <= 8)  return 'summer';
+    if (m >= 9 && m <= 11) return 'autumn';
+    return 'winter';
+  }
+
+  function pickWeather(now = new Date()) {
+    // Deterministic 3-hour window weather so it feels natural
+    const bucket = Math.floor(now.getTime() / (3 * 3600 * 1000));
+    const season = getSeason(now);
+    const r = ((bucket * 1103515245 + 12345) >>> 16) % 10;
+    if (season === 'winter') {
+      if (r < 3) return 'snow';
+      return 'clear';
+    }
+    if (r < 2) return 'rain';
+    return 'clear';
+  }
+
+  function rollRandomVariant() {
+    const total = VARIANTS.reduce((a, v) => a + v.weight, 0);
+    let r = Math.random() * total;
+    for (const v of VARIANTS) {
+      r -= v.weight;
+      if (r <= 0) return v;
+    }
+    return VARIANTS[0];
+  }
+
+  function decidePersonality(care) {
+    const c = care || {};
+    const pairs = [
+      ['애교쟁이', c.pet || 0],
+      ['먹보',     (c.feed || 0) + (c.snack || 0)],
+      ['장난꾸러기', c.play || 0],
+      ['잠꾸러기', c.sleep || 0],
+      ['까칠이',   c.neglect || 0]
+    ];
+    pairs.sort((a, b) => b[1] - a[1]);
+    if (pairs[0][1] <= 1) return '겁쟁이';
+    return pairs[0][0];
+  }
+
+  // ─────────────────────────────────────────────
+  // Default State & Persistence
+  // ─────────────────────────────────────────────
+  function makeNewEggState(gen = 1) {
+    const now = Date.now();
+    return {
+      gen,
+      stage: 0,           // 0:알, 1:아기, 2:성장기, 3:성체
+      variantId: null,    // hidden until hatch
+      gender: Math.random() < 0.5 ? '여' : '남',
+      isBreedEgg: false,
+      coins: 20,
+      outfit: 'none',
+      ownedOutfits: ['none'],
+      ownedRoomItems: [],
+      placedRoomItems: [],
+      roomItemPos: {},
+      roomTheme: 'default',
+      ownedRoomThemes: ['default'],
+      name: '',
+      personality: '겁쟁이',
+      bornAt: now,
+      hatchedAt: null,
+      lastTickAt: now,
+      eggWarm: 0,         // 0..100 (reaches 100 -> hatch)
+      exp: 0,             // growth points after hatch
+      stats: {
+        hunger: 82,
+        clean:  88,
+        happy:  80,
+        health: 96,
+        bond:   18,
+        energy: 92
+      },
+      care: { pet: 0, feed: 0, snack: 0, water: 0, clean: 0, play: 0, sleep: 0, heal: 0, neglect: 0 },
+      poops: 0,
+      sick: false,
+      sleeping: false,
+      lightOn: true,
+      visitingArchiveId: null, // when visiting a stored adult
+      savedReturnState: null
+    };
+  }
+
+  let S = null;
+  let DEX = {};
+  let ARCHIVE = [];
+
+  function loadAll() {
+    try {
+      const rawD = localStorage.getItem(K_DEX);
+      if (rawD) DEX = JSON.parse(rawD) || {};
+    } catch (e) { DEX = {}; }
+
+    try {
+      const rawA = localStorage.getItem(K_ARCHIVE);
+      if (rawA) ARCHIVE = JSON.parse(rawA) || [];
+    } catch (e) { ARCHIVE = []; }
+
+    try {
+      const rawS = localStorage.getItem(K_STATE);
+      if (rawS) S = JSON.parse(rawS);
+    } catch (e) { S = null; }
+
+    if (!S || !S.stats) {
+      S = makeNewEggState(1);
+    }
+    if (typeof S.coins !== 'number') S.coins = 20;
+    if (!Array.isArray(S.ownedOutfits)) S.ownedOutfits = ['none'];
+    if (!S.outfit) S.outfit = 'none';
+    if (!Array.isArray(S.ownedRoomItems)) S.ownedRoomItems = [];
+    if (!Array.isArray(S.placedRoomItems)) S.placedRoomItems = [];
+    if (!S.roomItemPos || typeof S.roomItemPos !== 'object') S.roomItemPos = {};
+    if (!Array.isArray(S.ownedRoomThemes)) S.ownedRoomThemes = ['default'];
+    if (!S.roomTheme) S.roomTheme = 'default';
+  }
+
+  function saveState() {
+    try { localStorage.setItem(K_STATE, JSON.stringify(S)); } catch (e) {}
+  }
+  function saveDex() {
+    try { localStorage.setItem(K_DEX, JSON.stringify(DEX)); } catch (e) {}
+  }
+  function saveArchive() {
+    try { localStorage.setItem(K_ARCHIVE, JSON.stringify(ARCHIVE)); } catch (e) {}
+  }
+  function saveSound() {
+    try { localStorage.setItem(K_SOUND, soundOn ? '1' : '0'); } catch (e) {}
+  }
+
+  loadAll();
+
+  // ─────────────────────────────────────────────
+  // Offline Elapsed Time (gentle: NEVER dies!)
+  // ─────────────────────────────────────────────
+  function applyElapsedTime() {
+    const now = Date.now();
+    const dtMin = Math.max(0, (now - (S.lastTickAt || now)) / 60000);
+    S.lastTickAt = now;
+    if (S.stage === 0 || S.visitingArchiveId) return;
+
+    const cappedMin = Math.min(dtMin, 1440); // max 24h gentle simulation
+    if (cappedMin < 0.25) return;
+
+    if (S.sleeping) {
+      S.stats.energy = clamp(S.stats.energy + cappedMin * 0.45);
+      S.stats.health = clamp(S.stats.health + cappedMin * 0.08);
+      S.stats.hunger = clamp(S.stats.hunger - cappedMin * 0.07);
+    } else {
+      // Gentle real-time decay; keeps minimum floors so pet never dies on return
+      S.stats.hunger = clamp(S.stats.hunger - cappedMin * 0.16, 10, 100);
+      S.stats.clean  = clamp(S.stats.clean  - cappedMin * 0.12, 12, 100);
+      S.stats.happy  = clamp(S.stats.happy  - cappedMin * 0.11, 14, 100);
+      S.stats.energy = clamp(S.stats.energy - cappedMin * 0.14, 12, 100);
+      if (S.stats.hunger < 25 || S.stats.clean < 25) {
+        S.stats.health = clamp(S.stats.health - cappedMin * 0.1, 25, 100);
+        S.care.neglect = (S.care.neglect || 0) + Math.min(3, Math.floor(cappedMin / 30));
+      }
+      if (cappedMin >= 90 && S.poops < 3) {
+        S.poops = Math.min(3, S.poops + 1);
+      }
+      if (S.stats.clean < 22 || S.stats.health < 45) {
+        S.sick = true;
+      }
+    }
+
+    // Passive growth from real time elapsed while healthy
+    if (S.stage >= 1 && S.stage < 3 && S.stats.health >= 45) {
+      S.exp += Math.min(40, cappedMin * 0.35);
+      checkEvolution(true);
+    }
+
+    saveState();
+  }
+
+  applyElapsedTime();
+
+  // ─────────────────────────────────────────────
+  // UI Modes & Runtime Animation State
+  // ─────────────────────────────────────────────
+  let mode = 'room'; // 'room' | 'submenu' | 'stat' | 'dex' | 'archive' | 'game' | 'hatch' | 'evolve'
+  let menuIdx = 0;
+  let subKey = null;
+  let subIdx = 0;
+  let dexIdx = 0;
+  let archIdx = 0;
+
+  let petX = 80;
+  let petDir = 1;
+  let petTargetX = 80;
+  let petAction = 'idle'; // idle | walk | hop | eat | snack | drink | happy | angry | sulk | cry | poop | wash | sick | sleep
+  let petActionTimer = 0;
+  let petMoveCooldown = 2.0;
+  let petYOverride = null; // used when jumping onto cattower!
+  let petPlayingItemId = null;
+
+  let speechText = '';
+  let speechTimer = 0;
+  let callRipple = null; // { x, y, timer, arrived }
+  let particles = [];
+  let bannerText = '';
+  let bannerTimer = 0;
+  let flashTimer = 0;
+  let celebTimer = 0;
+  let celebLabel = '';
+  let celebConfetti = [];
+  let propType = '';
+  let propTimer = 0;
+  let hatchTimer = 0;
+
+  function triggerActionProp(type, dur = 2.2) {
+    propType = type;
+    propTimer = dur;
+  }
+
+  function triggerCelebration(label, dur = 2.6) {
+    celebLabel = label;
+    celebTimer = dur;
+    flashTimer = 0.65;
+    celebConfetti = [];
+    const cols = ['#ff7aa2', '#ffd166', '#74c0e8', '#a9e34b', '#d0bfff', '#fff3b0'];
+    for (let i = 0; i < 30; i++) {
+      celebConfetti.push({
+        x: 10 + Math.random() * 140,
+        y: -10 - Math.random() * 45,
+        vx: (Math.random() - 0.5) * 30,
+        vy: 38 + Math.random() * 34,
+        col: cols[i % cols.length],
+        sz: Math.random() < 0.5 ? 2 : 3
+      });
+    }
+  }
+  let pendingNewDex = null;
+
+  // Mini-game: 별 잡기
+  let gameState = {
+    active: false,
+    playerX: 80,
+    timeLeft: 15,
+    score: 0,
+    items: [],
+    spawnT: 0,
+    resultTimer: 0
+  };
+
+  // Derpy pixel walk state
+  let walkState = {
+    active: false,
+    scroll: 0,
+    timeLeft: 8,
+    friendCode: null,
+    friendVariantId: null
+  };
+
+  // Weather drops
+  const weatherDrops = Array.from({ length: 18 }, (_, i) => ({
+    x: (i * 19) % 52,
+    y: (i * 11) % 34,
+    sp: 18 + (i % 5) * 6
+  }));
+
+  function say(txt, dur = 2.2) {
+    speechText = txt;
+    speechTimer = dur;
+  }
+
+  function showBanner(txt, dur = 2.4) {
+    bannerText = txt;
+    bannerTimer = dur;
+  }
+
+  function spawnParticle(kind, x, y, count = 1) {
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        kind,
+        x: x + (Math.random() - 0.5) * 16,
+        y: y + (Math.random() - 0.5) * 8,
+        vx: (Math.random() - 0.5) * 18,
+        vy: -14 - Math.random() * 14,
+        life: 0.9 + Math.random() * 0.5,
+        maxLife: 1.4
+      });
+    }
+  }
+
+  function setPetAction(act, dur = 1.6) {
+    petAction = act;
+    petActionTimer = dur;
+  }
+
+  // ─────────────────────────────────────────────
+  // Evolution & Encyclopedia Registration
+  // ─────────────────────────────────────────────
+  function registerDex(variantId, name, personality, stage) {
+    const isNew = !DEX[variantId];
+    if (isNew) {
+      DEX[variantId] = {
+        id: variantId,
+        name,
+        personality,
+        stage,
+        foundAt: fmtDate(Date.now())
+      };
+    } else {
+      DEX[variantId].stage = Math.max(DEX[variantId].stage || 1, stage);
+      if (name) DEX[variantId].name = name;
+      if (personality) DEX[variantId].personality = personality;
+    }
+    saveDex();
+    return isNew;
+  }
+
+  // Per-stage real-time growth requirements (each stage starts cleanly at 0% -> 100%!)
+  function getGrowthReq(variantId, nextStage) {
+    const v = VARIANT_MAP[variantId] || VARIANTS[0];
+    const r = v.rarity; // '일반' | '희귀' | '초희귀'
+    // 일반 총 24시간(1일) · 희귀 총 36시간(1.5일) · 초희귀 총 48시간(2일)
+    if (nextStage === 2) {
+      if (r === '초희귀') return { hours: 20, exp: 700 };
+      if (r === '희귀')   return { hours: 15, exp: 580 };
+      return { hours: 10, exp: 480 };
+    }
+    // nextStage === 3 (성장기 -> 성체 구간, 다시 0%부터!)
+    if (r === '초희귀') return { hours: 28, exp: 1300 };
+    if (r === '희귀')   return { hours: 21, exp: 1050 };
+    return { hours: 14, exp: 850 };
+  }
+
+  function checkEvolution(silent = false) {
+    if (S.visitingArchiveId || S.stage === 0 || S.stage >= 3) return;
+    const prevStage = S.stage;
+    const stageStart = S.stageStartedAt || S.hatchedAt || S.bornAt || Date.now();
+    const ageHours = (Date.now() - stageStart) / 3600000;
+    const req2 = getGrowthReq(S.variantId, 2);
+    const req3 = getGrowthReq(S.variantId, 3);
+    if (S.stage === 1 && S.exp >= req2.exp && ageHours >= req2.hours * 0.995) {
+      S.stage = 2;
+      S.stageStartedAt = Date.now();
+      S.exp = 0;
+      S.personality = decidePersonality(S.care);
+      registerDex(S.variantId, S.name, S.personality, 2);
+      if (!silent) {
+        SFX.evolve();
+        triggerCelebration('성장!', 2.6);
+        spawnParticle('sparkle', petX, 74, 10);
+        spawnParticle('heart', petX, 68, 4);
+        say('쑥쑥 컸어!', 2.8);
+        showBanner(`${S.name}, 성장기 진화!`, 2.8);
+      }
+    } else if (S.stage === 2 && S.exp >= req3.exp && ageHours >= req3.hours * 0.995) {
+      S.stage = 3;
+      S.stageStartedAt = Date.now();
+      S.exp = 0;
+      S.personality = decidePersonality(S.care);
+      registerDex(S.variantId, S.name, S.personality, 3);
+      if (!silent) {
+        SFX.rare();
+        triggerCelebration('성체!', 3.0);
+        spawnParticle('sparkle', petX, 70, 14);
+        spawnParticle('heart', petX, 64, 6);
+        say('성체가 됐어!', 3.2);
+        showBanner(`${S.name} 성체 완성! 새 알 가능`, 3.4);
+      }
+    }
+    if (S.stage !== prevStage) saveState();
+  }
+
+  function triggerHatch() {
+    let v;
+    if (S.isBreedEgg) {
+      // Breeding eggs get boosted rare / super-rare odds!
+      const rares = VARIANTS.filter(x => x.rarity !== '일반');
+      v = Math.random() < 0.55 ? rares[Math.floor(Math.random() * rares.length)] : rollRandomVariant();
+    } else {
+      v = rollRandomVariant();
+    }
+    S.variantId = v.id;
+    S.gender = Math.random() < 0.5 ? '여' : '남';
+    S.stage = 1;
+    S.hatchedAt = Date.now();
+    S.stageStartedAt = Date.now();
+    S.exp = 0;
+    S.name = SPECIES_META[v.species].base;
+    S.personality = '겁쟁이';
+    const isNew = registerDex(v.id, S.name, S.personality, 1);
+    pendingNewDex = { variant: v, isNew };
+    saveState();
+
+    mode = 'hatch';
+    hatchTimer = 2.1;
+    triggerCelebration('부화!', 2.6);
+    if (v.rarity !== '일반') SFX.rare();
+    else SFX.hatch();
+    spawnParticle('shell', 80, 82, 8);
+    spawnParticle('sparkle', 80, 72, 10);
+  }
+
+  function openNamingModal() {
+    const modal = document.getElementById('nameModal');
+    const title = document.getElementById('nameTitle');
+    const desc = document.getElementById('nameDesc');
+    const input = document.getElementById('nameInput');
+    const v = VARIANT_MAP[S.variantId];
+    const rareTag = v.rarity !== '일반' ? ` [${v.rarity}]` : '';
+    const gTag = S.gender ? `(${S.gender})` : '';
+    title.textContent = `${v.name}${gTag}${rareTag} 탄생!`;
+    desc.textContent = pendingNewDex && pendingNewDex.isNew
+      ? '도감에 새로 등록됐어! 이름을 지어 줘.'
+      : '다시 만난 친구네! 이름을 지어 줘.';
+    input.value = '';
+    modal.classList.add('open');
+    setTimeout(() => input.focus(), 80);
+  }
+
+  document.getElementById('nameOk').addEventListener('click', () => {
+    const input = document.getElementById('nameInput');
+    const val = (input.value || '').trim().slice(0, 8);
+    const v = VARIANT_MAP[S.variantId];
+    S.name = val || SPECIES_META[v.species].base;
+    registerDex(S.variantId, S.name, S.personality, S.stage);
+    saveState();
+    document.getElementById('nameModal').classList.remove('open');
+    mode = 'room';
+    setPetAction('happy', 2.0);
+    SFX.ok();
+    say(`안녕, ${S.name}!`, 2.6);
+    if (pendingNewDex && pendingNewDex.isNew) {
+      showBanner(`도감 등록: ${v.name}`, 2.8);
+    }
+    pendingNewDex = null;
+    updateMetaBar();
+  });
+
+  document.getElementById('nameInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      document.getElementById('nameOk').click();
+    }
+  });
+
+  // ─────────────────────────────────────────────
+  // Care Actions
+  // ─────────────────────────────────────────────
+  function strokeOrInteract() {
+    if (S.stage === 0) {
+      S.eggWarm = Math.min(100, S.eggWarm + 6);
+      SFX.crack();
+      setPetAction('hop', 0.45);
+      spawnParticle('sparkle', 80, 74, 2);
+      if (S.eggWarm < 25) say('따끈따끈..', 1.4);
+      else if (S.eggWarm < 55) say('움찔거려!', 1.5);
+      else if (S.eggWarm < 80) say('금이 갔어!', 1.5);
+      else if (S.eggWarm < 100) say('조금만 더!', 1.5);
+      else {
+        say('태어난다!', 1.0);
+        triggerHatch();
+        return;
+      }
+      saveState();
+      return;
+    }
+
+    if (S.sleeping) {
+      say('쿨쿨..', 1.4);
+      SFX.move();
+      return;
+    }
+
+    // Reject petting when basic needs are neglected!
+    if (S.sick) {
+      S.stats.happy = clamp(S.stats.happy - 4);
+      S.stats.bond  = clamp(S.stats.bond - 2);
+      setPetAction('angry', 1.8);
+      SFX.cancel();
+      say('아픈데 건들지 마!', 2.0);
+      saveState();
+      return;
+    }
+    if (S.stats.hunger < 40) {
+      S.stats.happy = clamp(S.stats.happy - 4);
+      S.stats.bond  = clamp(S.stats.bond - 2);
+      setPetAction('angry', 1.8);
+      SFX.cancel();
+      say(S.stage === 1 ? '배고파! 우유부터 줘!' : '배고픈데 만지지 마!', 2.0);
+      saveState();
+      return;
+    }
+    if (S.stats.clean < 40) {
+      S.stats.happy = clamp(S.stats.happy - 4);
+      S.stats.bond  = clamp(S.stats.bond - 2);
+      setPetAction('angry', 1.8);
+      SFX.cancel();
+      say('더러운데 씻겨줘!', 2.0);
+      saveState();
+      return;
+    }
+    if (S.stats.energy < 25) {
+      S.stats.happy = clamp(S.stats.happy - 3);
+      setPetAction('angry', 1.6);
+      SFX.cancel();
+      say('피곤해.. 재워줘!', 1.8);
+      saveState();
+      return;
+    }
+    S.stats.happy = clamp(S.stats.happy + 10);
+    S.stats.bond  = clamp(S.stats.bond + 12);
+    S.coins       = (S.coins || 0) + 2;
+    S.care.pet    = (S.care.pet || 0) + 1;
+    if (!S.visitingArchiveId) S.exp += 12;
+    SFX.pet();
+    setPetAction('happy', 1.5);
+    triggerActionProp('pet', 1.7);
+    spawnParticle('heart', petX, 66, 3);
+    say(S.stats.bond > 70 ? '좋아 죽겠어!' : '헤헤 간지러워', 1.8);
+    checkEvolution();
+    saveState();
+  }
+
+  function runCareAction(group, id) {
+    if (S.stage === 0) {
+      strokeOrInteract();
+      return;
+    }
+    if (S.visitingArchiveId && group !== 'play' && group !== 'sleep') {
+      showBanner('보관 친구는 쓰다듬기 가능', 2.0);
+      SFX.move();
+      return;
+    }
+
+    if (group === 'feed') {
+      if (S.sleeping) { say('자고 있어..', 1.4); SFX.cancel(); return; }
+      if (id === 'meal') {
+        if (S.stats.hunger >= 95) {
+          S.stats.happy = clamp(S.stats.happy - 5);
+          setPetAction('angry', 1.8);
+          SFX.cancel();
+          say('배불러! 싫어!', 1.8);
+          saveState();
+          return;
+        }
+        S.stats.hunger = clamp(S.stats.hunger + 28);
+        S.stats.energy = clamp(S.stats.energy + 6);
+        S.stats.bond   = clamp(S.stats.bond + 4);
+        S.coins        = (S.coins || 0) + 3;
+        S.care.feed    = (S.care.feed || 0) + 1;
+        S.exp += 16;
+        if (Math.random() < 0.36 && S.poops < 3) S.poops += 1;
+        setPetAction('eat', 1.8);
+        triggerActionProp(S.stage === 1 ? 'bottle' : 'meal', 2.4);
+        spawnParticle(S.stage === 1 ? 'drop' : 'crumb', petX, 74, 4);
+        SFX.eat();
+        say(S.stage === 1 ? '쪽쪽! 우유 맛있어!' : '냠냠 맛있다!', 1.8);
+      } else if (id === 'snack') {
+        if (S.stats.hunger >= 95 && S.stats.happy >= 95) {
+          S.stats.happy = clamp(S.stats.happy - 4);
+          setPetAction('angry', 1.8);
+          SFX.cancel();
+          say('배 터지겠어! 싫어!', 1.8);
+          saveState();
+          return;
+        }
+        S.stats.happy  = clamp(S.stats.happy + 20);
+        S.stats.hunger = clamp(S.stats.hunger + 10);
+        S.stats.bond   = clamp(S.stats.bond + 7);
+        S.care.snack   = (S.care.snack || 0) + 1;
+        S.exp += 12;
+        setPetAction('snack', 1.8);
+        triggerActionProp('snack', 2.4);
+        spawnParticle('heart', petX, 68, 2);
+        SFX.eat();
+        say('달콤해!', 1.8);
+      } else if (id === 'water') {
+        S.stats.health = clamp(S.stats.health + 8);
+        S.stats.clean  = clamp(S.stats.clean + 5);
+        S.stats.energy = clamp(S.stats.energy + 5);
+        S.care.water   = (S.care.water || 0) + 1;
+        S.exp += 8;
+        setPetAction('drink', 1.5);
+        triggerActionProp('water', 2.2);
+        spawnParticle('drop', petX, 70, 3);
+        SFX.wash();
+        say('꿀꺽 시원해', 1.7);
+      }
+      checkEvolution();
+      saveState();
+      return;
+    }
+
+    if (group === 'clean') {
+      if (id === 'poop') {
+        if (S.poops === 0) {
+          say('이미 깨끗해!', 1.6);
+          SFX.move();
+          return;
+        }
+        S.poops = 0;
+        S.stats.clean = clamp(S.stats.clean + 26);
+        S.stats.happy = clamp(S.stats.happy + 8);
+        S.care.clean  = (S.care.clean || 0) + 1;
+        S.exp += 14;
+        setPetAction('happy', 1.6);
+        triggerActionProp('sweep', 2.2);
+        spawnParticle('sparkle', petX, 82, 5);
+        SFX.wash();
+        say('반짝반짝!', 1.8);
+      } else if (id === 'bath') {
+        if (S.stats.clean >= 96 && S.poops === 0) {
+          S.stats.happy = clamp(S.stats.happy - 3);
+          setPetAction('sulk', 1.6);
+          SFX.cancel();
+          say('또 씻어? 싫어!', 1.8);
+          saveState();
+          return;
+        }
+        S.stats.clean  = clamp(S.stats.clean + 35);
+        S.stats.health = clamp(S.stats.health + 10);
+        S.stats.happy  = clamp(S.stats.happy + 6);
+        S.poops = 0;
+        S.care.clean   = (S.care.clean || 0) + 1;
+        S.exp += 14;
+        setPetAction('wash', 2.0);
+        triggerActionProp('bath', 2.6);
+        spawnParticle('bubble', petX, 72, 7);
+        SFX.wash();
+        say('보글보글 개운해', 1.8);
+      }
+      checkEvolution();
+      saveState();
+      return;
+    }
+
+    if (group === 'play') {
+      if (S.sleeping && id !== 'shop') { say('자고 있어..', 1.4); SFX.cancel(); return; }
+      if (id === 'shop') {
+        openShopModal();
+      } else if (id === 'walk') {
+        startWalk(null);
+      } else if (id === 'ball') {
+        S.stats.happy = clamp(S.stats.happy + 16);
+        S.stats.bond  = clamp(S.stats.bond + 10);
+        S.stats.clean = clamp(S.stats.clean - 4, 8, 100);
+        S.stats.energy = clamp(S.stats.energy - 5, 8, 100);
+        S.coins = (S.coins || 0) + 7;
+        S.care.play = (S.care.play || 0) + 1;
+        if (!S.visitingArchiveId) S.exp += 14;
+        petTargetX = petX > 80 ? 36 : 122;
+        petMoveCooldown = 2.6;
+        setPetAction('hop', 2.4);
+        triggerActionProp('ball', 2.8);
+        spawnParticle('heart', petX, 66, 2);
+        SFX.pet();
+        say('탱탱볼 팡팡! +7코인', 2.2);
+        checkEvolution();
+        saveState();
+      } else if (id === 'hide') {
+        S.stats.happy = clamp(S.stats.happy + 18);
+        S.stats.bond  = clamp(S.stats.bond + 12);
+        S.coins = (S.coins || 0) + 8;
+        S.care.play = (S.care.play || 0) + 1;
+        if (!S.visitingArchiveId) S.exp += 16;
+        petTargetX = petX;
+        petMoveCooldown = 3.0;
+        setPetAction('happy', 2.6);
+        triggerActionProp('hide', 2.9);
+        spawnParticle('sparkle', petX, 70, 5);
+        SFX.pet();
+        say('어디~ 숨었지? 까꿍!', 2.6);
+        checkEvolution();
+        saveState();
+      } else if (id === 'tickle') {
+        S.stats.happy = clamp(S.stats.happy + 12);
+        S.stats.bond  = clamp(S.stats.bond + 14);
+        S.coins = (S.coins || 0) + 5;
+        S.care.play = (S.care.play || 0) + 1;
+        if (!S.visitingArchiveId) S.exp += 12;
+        setPetAction('wash', 2.2);
+        triggerActionProp('tickle', 2.5);
+        spawnParticle('heart', petX, 64, 5);
+        SFX.pet();
+        say('까르르 간지러워!', 2.2);
+        checkEvolution();
+        saveState();
+      } else if (id === 'pet') {
+        strokeOrInteract();
+      } else if (id === 'sit' || id === 'lie' || id === 'bang') {
+        if (!S.train) S.train = { sit: 0, lie: 0, bang: 0 };
+        const cur = S.train[id] || 0;
+        const chance = Math.min(0.98, 0.30 + cur * 0.007);
+        const ok = Math.random() < chance;
+        S.train[id] = Math.min(100, cur + (ok ? 12 : 16));
+        S.stats.bond = clamp(S.stats.bond + (ok ? 7 : 3));
+        if (ok) {
+          S.stats.happy = clamp(S.stats.happy + 8);
+          S.coins = (S.coins || 0) + 4;
+          S.exp += 10;
+          SFX.ok();
+          setPetAction(id, 2.4);
+          spawnParticle('heart', petX, 70, 3);
+          const msgs = { sit: '얌전히 앉았어!', lie: '배 깔고 엎드렸어!', bang: '으악! 죽은 척!' };
+          say(`${msgs[id]} (${S.train[id]}%)`, 2.4);
+        } else {
+          SFX.cancel();
+          setPetAction('confused', 1.8);
+          say(`갸웃? 아직 헷갈려.. (${S.train[id]}%)`, 2.2);
+        }
+        checkEvolution();
+        saveState();
+      } else if (id === 'game') {
+        if (S.stats.energy < 15) {
+          say('좀 피곤해..', 1.8);
+          setPetAction('sulk', 1.5);
+          SFX.cancel();
+          return;
+        }
+        startMiniGame();
+      }
+      return;
+    }
+
+    if (group === 'heal') {
+      if (!S.sick && S.stats.health >= 88) {
+        triggerActionProp('heal', 2.0);
+        showBanner(`건강 ${Math.round(S.stats.health)}% · 튼튼해!`, 2.0);
+        say('튼튼해!', 1.8);
+        setPetAction('hop', 1.2);
+        SFX.ok();
+        return;
+      }
+      S.sick = false;
+      S.stats.health = clamp(S.stats.health + 42);
+      S.stats.happy  = clamp(S.stats.happy + 8);
+      S.care.heal    = (S.care.heal || 0) + 1;
+      S.exp += 15;
+      setPetAction('happy', 1.8);
+      triggerActionProp('heal', 2.4);
+      spawnParticle('plus', petX, 68, 4);
+      SFX.heal();
+      say('다 나았어!', 1.8);
+      checkEvolution();
+      saveState();
+      return;
+    }
+
+    if (group === 'sleep') {
+      if (id === 'nap') {
+        S.sleeping = !S.sleeping;
+        if (S.sleeping) {
+          S.care.sleep = (S.care.sleep || 0) + 1;
+          setPetAction('sleep', 999);
+          SFX.sleep();
+          say('잘 자..', 1.8);
+        } else {
+          setPetAction('hop', 1.2);
+          SFX.ok();
+          say('잘 잤다!', 1.8);
+        }
+      } else if (id === 'light') {
+        S.lightOn = !S.lightOn;
+        if (!S.lightOn && !S.sleeping) {
+          S.sleeping = true;
+          S.care.sleep = (S.care.sleep || 0) + 1;
+          setPetAction('sleep', 999);
+        } else if (S.lightOn && S.sleeping) {
+          S.sleeping = false;
+          setPetAction('idle', 1.0);
+        }
+        SFX.move();
+        say(S.lightOn ? '불 켰어!' : '불 껐어..', 1.5);
+      }
+      saveState();
+    }
+  }
+
+  function getFriendVariant(code) {
+    const n = parseInt(String(code || '1234').replace(/\D/g, ''), 10) || 1234;
+    return VARIANTS[n % VARIANTS.length];
+  }
+
+  function startWalk(friendCode) {
+    if (S.stage === 0) {
+      say('부화 뒤에 산책하자!', 1.8);
+      SFX.cancel();
+      return;
+    }
+    const fv = friendCode ? getFriendVariant(friendCode) : null;
+    walkState = {
+      active: true,
+      scroll: 0,
+      timeLeft: 7.5,
+      friendCode: friendCode || null,
+      friendVariantId: fv ? fv.id : null
+    };
+    mode = 'walk';
+    SFX.ok();
+  }
+
+  function finishWalk() {
+    walkState.active = false;
+    S.stats.happy = clamp(S.stats.happy + (walkState.friendCode ? 20 : 14));
+    S.stats.bond  = clamp(S.stats.bond  + (walkState.friendCode ? 16 : 9));
+    S.coins       = (S.coins || 0) + (walkState.friendCode ? 15 : 10);
+    S.stats.energy = clamp(S.stats.energy - (walkState.friendCode ? 12 : 10), 10, 100);
+    S.stats.clean  = clamp(S.stats.clean  - (walkState.friendCode ? 16 : 14), 10, 100);
+    S.stats.hunger = clamp(S.stats.hunger - (walkState.friendCode ? 14 : 12), 10, 100);
+    S.care.play   = (S.care.play || 0) + 1;
+    if (!S.visitingArchiveId) S.exp += (walkState.friendCode ? 22 : 14);
+    checkEvolution();
+    saveState();
+    mode = 'room';
+    setPetAction('happy', 1.8);
+    SFX.pet();
+    say(walkState.friendCode ? '친구랑 산책 꿀잼! 발 꼬질해~' : '산책 끝! 발이 좀 꼬질해~', 2.6);
+    updateMetaBar();
+  }
+
+  function startNewEggFromAdult(isBreed = false, partnerCode = null) {
+    if (S.stage < 3 || S.visitingArchiveId) {
+      SFX.cancel();
+      return;
+    }
+    const wasFemale = (S.gender === '여');
+    ARCHIVE.unshift({
+      archiveId: 'a_' + Date.now(),
+      variantId: S.variantId,
+      gender: S.gender || '여',
+      name: S.name,
+      personality: S.personality,
+      stage: S.stage,
+      bornAt: S.bornAt,
+      archivedAt: fmtDate(Date.now()),
+      stats: { ...S.stats }
+    });
+    saveArchive();
+    const nextGen = (S.gen || 1) + 1;
+    S = makeNewEggState(nextGen);
+    S.isBreedEgg = !!isBreed;
+    saveState();
+    mode = 'room';
+    petX = 80;
+    SFX.hatch();
+    spawnParticle('heart', 80, 96, 8);
+    if (isBreed && partnerCode) {
+      showBanner(`#${partnerCode}와 교배 알 탄생!`, 3.0);
+      say(wasFemale ? '예쁜 알을 낳았어!' : '희귀 교배 알 도착!', 2.6);
+    } else if (wasFemale) {
+      showBanner(`${nextGen}세대 알을 낳았어!`, 2.8);
+      say('어떤 친구일까?', 2.2);
+    } else {
+      showBanner(`${nextGen}세대 새 알 도착!`, 2.8);
+      say('어떤 친구일까?', 2.2);
+    }
+    updateMetaBar();
+  }
+
+  function visitArchivedPet(arch) {
+    if (!arch) return;
+    if (!S.visitingArchiveId) {
+      S.savedReturnState = JSON.stringify({
+        gen: S.gen, stage: S.stage, variantId: S.variantId, name: S.name,
+        personality: S.personality, bornAt: S.bornAt, hatchedAt: S.hatchedAt,
+        eggWarm: S.eggWarm, exp: S.exp, stats: S.stats, care: S.care,
+        poops: S.poops, sick: S.sick, sleeping: S.sleeping, lightOn: S.lightOn
+      });
+    }
+    S.visitingArchiveId = arch.archiveId;
+    S.stage = arch.stage || 3;
+    S.variantId = arch.variantId;
+    S.name = arch.name;
+    S.personality = arch.personality;
+    S.stats = { ...(arch.stats || S.stats) };
+    S.poops = 0;
+    S.sick = false;
+    S.sleeping = false;
+    saveState();
+    mode = 'room';
+    SFX.ok();
+    say(`오랜만이야!`, 2.2);
+    showBanner(`보관 친구: ${arch.name}`, 2.4);
+    updateMetaBar();
+  }
+
+  function returnFromArchive() {
+    if (!S.visitingArchiveId || !S.savedReturnState) return;
+    try {
+      const prev = JSON.parse(S.savedReturnState);
+      S = { ...S, ...prev, visitingArchiveId: null, savedReturnState: null, lastTickAt: Date.now() };
+      saveState();
+      mode = 'room';
+      SFX.ok();
+      say('돌아왔어!', 1.8);
+      updateMetaBar();
+    } catch (e) {}
+  }
+
+  // ─────────────────────────────────────────────
+  // Mini-game: 별 잡기
+  // ─────────────────────────────────────────────
+  function startMiniGame() {
+    mode = 'game';
+    gameState = {
+      active: true,
+      playerX: 80,
+      timeLeft: 14,
+      score: 0,
+      items: [],
+      spawnT: 0.2,
+      resultTimer: 0
+    };
+    SFX.ok();
+  }
+
+  function finishMiniGame() {
+    gameState.active = false;
+    gameState.resultTimer = 1.9;
+    const bonus = Math.min(30, 8 + gameState.score * 3);
+    S.stats.happy  = clamp(S.stats.happy + bonus);
+    S.stats.bond   = clamp(S.stats.bond + Math.round(bonus * 0.6));
+    S.coins        = (S.coins || 0) + 5 + gameState.score * 3;
+    S.stats.energy = clamp(S.stats.energy - 10, 8, 100);
+    S.care.play    = (S.care.play || 0) + 1;
+    if (!S.visitingArchiveId) S.exp += 18 + gameState.score * 2;
+    SFX.evolve();
+    saveState();
+  }
+
+  // ─────────────────────────────────────────────
+  // Hardware Buttons & Direct Touch Controls
+  // ─────────────────────────────────────────────
+  function updateButtonLabels() {
+    const la = document.getElementById('lblA');
+    const lb = document.getElementById('lblB');
+    const lc = document.getElementById('lblC');
+    const ba = document.getElementById('btnA');
+    const bb = document.getElementById('btnB');
+    const bc = document.getElementById('btnC');
+    if (mode === 'game') {
+      la.textContent = '왼쪽';   ba.textContent = '왼쪽';
+      lb.textContent = '선택';   bb.textContent = '선택';
+      lc.textContent = '오른쪽'; bc.textContent = '오른';
+    } else if (mode === 'dex') {
+      la.textContent = '이전';     ba.textContent = '이전';
+      lb.textContent = '선택';     bb.textContent = '선택';
+      lc.textContent = '다음';     bc.textContent = '다음';
+    } else if (mode === 'stat') {
+      la.textContent = '보관함';
+      ba.textContent = '보관';
+      const mid = S.visitingArchiveId ? '돌아감' : (S.stage >= 3 ? '새 알' : '선택');
+      lb.textContent = mid;
+      bb.textContent = mid;
+      lc.textContent = '뒤로가기';
+      bc.textContent = '뒤로';
+    } else if (mode === 'archive') {
+      la.textContent = '이동';     ba.textContent = '이동';
+      lb.textContent = '만나기';   bb.textContent = '선택';
+      lc.textContent = '뒤로가기'; bc.textContent = '뒤로';
+    } else {
+      la.textContent = '이동';     ba.textContent = '이동';
+      lb.textContent = '선택';     bb.textContent = '선택';
+      lc.textContent = '뒤로가기'; bc.textContent = '뒤로';
+    }
+
+    document.querySelectorAll('.dock-key').forEach((el) => {
+      el.classList.toggle('active', Number(el.dataset.idx) === menuIdx);
+    });
+  }
+
+  function updateMetaBar() {
+    const ml = document.getElementById('metaLeft');
+    const mr = document.getElementById('metaRight');
+    const found = Object.keys(DEX).length;
+    mr.textContent = `도감 ${found}/${VARIANTS.length}`;
+    if (S.visitingArchiveId) {
+      ml.textContent = `보관 방문 · ${S.name}`;
+    } else if (S.stage === 0) {
+      ml.textContent = `${S.gen || 1}세대 알 · 부화 ${Math.round(S.eggWarm)}%`;
+    } else if (S.stage < 3) {
+      const req = getGrowthReq(S.variantId, S.stage + 1);
+      const ageH = (Date.now() - (S.stageStartedAt || S.hatchedAt || S.bornAt || Date.now())) / 3600000;
+      const expPct = Math.min(100, Math.floor((S.exp / req.exp) * 100));
+      const timePct = Math.min(100, Math.floor((ageH / req.hours) * 100));
+      const pct = Math.min(expPct, timePct);
+      ml.textContent = `${STAGES[S.stage]}(${S.gender || '여'}) · ${S.personality} · 성장 ${pct}%`;
+    } else {
+      ml.textContent = `${STAGES[S.stage]}(${S.gender || '여'}) · ${S.personality} · 100%`;
+    }
+    updateButtonLabels();
+  }
+
+  function pressA() {
+    if (mode === 'hatch' || mode === 'evolve') return;
+    if (mode === 'game') {
+      if (gameState.active) {
+        gameState.playerX = Math.max(18, gameState.playerX - 18);
+        SFX.move();
+      }
+      return;
+    }
+    if (mode === 'room') {
+      menuIdx = (menuIdx + 1) % MENU_ITEMS.length;
+      SFX.move();
+      updateButtonLabels();
+      return;
+    }
+    if (mode === 'submenu') {
+      const list = SUBMENUS[subKey] || [];
+      subIdx = (subIdx + 1) % list.length;
+      SFX.move();
+      return;
+    }
+    if (mode === 'dex') {
+      dexIdx = (dexIdx - 1 + VARIANTS.length) % VARIANTS.length;
+      SFX.move();
+      return;
+    }
+    if (mode === 'stat') {
+      mode = 'archive';
+      archIdx = 0;
+      SFX.ok();
+      updateButtonLabels();
+      return;
+    }
+    if (mode === 'archive') {
+      if (ARCHIVE.length > 0) archIdx = (archIdx + 1) % ARCHIVE.length;
+      SFX.move();
+      return;
+    }
+  }
+
+  function pressB() {
+    if (mode === 'hatch' || mode === 'evolve') return;
+    if (mode === 'game') {
+      if (!gameState.active && gameState.resultTimer <= 0) mode = 'room';
+      return;
+    }
+    if (mode === 'submenu') {
+      const item = (SUBMENUS[subKey] || [])[subIdx];
+      mode = 'room';
+      if (item) runCareAction(subKey, item.id);
+      updateMetaBar();
+      return;
+    }
+    if (mode === 'dex') {
+      const v = VARIANTS[dexIdx];
+      if (DEX[v.id]) SFX.pet();
+      else SFX.move();
+      return;
+    }
+    if (mode === 'stat') {
+      if (S.visitingArchiveId) {
+        returnFromArchive();
+      } else if (S.stage >= 3) {
+        startNewEggFromAdult();
+      } else {
+        mode = 'room';
+        SFX.cancel();
+      }
+      updateMetaBar();
+      return;
+    }
+    if (mode === 'archive') {
+      if (ARCHIVE.length > 0) visitArchivedPet(ARCHIVE[archIdx]);
+      else { mode = 'stat'; SFX.cancel(); }
+      updateMetaBar();
+      return;
+    }
+
+    // room mode: trigger selected icon
+    activateMenuIcon(menuIdx);
+  }
+
+  function pressC() {
+    if (mode === 'hatch' || mode === 'evolve') return;
+    if (mode === 'game') {
+      if (gameState.active) {
+        gameState.playerX = Math.min(142, gameState.playerX + 18);
+        SFX.move();
+      } else {
+        mode = 'room';
+      }
+      return;
+    }
+    if (mode === 'dex') {
+      dexIdx = (dexIdx + 1) % VARIANTS.length;
+      SFX.move();
+      return;
+    }
+    if (mode === 'submenu' || mode === 'stat' || mode === 'archive') {
+      mode = 'room';
+      SFX.cancel();
+      updateButtonLabels();
+      return;
+    }
+    // room mode C = back beep (direct screen tap pets egg/pet)
+    SFX.cancel();
+    updateMetaBar();
+  }
+
+  function activateMenuIcon(idx) {
+    menuIdx = idx;
+    const key = MENU_ITEMS[idx].key;
+    if (key === 'heal') {
+      runCareAction('heal', 'med');
+      updateMetaBar();
+      return;
+    }
+    if (key === 'stat') {
+      mode = 'stat';
+      SFX.ok();
+      updateButtonLabels();
+      return;
+    }
+    if (key === 'dex') {
+      mode = 'dex';
+      SFX.ok();
+      updateButtonLabels();
+      return;
+    }
+    if (S.stage === 0) {
+      strokeOrInteract();
+      updateMetaBar();
+      return;
+    }
+    subKey = key;
+    subIdx = 0;
+    mode = 'submenu';
+    SFX.ok();
+    updateButtonLabels();
+  }
+
+  document.getElementById('btnA').addEventListener('click', pressA);
+  document.getElementById('btnB').addEventListener('click', pressB);
+  document.getElementById('btnC').addEventListener('click', pressC);
+
+  document.querySelectorAll('.dock-key[data-idx]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const idx = Number(el.dataset.idx);
+      if (mode === 'dex' && idx === 6) { mode = 'room'; SFX.cancel(); updateButtonLabels(); return; }
+      if (mode === 'stat' && idx === 5) { mode = 'room'; SFX.cancel(); updateButtonLabels(); return; }
+      if (mode === 'submenu' && MENU_ITEMS[idx].key === subKey) { mode = 'room'; SFX.cancel(); updateButtonLabels(); return; }
+      activateMenuIcon(idx);
+    });
+  });
+
+  // ─────────────────────────────────────────────
+  // Pixel Outfit Shop
+  // ─────────────────────────────────────────────
+  const OUTFITS = [
+    { id: 'none',   name: '기본 (벗기기)', price: 0 },
+    { id: 'ribbon', name: '핑크 리본',     price: 15 },
+    { id: 'berry',  name: '딸기 모자',     price: 25 },
+    { id: 'scarf',  name: '하늘 목도리',   price: 30 },
+    { id: 'shades', name: '반짝 선글라스', price: 35 },
+    { id: 'crown',  name: '황금 왕관',     price: 40 }
+  ];
+
+  const GROWTH_ITEMS = [
+    { id: 'milk_s', name: '쑥쑥 우유',      desc: '시간 -3시간 · 돌봄 +120', price: 80,  cutH: 3, exp: 120 },
+    { id: 'milk_g', name: '황금 쑥쑥 우유', desc: '시간 -8시간 · 돌봄 +300', price: 180, cutH: 8, exp: 300 }
+  ];
+
+  const ROOM_ITEMS = [
+    { id: 'plant',    name: '미니 화분',  price: 20, x: 18,  y: 145, playMsg: '잎사귀 냄새 킁킁!' },
+    { id: 'ball',     name: '탱탱 공',    price: 15, x: 46,  y: 145, playMsg: '탱탱볼 데굴데굴!' },
+    { id: 'cushion',  name: '핑크 쿠션',  price: 30, x: 78,  y: 145, playMsg: '쿠션 완전 편해~' },
+    { id: 'teddy',    name: '곰인형',     price: 25, x: 108, y: 145, playMsg: '곰인형 폭신폭신!' },
+    { id: 'cattower', name: '캣타워',     price: 60, x: 138, y: 145, playMsg: '캣타워 꼭대기 정복!' }
+  ];
+  const ROOM_THEMES = [
+    { id: 'default', name: '기본 크림방',  price: 0,  wall: '#fff2df', wainscot: '#f0d7bf', floor: '#d9b58f', floorDark: '#c29972', rugOut: '#f7d2dc', rugMid: '#ffe8ee', rugIn: '#f9c2d1' },
+    { id: 'pink',    name: '딸기 핑크방',  price: 20, wall: '#ffe0ea', wainscot: '#f7bfd2', floor: '#f2e4dc', floorDark: '#dfc8be', rugOut: '#ffb3c6', rugMid: '#fff0f6', rugIn: '#ff8fab' },
+    { id: 'sky',     name: '하늘 구름방',  price: 25, wall: '#d6f0ff', wainscot: '#b0dcf7', floor: '#e8e4da', floorDark: '#cfcac0', rugOut: '#a5d8ff', rugMid: '#edf7ff', rugIn: '#74c0fc' },
+    { id: 'star',    name: '별빛 밤하늘방', price: 35, wall: '#3c3a6e', wainscot: '#2d2b57', floor: '#4c4669', floorDark: '#393452', rugOut: '#7f6bb8', rugMid: '#5a4a8c', rugIn: '#ffd166' }
+  ];
+  function getRoomItemPos(item) {
+    const raw = S.roomItemPos && S.roomItemPos[item.id];
+    if (raw && typeof raw === 'object') {
+      return {
+        x: Math.max(14, Math.min(146, raw.x)),
+        y: Math.max(98, Math.min(158, raw.y))
+      };
+    }
+    if (typeof raw === 'number') return { x: Math.max(14, Math.min(146, raw)), y: item.y || 145 };
+    return { x: item.x, y: item.y || 145 };
+  }
+  function getRoomItemX(item) { return getRoomItemPos(item).x; }
+  let draggingItemId = null;
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let dragMoved = false;
+
+  function renderShopModal() {
+    document.getElementById('shopCoinTxt').textContent = `보유 코인: ${S.coins || 0}개 (산책·놀이로 획득!)`;
+    const box = document.getElementById('shopList');
+    const owned = S.ownedOutfits || ['none'];
+    const ownedRoom = S.ownedRoomItems || [];
+    const placedRoom = S.placedRoomItems || [];
+    const milkHtml = GROWTH_ITEMS.map(m => {
+      const canBuy = (S.coins || 0) >= m.price && S.stage > 0 && S.stage < 3 && !S.visitingArchiveId;
+      return `
+      <div class="friend-row" style="background:#fff7e6;">
+        <span><b>${m.name}</b><br><small style="color:#8a6c75;">${m.desc} · ${m.price}코인</small></span>
+        <button type="button" class="friend-act" data-buy-milk="${m.id}" style="background:${canBuy ? '#ffe194' : '#e9e2e5'};color:${canBuy ? '#5c3a0d' : '#8a7a80'};min-height:36px;padding:0 12px;">${canBuy ? '구매' : m.price + '코인'}</button>
+      </div>`;
+    }).join('');
+    const roomHtml = `<div style="font-size:11px;font-weight:700;color:#b84c70;margin:8px 0 4px;">방 배치 가구 · 장난감 (혼자 가지고 놀아!)</div>` + ROOM_ITEMS.map(r => {
+      const has = ownedRoom.includes(r.id);
+      const isPlaced = placedRoom.includes(r.id);
+      const btnTxt = isPlaced ? '치우기' : (has ? '배치' : `${r.price}코인`);
+      return `
+      <div class="friend-row" style="background:#fff0f6;">
+        <span><b>${r.name}</b></span>
+        <button type="button" class="friend-act ${isPlaced ? '' : (has ? 'breed' : '')}" data-rid="${r.id}">${btnTxt}</button>
+      </div>`;
+    }).join('');
+    const themeHtml = `<div style="font-size:11px;font-weight:700;color:#5a4a8c;margin:8px 0 4px;">집 배경 · 테마</div>` + ROOM_THEMES.map(th => {
+      const ownThemes = S.ownedRoomThemes || ['default'];
+      const has = ownThemes.includes(th.id);
+      const eq = (S.roomTheme || 'default') === th.id;
+      const btnTxt = eq ? '적용 중' : (has ? '적용' : `${th.price}코인`);
+      return `
+      <div class="friend-row" style="background:#f3f0ff;">
+        <span><b>${th.name}</b></span>
+        <button type="button" class="friend-act ${eq ? '' : (has ? 'breed' : '')}" data-tid="${th.id}">${btnTxt}</button>
+      </div>`;
+    }).join('');
+    box.innerHTML = milkHtml + themeHtml + roomHtml + `<div style="font-size:11px;font-weight:700;color:#6e4957;margin:8px 0 4px;">의상 · 액세서리</div>` + OUTFITS.map(o => {
+      const has = owned.includes(o.id);
+      const eq = S.outfit === o.id;
+      const btnTxt = eq ? '착용 중' : (has ? '입히기' : `${o.price}코인`);
+      return `
+      <div class="friend-row">
+        <span>${o.name}</span>
+        <button type="button" class="friend-act ${eq ? '' : (has ? 'breed' : '')}" data-oid="${o.id}">${btnTxt}</button>
+      </div>`;
+    }).join('');
+    box.querySelectorAll('[data-tid]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tid = btn.dataset.tid;
+        const th = ROOM_THEMES.find(x => x.id === tid);
+        if (!th) return;
+        const own = S.ownedRoomThemes || ['default'];
+        if (own.includes(tid)) {
+          S.roomTheme = tid;
+          SFX.ok();
+          saveState();
+          showBanner(`${th.name} 적용!`, 1.4);
+          renderShopModal();
+          return;
+        }
+        if ((S.coins || 0) < th.price) {
+          SFX.cancel();
+          showBanner('코인이 조금 부족해!', 1.8);
+          return;
+        }
+        S.coins -= th.price;
+        own.push(tid);
+        S.ownedRoomThemes = own;
+        S.roomTheme = tid;
+        saveState();
+        SFX.pet();
+        spawnParticle('sparkle', 80, 60, 8);
+        showBanner(`${th.name} 구매 & 적용!`, 1.8);
+        renderShopModal();
+      });
+    });
+    box.querySelectorAll('[data-rid]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const rid = btn.dataset.rid;
+        const item = ROOM_ITEMS.find(x => x.id === rid);
+        if (!item) return;
+        const own = S.ownedRoomItems || [];
+        const plc = S.placedRoomItems || [];
+        if (own.includes(rid)) {
+          if (plc.includes(rid)) {
+            S.placedRoomItems = plc.filter(x => x !== rid);
+            SFX.cancel();
+            showBanner(`${item.name} 정리했어`, 1.4);
+          } else {
+            plc.push(rid);
+            S.placedRoomItems = plc;
+            SFX.ok();
+            spawnParticle('sparkle', item.x, 128, 4);
+            showBanner(`${item.name} 방에 배치 완료!`, 1.6);
+          }
+          saveState();
+          renderShopModal();
+          return;
+        }
+        if ((S.coins || 0) < item.price) {
+          SFX.cancel();
+          showBanner('코인이 조금 부족해!', 1.8);
+          return;
+        }
+        S.coins -= item.price;
+        own.push(rid);
+        plc.push(rid);
+        S.ownedRoomItems = own;
+        S.placedRoomItems = plc;
+        saveState();
+        SFX.pet();
+        spawnParticle('sparkle', item.x, 128, 6);
+        showBanner(`${item.name} 구매 & 방에 배치!`, 2.0);
+        renderShopModal();
+      });
+    });
+    box.querySelectorAll('[data-oid]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const oid = btn.dataset.oid;
+        const item = OUTFITS.find(x => x.id === oid);
+        if (!item) return;
+        const ownedArr = S.ownedOutfits || ['none'];
+        if (ownedArr.includes(oid)) {
+          S.outfit = oid;
+          SFX.ok();
+          saveState();
+          renderShopModal();
+          return;
+        }
+        if ((S.coins || 0) < item.price) {
+          SFX.cancel();
+          showBanner('코인이 조금 부족해!', 1.8);
+          return;
+        }
+        S.coins -= item.price;
+        ownedArr.push(oid);
+        S.ownedOutfits = ownedArr;
+        S.outfit = oid;
+        saveState();
+        SFX.pet();
+        spawnParticle('sparkle', petX, 74, 5);
+        showBanner(`${item.name} 구매 완료!`, 2.0);
+        renderShopModal();
+      });
+    });
+
+    box.querySelectorAll('button[data-buy-milk]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const msgEl = document.getElementById('shopMsg');
+        const mid = btn.dataset.buyMilk;
+        const m = GROWTH_ITEMS.find(x => x.id === mid);
+        if (!m) return;
+        if (S.stage === 0 || S.stage >= 3 || S.visitingArchiveId) {
+          SFX.cancel();
+          const t = S.stage === 0 ? '부화한 뒤에 먹일 수 있어!' : '이미 다 큰 성체야!';
+          if (msgEl) msgEl.textContent = t;
+          showBanner(t, 2.0);
+          return;
+        }
+        if ((S.coins || 0) < m.price) {
+          SFX.cancel();
+          const need = m.price - (S.coins || 0);
+          const t = `코인이 ${need}개 부족해! (${m.price}코인 필요)`;
+          if (msgEl) msgEl.textContent = t;
+          showBanner(t, 2.0);
+          return;
+        }
+        if (msgEl) msgEl.textContent = '';
+        S.coins -= m.price;
+        S.stageStartedAt = (S.stageStartedAt || S.hatchedAt || S.bornAt || Date.now()) - m.cutH * 3600000;
+        S.exp += m.exp;
+        S.stats.hunger = clamp(S.stats.hunger + 15);
+        S.stats.happy = clamp(S.stats.happy + 12);
+        SFX.eat();
+        spawnParticle('sparkle', petX, 74, 8);
+        spawnParticle('heart', petX, 68, 3);
+        say('꿀꺽꿀꺽! 힘이 나!', 2.2);
+        showBanner(`${m.name} 꿀꺽! -${m.cutH}시간`, 2.2);
+        document.getElementById('shopModal').classList.remove('open');
+        checkEvolution(false);
+        saveState();
+        updateMetaBar();
+      });
+    });
+  }
+
+  function openShopModal() {
+    SFX.ok();
+    const msgEl = document.getElementById('shopMsg');
+    if (msgEl) msgEl.textContent = '';
+    renderShopModal();
+    document.getElementById('shopModal').classList.add('open');
+  }
+  document.getElementById('shopCloseBtn').addEventListener('click', () => {
+    SFX.cancel();
+    document.getElementById('shopModal').classList.remove('open');
+  });
+
+  // ─────────────────────────────────────────────
+  // Friend Code System (4-digit code + Walk + Breed)
+  // ─────────────────────────────────────────────
+  let myCode = '';
+  let friendsList = [];
+  try {
+    myCode = localStorage.getItem(K_MYCODE) || '';
+    if (!/^\d{4}$/.test(myCode)) {
+      myCode = String(1000 + Math.floor(Math.random() * 9000));
+      localStorage.setItem(K_MYCODE, myCode);
+    }
+    const rawF = localStorage.getItem(K_FRIENDS);
+    if (rawF) friendsList = JSON.parse(rawF) || [];
+  } catch (e) {
+    if (!myCode) myCode = '1024';
+  }
+
+  function saveFriends() {
+    try { localStorage.setItem(K_FRIENDS, JSON.stringify(friendsList)); } catch (e) {}
+  }
+
+  function renderFriendsModal() {
+    document.getElementById('myCodeTxt').textContent = `내 코드: #${myCode}`;
+    const box = document.getElementById('friendList');
+    if (friendsList.length === 0) {
+      box.innerHTML = '<div style="text-align:center;color:#997d87;padding:8px 0;">아직 등록된 친구가 없어!</div>';
+      return;
+    }
+    box.innerHTML = friendsList.map((f, i) => {
+      const fv = getFriendVariant(f.code);
+      return `
+      <div class="friend-row">
+        <span>#${f.code} · ${fv.name}</span>
+        <div class="friend-acts">
+          <button type="button" class="friend-act" data-walk="${f.code}">산책</button>
+          <button type="button" class="friend-act breed" data-breed="${f.code}">교배</button>
+          <button type="button" class="friend-act del" data-fi="${i}">삭제</button>
+        </div>
+      </div>`;
+    }).join('');
+    box.querySelectorAll('[data-walk]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('friendModal').classList.remove('open');
+        startWalk(btn.dataset.walk);
+      });
+    });
+    box.querySelectorAll('[data-breed]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (S.stage < 3 || S.visitingArchiveId) {
+          SFX.cancel();
+          showBanner('성체일 때 교배할 수 있어!', 2.2);
+          return;
+        }
+        document.getElementById('friendModal').classList.remove('open');
+        startNewEggFromAdult(true, btn.dataset.breed);
+      });
+    });
+    box.querySelectorAll('.friend-act.del').forEach(btn => {
+      btn.addEventListener('click', () => {
+        friendsList.splice(Number(btn.dataset.fi), 1);
+        saveFriends();
+        SFX.cancel();
+        renderFriendsModal();
+      });
+    });
+  }
+
+  document.getElementById('dockFriendBtn').addEventListener('click', () => {
+    SFX.ok();
+    renderFriendsModal();
+    document.getElementById('friendModal').classList.add('open');
+  });
+  document.getElementById('friendCloseBtn').addEventListener('click', () => {
+    SFX.cancel();
+    document.getElementById('friendModal').classList.remove('open');
+  });
+  document.getElementById('copyCodeBtn').addEventListener('click', () => {
+    const el = document.getElementById('myCodeTxt');
+    try {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    } catch (e) {}
+    document.getElementById('copyCodeBtn').textContent = '선택됨';
+    SFX.ok();
+    showBanner(`내 코드 #${myCode} 길게 눌러 복사!`, 2.0);
+    setTimeout(() => { document.getElementById('copyCodeBtn').textContent = '복사'; }, 1500);
+  });
+  document.getElementById('addFriendBtn').addEventListener('click', () => {
+    const raw = (document.getElementById('friendCodeInput').value || '').replace(/\D/g, '').slice(0, 4);
+    if (raw.length !== 4 || raw === myCode) {
+      SFX.cancel();
+      showBanner('4자리 친구 코드를 입력해 줘', 2.0);
+      return;
+    }
+    if (!friendsList.some(f => f.code === raw)) {
+      friendsList.unshift({ code: raw, addedAt: fmtDate(Date.now()) });
+      saveFriends();
+      SFX.pet();
+      showBanner(`친구 #${raw} 등록 완료!`, 2.2);
+    } else {
+      SFX.move();
+    }
+    document.getElementById('friendCodeInput').value = '';
+    renderFriendsModal();
+  });
+
+  const sndBtn = document.getElementById('sndBtn');
+  function syncSoundBtn() {
+    sndBtn.textContent = soundOn ? '소리 켬' : '소리 끔';
+    sndBtn.classList.toggle('off', !soundOn);
+  }
+  syncSoundBtn();
+  sndBtn.addEventListener('click', () => {
+    soundOn = !soundOn;
+    saveSound();
+    syncSoundBtn();
+    if (soundOn) {
+      audioUnlocked = true;
+      syncBgm();
+      SFX.ok();
+    } else {
+      stopBgm();
+    }
+  });
+
+  // Top-right Home button -> return to nostalgic start screen
+  document.getElementById('homeBtn').addEventListener('click', () => {
+    SFX.move();
+    document.getElementById('startScreen').classList.remove('hidden');
+  });
+
+  // Gauge Info Modal close
+  const hudInfoModal = document.getElementById('hudInfoModal');
+  document.getElementById('hudInfoCloseBtn').addEventListener('click', () => {
+    SFX.cancel();
+    hudInfoModal.classList.remove('open');
+  });
+  function openHudInfoModal() {
+    SFX.ok();
+    const b = document.getElementById('hudInfoBody');
+    if (S.stage === 0) {
+      b.innerHTML = `<b>부화 게이지 (${Math.floor(S.eggWarm)}%)</b><br>알을 톡톡 쓰다듬거나 기다리면 올라가! 100%가 되면 귀여운 친구가 부화해.`;
+    } else {
+      b.innerHTML =
+        `<b>밥그릇 (포만감 ${Math.round(S.stats.hunger)}%)</b><br>먹이 메뉴에서 밥·간식을 주면 채워져.<br><br>` +
+        `<b>하트 (행복도 ${Math.round(S.stats.happy)}%)</b><br>쓰다듬기·산책·별 잡기 놀이로 올라가.<br><br>` +
+        `<b>반짝/똥 (청결도 ${Math.round(S.stats.clean)}%)</b><br>똥이 생기면 청소·씻기 해 줘!<br><br>` +
+        `<b>번개 (체력 ${Math.round(S.stats.energy)}%)</b><br>수면으로 불을 끄고 재우면 회복돼.`;
+    }
+    hudInfoModal.classList.add('open');
+  }
+
+  // Reset modal handlers
+  const resetModal = document.getElementById('resetModal');
+  document.getElementById('rstBtn').addEventListener('click', () => {
+    SFX.move();
+    resetModal.classList.add('open');
+  });
+  document.getElementById('resetCancelBtn').addEventListener('click', () => {
+    SFX.cancel();
+    resetModal.classList.remove('open');
+  });
+  document.getElementById('resetSoftBtn').addEventListener('click', () => {
+    S = makeNewEggState(1);
+    saveState();
+    resetModal.classList.remove('open');
+    mode = 'room';
+    petX = 80;
+    SFX.crack();
+    showBanner('새 알로 다시 시작!', 2.2);
+    updateMetaBar();
+  });
+  document.getElementById('resetAllBtn').addEventListener('click', () => {
+    DEX = {};
+    ARCHIVE = [];
+    S = makeNewEggState(1);
+    saveDex();
+    saveArchive();
+    saveState();
+    resetModal.classList.remove('open');
+    mode = 'room';
+    petX = 80;
+    SFX.cancel();
+    showBanner('완전 리셋 완료!', 2.2);
+    updateMetaBar();
+  });
+
+  // Canvas direct touch handling
+  const canvas = document.getElementById('lcd');
+  const ctx = canvas.getContext('2d');
+  const RES = 6; // 6x retina HD backing resolution (960x1152) — razor-sharp even zoomed to 2.8x!
+  canvas.width = 160 * RES;
+  canvas.height = 192 * RES;
+  ctx.imageSmoothingEnabled = false;
+
+  const H = 192;
+  const DOCK_Y = 166;
+  const FLOOR_Y = 136;
+
+  function canvasPoint(e) {
+    const rect = canvas.getBoundingClientRect();
+    const cx = (e.touches && e.touches[0]) ? e.touches[0].clientX : e.clientX;
+    const cy = (e.touches && e.touches[0]) ? e.touches[0].clientY : e.clientY;
+    return {
+      x: ((cx - rect.left) / rect.width) * 160,
+      y: ((cy - rect.top) / rect.height) * H
+    };
+  }
+  canvas.addEventListener('pointerdown', (e) => {
+    if (mode !== 'room') return;
+    const pt = canvasPoint(e);
+    const placed = (S.placedRoomItems || []).map(id => ROOM_ITEMS.find(r => r.id === id)).filter(Boolean);
+    let hit = null, best = 20;
+    placed.forEach(item => {
+      const p = getRoomItemPos(item);
+      const d = Math.hypot(pt.x - p.x, pt.y - (p.y - 10));
+      if (d < best) { best = d; hit = item; }
+    });
+    if (hit) {
+      draggingItemId = hit.id;
+      dragStartX = pt.x;
+      dragStartY = pt.y;
+      dragMoved = false;
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!draggingItemId) return;
+    const pt = canvasPoint(e);
+    if (Math.hypot(pt.x - dragStartX, pt.y - dragStartY) > 3) dragMoved = true;
+    if (dragMoved) {
+      if (!S.roomItemPos) S.roomItemPos = {};
+      S.roomItemPos[draggingItemId] = {
+        x: Math.round(Math.max(14, Math.min(146, pt.x))),
+        y: Math.round(Math.max(98, Math.min(158, pt.y)))
+      };
+    }
+  });
+  canvas.addEventListener('pointerup', () => {
+    if (!draggingItemId) return;
+    if (dragMoved) {
+      saveState();
+      SFX.move();
+      showBanner('가구 위치 저장!', 1.2);
+      setTimeout(() => { draggingItemId = null; dragMoved = false; }, 60);
+    } else {
+      draggingItemId = null;
+    }
+  });
+
+  canvas.addEventListener('click', (e) => {
+    if (draggingItemId || dragMoved) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 160;
+    const y = ((e.clientY - rect.top) / rect.height) * H;
+
+    // Bottom icon dock inside LCD
+    if (y >= DOCK_Y) {
+      const idx = Math.min(6, Math.max(0, Math.floor(x / (160 / 7))));
+      if (mode === 'dex' && idx === 6) { mode = 'room'; SFX.cancel(); updateButtonLabels(); return; }
+      if (mode === 'stat' && idx === 5) { mode = 'room'; SFX.cancel(); updateButtonLabels(); return; }
+      if (mode === 'submenu' && MENU_ITEMS[idx].key === subKey) { mode = 'room'; SFX.cancel(); updateButtonLabels(); return; }
+      activateMenuIcon(idx);
+      return;
+    }
+
+    if (mode === 'game' && gameState.active) {
+      if (x < 80) gameState.playerX = Math.max(18, gameState.playerX - 20);
+      else gameState.playerX = Math.min(142, gameState.playerX + 20);
+      SFX.move();
+      return;
+    }
+
+    if (mode === 'submenu') {
+      const list = SUBMENUS[subKey] || [];
+      if (list.length > 6) {
+        const cols = 2;
+        const rows = Math.ceil(list.length / cols);
+        const step = 20;
+        const fh = 20 + rows * step + 8;
+        const fy = Math.max(20, Math.round((DOCK_Y - fh) / 2));
+        const r = Math.floor((y - (fy + 19)) / step);
+        const c = x < 80 ? 0 : 1;
+        const idx = r * cols + c;
+        if (x >= 8 && x <= 152 && r >= 0 && r < rows && idx >= 0 && idx < list.length) {
+          subIdx = idx;
+          pressB();
+        } else {
+          mode = 'room';
+          SFX.cancel();
+          updateButtonLabels();
+        }
+        return;
+      }
+      const step = list.length > 5 ? 17 : 23;
+      const fh = 20 + list.length * step + 6;
+      const fy = Math.max(18, Math.round((DOCK_Y + 14 - fh) / 2));
+      const row = Math.floor((y - (fy + 18)) / step);
+      if (row >= 0 && row < list.length) {
+        subIdx = row;
+        pressB();
+      } else {
+        mode = 'room';
+        SFX.cancel();
+        updateButtonLabels();
+      }
+      return;
+    }
+
+    if (mode === 'dex') {
+      if (x < 40) pressA();
+      else if (x > 120) pressC();
+      else { mode = 'room'; SFX.cancel(); updateButtonLabels(); }
+      return;
+    }
+
+    if (mode === 'stat') {
+      if (y > 96 && x > 80) pressB();
+      else if (y > 96 && x <= 80) pressA();
+      else { mode = 'room'; SFX.cancel(); updateButtonLabels(); }
+      return;
+    }
+
+    if (mode === 'archive') {
+      if (y > 96 && x > 80) pressB();
+      else if (y > 96 && x <= 80) pressA();
+      else { mode = 'room'; SFX.cancel(); updateButtonLabels(); }
+      return;
+    }
+
+    if (mode === 'room') {
+      // Check poop tap for instant clean!
+      if (S.poops > 0 && y > 122 && x > 108) {
+        runCareAction('clean', 'poop');
+        updateMetaBar();
+        return;
+      }
+      // If tapping right on the pet (or egg), pet/stroke!
+      const centerX = S.stage === 0 ? 80 : petX;
+      if (S.stage === 0 || (Math.abs(x - centerX) <= 22 && y >= 96 && y <= 148)) {
+        strokeOrInteract();
+        updateMetaBar();
+        return;
+      }
+      // Otherwise tap anywhere in the room -> call pet over with "이리와!" bubble!
+      if (!S.sleeping) {
+        petTargetX = Math.max(22, Math.min(138, x));
+        petMoveCooldown = 4.2;
+        petAction = 'walk';
+        callRipple = { x: petTargetX, y: Math.max(122, Math.min(148, y)), timer: 1.7 };
+        SFX.move();
+      } else {
+        say('쿨쿨... 자는 중이야', 1.4);
+        SFX.cancel();
+      }
+      updateMetaBar();
+    }
+  });
+
+  // ─────────────────────────────────────────────
+  // Pixel Drawing Primitives
+  // ─────────────────────────────────────────────
+  function px(x, y, w, h, col) {
+    ctx.fillStyle = col;
+    ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+  }
+
+  function pxText(str, x, y, col = '#3c2a32', size = 8, align = 'left') {
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = col;
+    ctx.font = `bold ${Math.round(size * RES)}px "Galmuri11", sans-serif`;
+    ctx.textAlign = align;
+    ctx.textBaseline = 'top';
+    ctx.fillText(str, Math.round(x * RES), Math.round(y * RES));
+    ctx.restore();
+  }
+
+  function drawWindowFrame(x, y, w, h, fill = '#fffaf0', border = '#593f4a') {
+    px(x + 1, y, w - 2, h, border);
+    px(x, y + 1, w, h - 2, border);
+    px(x + 2, y + 2, w - 4, h - 4, fill);
+    px(x + 3, y + 3, w - 6, 1, '#f4e0cf');
+  }
+
+  // Hand-drawn 12x12 pixel icons for bottom dock
+  function drawDockIcon(key, x, y, active) {
+    const ink = active ? '#6e2340' : '#7b626c';
+    const hi  = active ? '#e95c8c' : '#a88c96';
+    if (key === 'feed') {
+      // Pixel rice bowl
+      px(x + 2, y + 6, 8, 3, ink);
+      px(x + 3, y + 9, 6, 1, ink);
+      px(x + 3, y + 6, 6, 2, '#f5c79e');
+      px(x + 3, y + 4, 6, 2, '#fffdf8');
+      px(x + 4, y + 3, 4, 1, '#fffdf8');
+      px(x + 4, y + 2, 1, 1, hi);
+    } else if (key === 'clean') {
+      // Pixel soap bubbles + broom sparkle
+      px(x + 2, y + 5, 5, 5, ink);
+      px(x + 3, y + 6, 3, 3, '#b8ebff');
+      px(x + 4, y + 6, 1, 1, '#ffffff');
+      px(x + 7, y + 2, 4, 4, ink);
+      px(x + 8, y + 3, 2, 2, '#d8f5ff');
+      px(x + 8, y + 8, 1, 2, hi);
+      px(x + 7, y + 9, 3, 1, hi);
+    } else if (key === 'play') {
+      // Pixel star ball
+      px(x + 5, y + 2, 2, 8, ink);
+      px(x + 2, y + 5, 8, 2, ink);
+      px(x + 4, y + 4, 4, 4, '#ffd452');
+      px(x + 5, y + 3, 2, 6, '#ffe57a');
+      px(x + 3, y + 5, 6, 2, '#ffe57a');
+    } else if (key === 'heal') {
+      // Pixel medicine cross
+      px(x + 4, y + 2, 4, 8, ink);
+      px(x + 2, y + 4, 8, 4, ink);
+      px(x + 5, y + 3, 2, 6, '#ef6b7d');
+      px(x + 3, y + 5, 6, 2, '#ef6b7d');
+    } else if (key === 'sleep') {
+      // Pixel crescent moon
+      px(x + 4, y + 2, 5, 8, ink);
+      px(x + 3, y + 3, 6, 6, ink);
+      px(x + 4, y + 3, 4, 6, '#ffd66b');
+      px(x + 6, y + 3, 3, 5, active ? '#ffd8e4' : '#f2e6da');
+      px(x + 2, y + 2, 1, 1, hi);
+    } else if (key === 'stat') {
+      // Pixel bar graph
+      px(x + 2, y + 7, 2, 3, ink);
+      px(x + 5, y + 4, 2, 6, ink);
+      px(x + 8, y + 2, 2, 8, ink);
+      px(x + 2, y + 7, 2, 1, '#78c996');
+      px(x + 5, y + 4, 2, 1, '#68b2e8');
+      px(x + 8, y + 2, 2, 1, '#f2957b');
+    } else if (key === 'dex') {
+      // Pixel closed book
+      px(x + 2, y + 2, 8, 8, ink);
+      px(x + 3, y + 3, 6, 6, '#f7c66f');
+      px(x + 3, y + 3, 1, 6, '#d6903c');
+      px(x + 5, y + 5, 3, 1, '#fff8e0');
+      px(x + 5, y + 7, 2, 1, '#fff8e0');
+    }
+  }
+
+  // ─────────────────────────────────────────────
+  // Pixel Room, Time of Day, Season & Weather
+  // ─────────────────────────────────────────────
+  function drawRoom(t) {
+    const now = new Date();
+    const period = getTimePeriod(now);
+    const season = getSeason(now);
+    const weather = pickWeather(now);
+    const dark = !S.lightOn;
+
+    // Wall & Floor palettes by time of day
+    let wall = '#fff2df', wainscot = '#f0d7bf', floor = '#d9b58f', floorDark = '#c29972';
+    let sky = '#9ed5ff';
+    const th = ROOM_THEMES.find(x => x.id === (S.roomTheme || 'default')) || ROOM_THEMES[0];
+    wall = th.wall; wainscot = th.wainscot; floor = th.floor; floorDark = th.floorDark;
+    if (period === 'morning' && th.id === 'default') { wall = '#fff4e0'; wainscot = '#f5dac0'; floor = '#ddb992'; floorDark = '#c59e76'; sky = '#b8e1ff'; }
+    if (period === 'evening' && th.id === 'default') { wall = '#f7d6c4'; wainscot = '#e0b09b'; floor = '#bd8e6e'; floorDark = '#a17355'; sky = '#f29b7a'; }
+    if (period === 'night' && th.id === 'default')   { wall = '#8c83a3'; wainscot = '#6d6484'; floor = '#5a4d66'; floorDark = '#483d54'; sky = '#2d3257'; }
+    if (th.id === 'star') sky = '#1c1b42';
+    if (dark) { wall = '#3d364d'; wainscot = '#2e293d'; floor = '#282233'; floorDark = '#1e1928'; }
+
+    // Background wall & floor (taller cozy room!)
+    px(0, 16, 160, 92, wall);
+    // Subtle vertical wallpaper stripes
+    for (let sx = 8; sx < 160; sx += 16) {
+      px(sx, 16, 2, 82, period === 'night' || dark ? 'rgba(255,255,255,0.03)' : 'rgba(220,175,135,0.16)');
+    }
+    px(0, 96, 160, 12, wainscot);
+    px(0, 95, 160, 2, dark ? '#1f1b2b' : '#b88f70');
+
+    // Wood floor with planks
+    px(0, 108, 160, DOCK_Y - 108, floor);
+    for (let fy = 116; fy < DOCK_Y; fy += 10) {
+      px(0, fy, 160, 1, floorDark);
+    }
+
+    // Rug in center
+    px(28, 126, 104, 28, dark ? '#564359' : th.rugOut);
+    px(30, 128, 100, 24, dark ? '#47364a' : th.rugMid);
+    px(33, 131, 94, 18, dark ? '#5e4560' : th.rugIn);
+    if (th.id === 'star' && !dark) {
+      px(98, 28, 2, 2, '#fff5b8'); px(120, 42, 2, 2, '#fff5b8'); px(140, 30, 2, 2, '#ffe066');
+      if (Math.sin(t * 2.5) > 0) px(108, 54, 2, 2, '#ffffff');
+    }
+
+    // Window (left-center, shifted down cleanly below top-left gold coin!)
+    const wx = 16, wy = 34, ww = 54, wh = 42;
+    px(wx - 2, wy - 2, ww + 4, wh + 4, dark ? '#241f30' : '#8f6951');
+    px(wx, wy, ww, wh, sky);
+
+    // Sun or Moon in window
+    if (period === 'night') {
+      px(wx + 32, wy + 5, 7, 7, '#fff2b0');
+      px(wx + 34, wy + 5, 5, 5, sky);
+      if (Math.sin(t * 2) > 0) px(wx + 12, wy + 6, 1, 1, '#fff8cf');
+      px(wx + 24, wy + 10, 1, 1, '#fff8cf');
+    } else if (period === 'evening') {
+      px(wx + 28, wy + 12, 10, 10, '#ffd080');
+      px(wx + 30, wy + 14, 6, 6, '#ffe5a3');
+    } else {
+      px(wx + 31, wy + 4, 8, 8, '#ffe778');
+      px(wx + 33, wy + 6, 4, 4, '#fff7bd');
+    }
+
+    // Seasonal outside tree/hills
+    const hillCol = season === 'winter' ? '#e8f1f8'
+                  : season === 'autumn' ? '#c97e48'
+                  : season === 'spring' ? '#95d49c'
+                  : '#6cb875';
+    const leafCol = season === 'winter' ? '#f5f9ff'
+                  : season === 'autumn' ? '#e36b44'
+                  : season === 'spring' ? '#f7adc4'
+                  : '#4a9e58';
+    px(wx, wy + wh - 12, ww, 12, hillCol);
+    px(wx + 8, wy + wh - 24, 5, 16, '#7a543c');
+    px(wx + 3, wy + wh - 30, 15, 10, leafCol);
+    px(wx + 6, wy + wh - 34, 9, 5, leafCol);
+
+    // Animated rain or snow inside window
+    if (weather === 'rain' || weather === 'snow') {
+      for (const d of weatherDrops) {
+        d.y += d.sp * 0.016;
+        if (d.y > wh - 2) d.y = 0;
+        const dx = wx + ((d.x + (weather === 'snow' ? Math.sin(t * 2 + d.x) * 2 : 0)) % (ww - 2));
+        if (weather === 'snow') px(dx, wy + d.y, 2, 2, '#ffffff');
+        else px(dx, wy + d.y, 1, 3, '#cde7ff');
+      }
+    }
+
+    // Window cross panes
+    px(wx + ww / 2 - 1, wy, 2, wh, dark ? '#241f30' : '#8f6951');
+    px(wx, wy + wh / 2 - 1, ww, 2, dark ? '#241f30' : '#8f6951');
+
+    // Right side cozy shelf & plant
+    px(110, 42, 36, 4, dark ? '#382f45' : '#9c7154');
+    px(115, 32, 9, 10, dark ? '#56475e' : '#e89cb0');
+    px(117, 30, 5, 2, dark ? '#453b4f' : '#c97188');
+    // tiny potted plant
+    px(130, 35, 9, 7, dark ? '#4d3a34' : '#c97f5c');
+    px(131, 28, 7, 7, dark ? '#30543a' : '#65b572');
+    px(133, 25, 3, 3, dark ? '#3f6e4c' : '#86cf91');
+
+    // Floor Lamp (right)
+    px(142, 86, 2, 38, dark ? '#221e2b' : '#735847');
+    px(137, 122, 12, 3, dark ? '#221e2b' : '#735847');
+    px(134, 74, 18, 12, dark ? '#443c54' : '#ffe1a8');
+    if (S.lightOn && period === 'night') {
+      ctx.fillStyle = 'rgba(255, 232, 163, 0.14)';
+      ctx.fillRect(114, 86, 46, 62);
+    }
+
+    // Subtle moonlight beams when lights off
+    if (dark) {
+      ctx.fillStyle = 'rgba(180, 200, 255, 0.08)';
+      ctx.beginPath();
+      ctx.moveTo(wx, wy + wh);
+      ctx.lineTo(wx + ww, wy + wh);
+      ctx.lineTo(wx + ww + 34, DOCK_Y);
+      ctx.lineTo(wx + 6, DOCK_Y);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Cozy woven pixel straw nest for egg
+    if (S.stage === 0) {
+      // Soft floor shadow
+      px(48, 139, 64, 5, 'rgba(60,42,50,0.2)');
+      // Back dark rim
+      px(50, 126, 60, 14, '#8c622b');
+      px(54, 123, 52, 6, '#b07d35');
+      // Golden straw strands & weave
+      px(52, 128, 56, 10, '#cfa04c');
+      px(55, 131, 50, 6, '#e3be6f');
+      // Inner cozy cup shadow (egg sits inside here)
+      px(58, 124, 44, 6, '#6e491c');
+      // Loose cute straw tufts on left/right edges
+      px(47, 130, 5, 2, '#d9ab55');
+      px(49, 134, 4, 2, '#b88533');
+      px(108, 129, 5, 2, '#d9ab55');
+      px(106, 134, 5, 2, '#b88533');
+      px(62, 135, 10, 2, '#f2d38d');
+      px(84, 134, 12, 2, '#f2d38d');
+      px(73, 137, 8, 2, '#9e6d2c');
+      px(93, 137, 9, 2, '#9e6d2c');
+    }
+
+    // Poop sprites on floor (right side)
+    for (let i = 0; i < S.poops; i++) {
+      const bx = 114 + i * 13;
+      const by = 132;
+      const stink = Math.floor(t * 3 + i) % 2;
+      px(bx + 1, by + 5, 8, 4, '#593b28');
+      px(bx + 2, by + 2, 6, 4, '#7a5238');
+      px(bx + 4, by, 2, 3, '#7a5238');
+      px(bx + 3, by + 6, 2, 1, '#9e7050');
+      px(bx + 2 + stink, by - 4, 1, 2, '#9eb572');
+      px(bx + 6 - stink, by - 3, 1, 2, '#9eb572');
+    }
+  }
+
+  // ─────────────────────────────────────────────
+  // Pixel Sprites: Egg & 5 Species (Baby/Teen/Adult)
+  // ─────────────────────────────────────────────
+  function drawEgg(x, y, warm, t) {
+    const wob = (petAction === 'hop' || warm > 50) ? Math.round(Math.sin(t * 14) * (warm > 75 ? 2 : 1)) : 0;
+    const sc = 1.5;
+    ctx.save();
+    ctx.translate(Math.round(x + wob), Math.round(y + (petAction === 'hop' ? -Math.abs(Math.sin(t * 16)) * 5 : 0)));
+    ctx.scale(sc, sc);
+    const ox = -12;
+    const oy = -26;
+
+    // Shadow
+    px(-9, -2, 18, 4, 'rgba(60,42,50,0.18)');
+    // Outline egg silhouette
+    px(ox + 7, oy, 10, 2, '#543b42');
+    px(ox + 4, oy + 2, 16, 4, '#543b42');
+    px(ox + 2, oy + 6, 20, 14, '#543b42');
+    px(ox + 4, oy + 20, 16, 4, '#543b42');
+    px(ox + 7, oy + 24, 10, 2, '#543b42');
+    // Cream egg body
+    px(ox + 7, oy + 2, 10, 22, '#fff9eb');
+    px(ox + 5, oy + 5, 14, 16, '#fff9eb');
+    px(ox + 4, oy + 8, 16, 10, '#fff9eb');
+    // Soft highlight & speckles (same for every egg!)
+    px(ox + 7, oy + 5, 3, 6, '#ffffff');
+    px(ox + 13, oy + 8, 3, 3, '#f2c6d2');
+    px(ox + 6, oy + 14, 3, 3, '#e8d2b7');
+    px(ox + 14, oy + 16, 2, 2, '#f2c6d2');
+
+    // Cracks!
+    if (warm >= 22) {
+      px(ox + 10, oy + 10, 2, 2, '#543b42');
+      px(ox + 12, oy + 12, 2, 2, '#543b42');
+    }
+    if (warm >= 48) {
+      px(ox + 8, oy + 12, 2, 2, '#543b42');
+      px(ox + 14, oy + 10, 2, 2, '#543b42');
+      px(ox + 10, oy + 14, 2, 2, '#543b42');
+    }
+    if (warm >= 74) {
+      px(ox + 6, oy + 10, 2, 2, '#543b42');
+      px(ox + 16, oy + 12, 2, 2, '#543b42');
+      px(ox + 12, oy + 16, 2, 2, '#543b42');
+    }
+    ctx.restore();
+  }
+
+  // ─────────────────────────────────────────────
+  // MapleStory-style Pixel Art Pose Sprites (ALL 7 species preloaded!)
+  // ─────────────────────────────────────────────
+  const PET_SPRITES = {
+    dog:          { stand: 'dog_stand.png', walk: 'dog_walk.png', sit: 'dog_sit.png', lie: 'dog_lie.png', bang: 'dog_bang.png', sleep: 'dog_sleep.png' },
+    dog_cream:    { stand: 'dog_cream_stand.png', walk: 'dog_cream_walk.png', sit: 'dog_cream_sit.png', lie: 'dog_cream_lie.png', bang: 'dog_cream_bang.png', sleep: 'dog_cream_sleep.png' },
+    dog_spot:     { stand: 'dog_spot_stand.png', walk: 'dog_spot_walk.png', sit: 'dog_spot_sit.png', lie: 'dog_spot_lie.png', bang: 'dog_spot_bang.png', sleep: 'dog_spot_sleep.png' },
+    cat:          { stand: 'cat_stand.png', walk: 'cat_walk.png', sit: 'cat_sit.png', lie: 'cat_lie.png', bang: 'cat_bang.png', sleep: 'cat_sleep.png' },
+    cat_white:    { stand: 'cat_white_stand.png', walk: 'cat_white_walk.png', sit: 'cat_white_sit.png', lie: 'cat_white_lie.png', bang: 'cat_white_bang.png', sleep: 'cat_white_sleep.png' },
+    cat_black:    { stand: 'cat_black_stand.png', walk: 'cat_black_walk.png', sit: 'cat_black_sit.png', lie: 'cat_black_lie.png', bang: 'cat_black_bang.png', sleep: 'cat_black_sleep.png' },
+    cat_calico:   { stand: 'cat_calico_stand.png', walk: 'cat_calico_walk.png', sit: 'cat_calico_sit.png', lie: 'cat_calico_lie.png', bang: 'cat_calico_bang.png', sleep: 'cat_calico_sleep.png' },
+    hamster:      { stand: 'hamster_stand.png', sleep: 'hamster_sleep.png' },
+    ham_white:    { stand: 'ham_white_stand.png', sleep: 'ham_white_sleep.png' },
+    ham_gray:     { stand: 'ham_gray_stand.png', sleep: 'ham_gray_sleep.png' },
+    chick:        { stand: 'chick_stand.png', sleep: 'chick_sleep.png' },
+    chk_white:    { stand: 'chk_white_stand.png', sleep: 'chk_white_sleep.png' },
+    chk_brown:    { stand: 'chk_brown_stand.png', sleep: 'chk_brown_sleep.png' },
+    dino:         { stand: 'dino_stand.png', sleep: 'dino_sleep.png' },
+    dino_pink:    { stand: 'dino_pink_stand.png', sleep: 'dino_pink_sleep.png' },
+    dino_purple:  { stand: 'dino_purple_stand.png', sleep: 'dino_purple_sleep.png' },
+    rabbit:       { stand: 'rabbit_stand.png', sleep: 'rabbit_sleep.png' },
+    rabbit_white: { stand: 'rabbit_white_stand.png', sleep: 'rabbit_white_sleep.png' },
+    duck:         { stand: 'duck_stand.png', sleep: 'duck_sleep.png' },
+    duck_gold:    { stand: 'duck_gold_stand.png', sleep: 'duck_gold_sleep.png' }
+  };
+  const LOADED_SPRITES = {};
+  Object.entries(PET_SPRITES).forEach(([sp, poses]) => {
+    LOADED_SPRITES[sp] = {};
+    Object.entries(poses).forEach(([pose, src]) => {
+      const im = new Image();
+      im.src = src;
+      LOADED_SPRITES[sp][pose] = im;
+    });
+  });
+
+  function drawCreature(variantId, stage, cx, footY, t, opts = {}) {
+    const v = VARIANT_MAP[variantId] || VARIANTS[0];
+    const p = v.p;
+    const scale = opts.scale || 1;
+    const silhouette = !!opts.silhouette;
+    const action = opts.action || 'idle';
+    const flip = !!opts.flip;
+
+    // Render real MapleStory-style pixel sprite for ALL 7 species (+ variant overrides like cat_white!)
+    const spSet = LOADED_SPRITES[v.species];
+    if (spSet && !silhouette) {
+      const walkFrame = (action === 'walk' && spSet.walk && Math.floor(t * 5.2) % 2 === 1) ? 'walk' : null;
+      const wantPose = walkFrame ? 'walk' : (action === 'sit' ? 'sit' : action === 'lie' ? 'lie' : action === 'bang' ? 'bang' : action === 'sleep' ? 'sleep' : 'stand');
+      const vOver = LOADED_SPRITES[variantId];
+      const hasVariant = !!(vOver && vOver.stand && vOver.stand.complete && vOver.stand.naturalWidth > 0);
+      const spr = (vOver && vOver[wantPose] && vOver[wantPose].complete && vOver[wantPose].naturalWidth > 0)
+        ? vOver[wantPose]
+        : hasVariant
+          ? vOver.stand
+          : (spSet[wantPose] || spSet.stand);
+      const usingFallbackPose = (wantPose !== 'stand' && wantPose !== 'walk' && !(vOver && vOver[wantPose]) && (hasVariant || !spSet[wantPose]));
+      if (spr && spr.complete && spr.naturalWidth > 0) {
+        // Dramatic growth sizing: 유아기(tiny baby!) -> 성장기(medium) -> 성체(big adult!)
+        const sizeH = stage === 1 ? 21 : stage === 2 ? 34 : 48;
+        const aspect = spr.naturalWidth / spr.naturalHeight;
+        const dh = ((wantPose === 'lie' && !usingFallbackPose) ? sizeH * 0.62
+          : (wantPose === 'bang' && !usingFallbackPose) ? sizeH * 0.78
+          : (wantPose === 'sleep' && !usingFallbackPose) ? sizeH * 0.92
+          : sizeH) * scale * 0.68;
+        const dw = dh * aspect;
+        let bob = 0, rot = 0, sx = 1, sy = 1;
+        if (action === 'walk') {
+          if (v.species === 'rabbit') {
+            // Bouncy bunny hop!
+            const hopP = Math.abs(Math.sin(t * 7.5));
+            bob = -hopP * 7;
+            sx = hopP > 0.45 ? 0.93 : 1.07;
+            sy = hopP > 0.45 ? 1.08 : 0.93;
+          } else if (v.species === 'duck' || v.species === 'chick') {
+            // Cute waddling side-to-side!
+            bob = -Math.abs(Math.sin(t * 9.5)) * 2.2;
+            rot = Math.sin(t * 9.5) * 0.14;
+          } else if (v.species === 'hamster') {
+            // Rapid tiny scurry steps!
+            bob = -Math.abs(Math.sin(t * 16)) * 1.8;
+            rot = Math.sin(t * 16) * 0.05;
+          } else if (v.species === 'dino') {
+            // Chunky dinosaur stomp!
+            bob = -Math.abs(Math.sin(t * 5.5)) * 3.0;
+            rot = Math.sin(t * 5.5) * 0.07;
+          } else {
+            // Alternating 2-frame step stride for cat & dog!
+            bob = -Math.abs(Math.sin(t * 10.4)) * 2.0;
+            rot = Math.sin(t * 10.4) * 0.045;
+          }
+        }
+        else if (action === 'hop' || action === 'happy') { bob = -Math.abs(Math.sin(t * 12)) * 5; }
+        else if (action === 'eat' || action === 'snack' || action === 'drink') { bob = Math.sin(t * 14) * 1.2; rot = 0.06; }
+        else if (action === 'wash') { rot = Math.sin(t * 16) * 0.1; bob = -Math.abs(Math.sin(t * 14)) * 2; }
+        else if (action === 'confused') { rot = Math.sin(t * 6) * 0.18; }
+        else if (action === 'sleep') { bob = Math.sin(t * 2.2) * 0.4; sx = 1 + Math.sin(t * 2.2) * 0.025; sy = 1 - Math.sin(t * 2.2) * 0.025; }
+        else if (usingFallbackPose && action === 'sit') { sx = 1.08; sy = 0.88; }
+        else if (usingFallbackPose && action === 'lie') { sx = 1.22; sy = 0.68; bob = 1; }
+        else if (usingFallbackPose && action === 'bang') { rot = 1.5; bob = -8; }
+        else { bob = Math.sin(t * 3.5) * 0.8; }
+        const shake = (action === 'angry' || action === 'sick') ? Math.round(Math.sin(t * 28)) : 0;
+
+        ctx.save();
+        ctx.translate(Math.round(cx + shake), Math.round(footY + bob));
+        ctx.fillStyle = 'rgba(60, 42, 50, 0.2)';
+        ctx.fillRect(-dw * 0.42, -2 - bob, dw * 0.84, 3);
+        // Dog faces right by default; other 6 species face left by default!
+        const facesRight = v.species === 'dog';
+        const doFlip = (action === 'sleep') ? false : (facesRight ? flip : !flip);
+        if (doFlip) ctx.scale(-1, 1);
+        ctx.rotate(rot);
+        ctx.scale(sx, sy);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(spr, -dw / 2, -dh, dw, dh);
+        ctx.imageSmoothingEnabled = false;
+        ctx.restore();
+
+        // Unflipped overlays (Z, angry vein, SICK ice pack + thermometer + sweat!)
+        ctx.save();
+        ctx.translate(Math.round(cx + shake), Math.round(footY + bob));
+        if (action === 'sleep') {
+          const zOff = Math.floor(t * 2) % 3;
+          ctx.fillStyle = '#d8d2ff';
+          ctx.font = 'bold 8px "Galmuri11", sans-serif';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.fillText('Z', dw * 0.22, -dh - 3 - zOff * 2);
+        } else if (action === 'angry' || action === 'sulk') {
+          const gx = dw * 0.18, gy = -dh - 3 + (Math.floor(t * 6) % 2);
+          px(gx, gy + 1, 2, 1, '#ff3b5c'); px(gx + 3, gy + 1, 2, 1, '#ff3b5c');
+          px(gx + 2, gy, 1, 2, '#ff3b5c'); px(gx + 2, gy + 3, 1, 2, '#ff3b5c');
+        } else if (action === 'sick') {
+          // Cute pixel ICE PACK (물주머니) sitting right on top of the head!
+          const ix = -6, iy = -dh - 4 + (Math.floor(t * 3) % 2);
+          // Ice bag body (white/sky blue with crisp dark outline)
+          px(ix + 1, iy + 1, 10, 5, '#4c76a8');
+          px(ix + 2, iy + 2, 8, 3, '#bfe8ff');
+          px(ix + 3, iy + 2, 3, 1, '#ffffff');
+          // Top cap & pleated rim
+          px(ix + 4, iy - 1, 4, 2, '#4c76a8');
+          px(ix + 5, iy, 2, 1, '#ffe082');
+          // Red fever thermometer floating beside head
+          const tx = dw * 0.34, ty = -dh * 0.72;
+          px(tx, ty, 2, 8, '#ffffff');
+          px(tx - 1, ty + 7, 4, 3, '#ff4d6d');
+          px(tx, ty + 3, 1, 4, '#ff4d6d');
+          // Worried blue sweat drop pulsing on cheek/side
+          const syDrop = -dh * 0.62 + (Math.floor(t * 4) % 3);
+          px(-dw * 0.42, syDrop, 2, 3, '#64bde8');
+          px(-dw * 0.42, syDrop, 1, 1, '#ffffff');
+          // Warm fever blush overlay tint
+          ctx.fillStyle = 'rgba(255, 92, 122, 0.22)';
+          ctx.fillRect(-dw * 0.32, -dh * 0.56, dw * 0.64, dh * 0.16);
+        }
+        ctx.restore();
+        return;
+      }
+    }
+
+    const col = (c) => silhouette ? '#35262e' : c;
+
+    ctx.save();
+    let bob = 0;
+    let rot = 0;
+    let sx = 1, sy = 1;
+    if (action === 'walk') {
+      bob = -Math.abs(Math.sin(t * 10)) * 2.5;
+      rot = Math.sin(t * 10) * 0.08;
+    } else if (action === 'hop' || action === 'happy') {
+      bob = -Math.abs(Math.sin(t * 12)) * 5;
+      sx = 1 + Math.sin(t * 12) * 0.06;
+      sy = 1 - Math.sin(t * 12) * 0.06;
+    } else if (action === 'sleep') {
+      bob = Math.sin(t * 2.2) * 0.5;
+      sx = 1.08; sy = 0.88;
+    } else if (action === 'eat' || action === 'snack' || action === 'drink') {
+      bob = Math.sin(t * 14) * 1.2;
+      rot = 0.1;
+    } else if (action === 'sit') {
+      sx = 1.08; sy = 0.88;
+    } else if (action === 'lie') {
+      sx = 1.24; sy = 0.68;
+      bob = 1;
+    } else if (action === 'bang') {
+      rot = 1.52; // dramatic sideways fake-dead flop!
+      bob = -5;
+    } else if (action === 'confused') {
+      rot = Math.sin(t * 6) * 0.22;
+    } else if (action === 'wash') {
+      rot = Math.sin(t * 16) * 0.12;
+      bob = -Math.abs(Math.sin(t * 14)) * 2;
+    } else {
+      bob = Math.sin(t * 3.5) * 0.8;
+    }
+
+    const shake = (action === 'angry' || action === 'sick') ? Math.round(Math.sin(t * 28)) : 0;
+
+    ctx.translate(Math.round(cx + shake), Math.round(footY + bob));
+    if (flip) ctx.scale(-1, 1);
+    ctx.rotate(rot);
+    ctx.scale(scale * sx, scale * sy);
+
+    // Soft oval ground shadow
+    if (!silhouette) {
+      ctx.fillStyle = 'rgba(60, 42, 50, 0.2)';
+      ctx.fillRect(-9, -2 - bob, 18, 3);
+      ctx.fillRect(-7, -3 - bob, 14, 1);
+    }
+
+    // Dimensions vary by stage (1:아기, 2:성장기, 3:성체)
+    const bw = stage === 1 ? 16 : stage === 2 ? 19 : 21;
+    const bh = stage === 1 ? 14 : stage === 2 ? 17 : 20;
+    const bx = -Math.round(bw / 2);
+    const by = -bh - 2;
+
+    // ── Species Tail (behind body) ──
+    if (stage >= 2) {
+      if (v.species === 'cat') {
+        const tw = Math.round(Math.sin(t * 5) * 1.5);
+        px(bx - 5, by + bh - 8 + tw, 5, 3, col(p.outline));
+        px(bx - 4, by + bh - 7 + tw, 4, 2, col(p.accent));
+      } else if (v.species === 'dog') {
+        const tw = Math.round(Math.sin(t * 10) * 1.5);
+        px(bx - 5, by + bh - 9 + tw, 5, 4, col(p.outline));
+        px(bx - 4, by + bh - 8 + tw, 4, 2, col(p.body));
+      } else if (v.species === 'dino') {
+        px(bx - 7, by + bh - 8, 8, 6, col(p.outline));
+        px(bx - 6, by + bh - 7, 7, 4, col(p.body));
+        px(bx - 5, by + bh - 9, 2, 2, col(p.accent));
+      }
+    }
+
+    // ── Ears / Crest / Spikes ──
+    if (v.species === 'cat') {
+      // Pointy cat ears
+      px(bx + 1, by - 5, 5, 6, col(p.outline));
+      px(bx + bw - 6, by - 5, 5, 6, col(p.outline));
+      px(bx + 2, by - 4, 3, 5, col(p.body));
+      px(bx + bw - 5, by - 4, 3, 5, col(p.accent2 || p.body));
+      if (!silhouette) {
+        px(bx + 3, by - 2, 1, 2, p.ear);
+        px(bx + bw - 4, by - 2, 1, 2, p.ear);
+      }
+    } else if (v.species === 'dog') {
+      // Floppy puppy ears
+      px(bx - 3, by + 2, 5, stage >= 2 ? 10 : 7, col(p.outline));
+      px(bx + bw - 2, by + 2, 5, stage >= 2 ? 10 : 7, col(p.outline));
+      px(bx - 2, by + 3, 3, stage >= 2 ? 8 : 5, col(p.ear));
+      px(bx + bw - 1, by + 3, 3, stage >= 2 ? 8 : 5, col(p.ear));
+    } else if (v.species === 'hamster') {
+      // Round little hamster ears
+      px(bx + 1, by - 3, 5, 4, col(p.outline));
+      px(bx + bw - 6, by - 3, 5, 4, col(p.outline));
+      px(bx + 2, by - 2, 3, 3, col(p.body));
+      px(bx + bw - 5, by - 2, 3, 3, col(p.body));
+      if (!silhouette) {
+        px(bx + 3, by - 1, 1, 1, p.ear);
+        px(bx + bw - 4, by - 1, 1, 1, p.ear);
+      }
+    } else if (v.species === 'chick') {
+      // Tiny feather tuft on head
+      px(-2, by - 4, 4, 4, col(p.outline));
+      px(-1, by - 3, 2, 3, col(p.body));
+      if (stage >= 2) {
+        px(2, by - 5, 3, 4, col(p.outline));
+        px(2, by - 4, 2, 3, col(p.body));
+      }
+    } else if (v.species === 'dino') {
+      // Cute dorsal spikes
+      px(-2, by - 4, 4, 4, col(p.outline));
+      px(-1, by - 3, 2, 3, col(p.accent));
+      if (stage >= 2) {
+        px(bx + 2, by - 2, 3, 3, col(p.outline));
+        px(bx + 3, by - 1, 1, 2, col(p.accent));
+      }
+    }
+
+    // ── Squishy Rounded Stepped-Pixel Body (NO square toast corners!) ──
+    const rFill = col(p.body);
+    const rOut  = col(p.outline);
+    // Outer soft dome/oval silhouette
+    px(bx + 4, by - 1, bw - 8, 1, rOut);
+    px(bx + 2, by, bw - 4, 2, rOut);
+    px(bx + 1, by + 2, bw - 2, bh - 5, rOut);
+    px(bx,     by + 4, bw,     bh - 8, rOut);
+    px(bx + 2, by + bh - 3, bw - 4, 2, rOut);
+    px(bx + 4, by + bh - 1, bw - 8, 1, rOut);
+    // Inner plush oval fill
+    px(bx + 4, by,     bw - 8, bh,     rFill);
+    px(bx + 2, by + 2, bw - 4, bh - 4, rFill);
+    px(bx + 1, by + 4, bw - 2, bh - 8, rFill);
+
+    // Cute soft round belly patch
+    px(bx + 5, by + Math.round(bh * 0.50), bw - 10, Math.round(bh * 0.36), col(p.belly));
+    px(bx + 4, by + Math.round(bh * 0.58), bw - 8,  Math.round(bh * 0.22), col(p.belly));
+
+    // Tiny soft highlight on head top
+    if (!silhouette) {
+      px(bx + 5, by + 1, 3, 1, 'rgba(255,255,255,0.55)');
+      if (v.species === 'cat') {
+        // Unmistakable cute cat whiskers!
+        px(bx - 1, by + Math.round(bh * 0.44), 3, 1, col(p.outline));
+        px(bx - 1, by + Math.round(bh * 0.54), 3, 1, col(p.outline));
+        px(bx + bw - 2, by + Math.round(bh * 0.44), 3, 1, col(p.outline));
+        px(bx + bw - 2, by + Math.round(bh * 0.54), 3, 1, col(p.outline));
+      } else if (v.species === 'dog') {
+        // Cute round puppy muzzle!
+        px(-3, by + Math.round(bh * 0.44), 6, 4, col(p.belly));
+        px(-1, by + Math.round(bh * 0.44), 2, 1, '#3b2429');
+      } else if (v.species === 'hamster') {
+        // Plump puffy cheeks!
+        px(bx - 1, by + Math.round(bh * 0.38), 3, 5, rOut);
+        px(bx,     by + Math.round(bh * 0.42), 2, 3, rFill);
+        px(bx + bw - 2, by + Math.round(bh * 0.38), 3, 5, rOut);
+        px(bx + bw - 2, by + Math.round(bh * 0.42), 2, 3, rFill);
+      }
+    }
+
+    // Variant markings (spots/patches)
+    if (!silhouette) {
+      if (v.id === 'cat_calico') {
+        px(bx + 2, by + 2, 5, 4, p.accent);
+        px(bx + bw - 7, by + 2, 5, 5, p.accent2);
+      } else if (v.id === 'dog_spot') {
+        px(bx + bw - 8, by + 2, 6, 5, p.accent);
+        px(bx + 2, by + bh - 8, 4, 4, p.accent2);
+      } else if (v.species === 'hamster' && stage >= 2) {
+        px(bx + 2, by + 7, 3, 3, '#f7b2be');
+        px(bx + bw - 5, by + 7, 3, 3, '#f7b2be');
+      } else if (v.species === 'cat' && stage >= 2) {
+        px(-1, by + 1, 2, 3, p.accent);
+        px(-4, by + 1, 1, 2, p.accent);
+        px(3, by + 1, 1, 2, p.accent);
+      } else if (v.species === 'chick') {
+        // Little wings
+        px(bx - 2, by + Math.round(bh * 0.48), 3, 5, p.ear);
+        px(bx + bw - 1, by + Math.round(bh * 0.48), 3, 5, p.ear);
+      }
+    }
+
+    // Little stubby feet
+    const step = (action === 'walk') ? Math.round(Math.sin(t * 10)) : 0;
+    px(bx + 3, -2 + step, 4, 3, col(p.outline));
+    px(bx + bw - 7, -2 - step, 4, 3, col(p.outline));
+
+    // ── Face Expressions (charmingly derpy small eyes!) ──
+    if (!silhouette) {
+      const ey = by + Math.round(bh * 0.36);
+      const blink = Math.floor(t * 1.4) % 9 === 0 && action === 'idle';
+      const eyeCol = '#24191e';
+
+      if (action === 'sleep' || blink) {
+        px(-5, ey + 1, 3, 1, eyeCol);
+        px(2, ey + 1, 3, 1, eyeCol);
+      } else if (action === 'bang') {
+        // Dramatic funny X X fake-dead eyes + tiny tongue!
+        px(-5, ey, 1, 1, eyeCol); px(-3, ey, 1, 1, eyeCol); px(-4, ey + 1, 1, 1, eyeCol); px(-5, ey + 2, 1, 1, eyeCol); px(-3, ey + 2, 1, 1, eyeCol);
+        px(2, ey, 1, 1, eyeCol);  px(4, ey, 1, 1, eyeCol);  px(3, ey + 1, 1, 1, eyeCol);  px(2, ey + 2, 1, 1, eyeCol);  px(4, ey + 2, 1, 1, eyeCol);
+        px(0, ey + 4, 2, 2, '#ff6b8b');
+      } else if (action === 'happy' || action === 'snack' || action === 'sit' || action === 'lie') {
+        px(-5, ey, 1, 2, eyeCol); px(-4, ey - 1, 1, 1, eyeCol); px(-3, ey, 1, 2, eyeCol);
+        px(2, ey, 1, 2, eyeCol);  px(3, ey - 1, 1, 1, eyeCol);  px(4, ey, 1, 2, eyeCol);
+      } else if (action === 'sick' || action === 'cry') {
+        px(-5, ey, 3, 1, eyeCol); px(-4, ey + 1, 1, 1, eyeCol);
+        px(2, ey, 3, 1, eyeCol);  px(3, ey + 1, 1, 1, eyeCol);
+        if (action === 'cry') px(-5, ey + 3, 1, 3, '#67b8f5');
+      } else {
+        px(-5, ey, 2, 2, eyeCol);
+        px(3, ey, 2, 2, eyeCol);
+        if (v.rarity !== '일반') px(-4, ey, 1, 1, '#ffffff');
+      }
+
+      // Cute cheeks
+      px(-7, ey + 2, 2, 1, '#f499aa');
+      px(5, ey + 2, 2, 1, '#f499aa');
+
+      // Mouth / Beak
+      if (v.species === 'chick') {
+        px(-2, ey + 2, 4, 2, p.accent);
+        px(-1, ey + 4, 2, 1, '#c96f28');
+      } else if (action === 'eat' || action === 'snack') {
+        px(-1, ey + 3, 3, 2, '#993d54');
+      } else if (action === 'angry' || action === 'sulk') {
+        px(-2, ey + 4, 4, 1, eyeCol);
+      } else {
+        px(-1, ey + 3, 2, 1, eyeCol);
+      }
+
+      // Tiny adult crown / scarf badge for rare/adult personality flair
+      if (stage === 3 && v.rarity !== '일반' && (!opts.outfit || opts.outfit === 'none')) {
+        px(-2, by - 7, 4, 2, v.rarity === '초희귀' ? '#ffe066' : '#ffd1dc');
+      }
+
+      // Equipped pixel outfit!
+      const fit = opts.outfit || 'none';
+      if (fit === 'ribbon') {
+        px(-6, by - 3, 4, 3, '#ff6f9c');
+        px(2, by - 3, 4, 3, '#ff6f9c');
+        px(-2, by - 2, 4, 2, '#ff9ec0');
+      } else if (fit === 'berry') {
+        px(-6, by - 5, 12, 5, '#eb5477');
+        px(-4, by - 7, 8, 2, '#62b86d');
+        px(-3, by - 3, 1, 1, '#fff6cc');
+        px(2, by - 2, 1, 1, '#fff6cc');
+      } else if (fit === 'crown') {
+        px(-5, by - 5, 10, 4, '#ffd447');
+        px(-5, by - 7, 2, 2, '#ffd447');
+        px(-1, by - 8, 2, 3, '#ffd447');
+        px(3, by - 7, 2, 2, '#ffd447');
+        px(-1, by - 4, 2, 2, '#ff5972');
+      } else if (fit === 'scarf') {
+        px(bx + 1, by + Math.round(bh * 0.56), bw - 2, 3, '#6cc2f5');
+        px(bx + bw - 5, by + Math.round(bh * 0.56) + 2, 3, 5, '#52a7db');
+      } else if (fit === 'shades') {
+        px(-7, ey - 1, 6, 4, '#241c29');
+        px(1, ey - 1, 6, 4, '#241c29');
+        px(-1, ey, 2, 1, '#241c29');
+        px(-6, ey, 2, 1, '#7985a8');
+      }
+
+      // Status overlays
+      if (action === 'sleep') {
+        const zOff = Math.floor(t * 2) % 3;
+        ctx.fillStyle = '#d8d2ff';
+        ctx.font = 'bold 7px "Galmuri11", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('Z', 10, by - 6 - zOff * 2);
+      } else if (action === 'angry' || action === 'sulk') {
+        // Crisp pixel grumpy mark (no emoji!)
+        const gx = bx + bw - 3, gy = by - 5 + (Math.floor(t * 6) % 2);
+        px(gx, gy + 1, 2, 1, '#ff3b5c'); px(gx + 3, gy + 1, 2, 1, '#ff3b5c');
+        px(gx + 2, gy, 1, 2, '#ff3b5c'); px(gx + 2, gy + 3, 1, 2, '#ff3b5c');
+      }
+      if (S.sick && !opts.preview) {
+        px(10, by - 2, 3, 4, '#67b8f5');
+      }
+      if (action === 'angry') {
+        px(9, by - 4, 4, 1, '#e84855');
+        px(10, by - 5, 1, 4, '#e84855');
+      }
+    }
+
+    ctx.restore();
+  }
+
+  // ─────────────────────────────────────────────
+  // Overlay Views Inside the 160x144 Pixel LCD
+  // ─────────────────────────────────────────────
+  function drawTopBar() {
+    px(0, 0, 160, 16, '#5c3f4a');
+    px(0, 15, 160, 1, '#3b262e');
+    const title = S.stage === 0 ? '수수께끼 알' : (S.name || '알친구');
+    pxText(title, 5, 4, '#fff4ea', 8, 'left');
+
+    // Alert dot if hungry/dirty/sick
+    const needCare = S.stage > 0 && !S.visitingArchiveId && (S.stats.hunger < 30 || S.stats.clean < 30 || S.sick);
+    if (needCare && Math.floor(performance.now() / 420) % 2 === 0) {
+      px(104, 3, 9, 9, '#ff5972');
+      pxText('!', 108, 3, '#ffffff', 8, 'center');
+    }
+
+    pxText(fmtClock(), 155, 4, '#ffd7e2', 8, 'right');
+  }
+
+  function drawBottomDock() {
+    px(0, DOCK_Y, 160, H - DOCK_Y, '#f5e7da');
+    px(0, DOCK_Y, 160, 1, '#6b525c');
+    const cellW = 160 / 7;
+    for (let i = 0; i < 7; i++) {
+      const active = i === menuIdx;
+      const x = Math.round(i * cellW);
+      if (active) {
+        px(x + 2, DOCK_Y + 2, Math.round(cellW) - 4, 21, '#ffd4e2');
+        px(x + 2, DOCK_Y + 2, Math.round(cellW) - 4, 1, '#d16a8a');
+        px(x + 2, DOCK_Y + 22, Math.round(cellW) - 4, 1, '#d16a8a');
+      }
+      drawDockIcon(MENU_ITEMS[i].key, x + 5, DOCK_Y + 6, active);
+    }
+  }
+
+  function drawSubmenu() {
+    const list = SUBMENUS[subKey] || [];
+    const head = MENU_ITEMS.find(m => m.key === subKey)?.label || '';
+    if (list.length > 6) {
+      const cols = 2;
+      const rows = Math.ceil(list.length / cols);
+      const step = 20;
+      const fh = 20 + rows * step + 8;
+      const fy = Math.max(20, Math.round((DOCK_Y - fh) / 2));
+      drawWindowFrame(8, fy, 144, fh, '#fffaf0', '#593f4a');
+      px(10, fy + 2, 140, 14, '#ffd9e5');
+      pxText(head, 80, fy + 5, '#632940', 7.5, 'center');
+
+      list.forEach((item, i) => {
+        const c = i % cols;
+        const r = Math.floor(i / cols);
+        const bx = c === 0 ? 12 : 82;
+        const bw = 66;
+        const by = fy + 19 + r * step;
+        const sel = i === subIdx;
+        if (sel) {
+          px(bx, by, bw, 17, '#ffe09e');
+          px(bx, by + 16, bw, 1, '#c99330');
+        } else {
+          px(bx, by, bw, 17, item.id === 'shop' ? '#fff0f6' : '#fffdf8');
+        }
+        pxText((sel ? '▶' : '') + item.label, bx + bw / 2, by + 5, item.id === 'shop' ? '#b83260' : (sel ? '#4d271c' : '#593f4a'), 6.5, 'center');
+      });
+      return;
+    }
+
+    const step = list.length > 5 ? 17 : 23;
+    const fh = 20 + list.length * step + 6;
+    const fy = Math.max(18, Math.round((DOCK_Y + 14 - fh) / 2));
+    drawWindowFrame(10, fy, 140, fh, '#fffaf0', '#593f4a');
+    px(12, fy + 2, 136, 14, '#ffd9e5');
+    pxText(head, 80, fy + 5, '#632940', 7.5, 'center');
+
+    list.forEach((item, i) => {
+      const y = fy + 19 + i * step;
+      const sel = i === subIdx;
+      if (sel) px(15, y - 1, 130, step - 2, '#ffe8b8');
+      if (step <= 18) {
+        pxText((sel ? '▶ ' : '  ') + item.label, 18, y + 2, sel ? '#4d271c' : '#593f4a', 7, 'left');
+        pxText(item.desc, 142, y + 3, '#8a6c75', 5.2, 'right');
+      } else {
+        pxText((sel ? '▶ ' : '  ') + item.label, 20, y, sel ? '#4d271c' : '#593f4a', 8, 'left');
+        pxText(item.desc, 28, y + 10, '#8a6c75', 6, 'left');
+      }
+    });
+  }
+
+  function drawBar(label, val, x, y, w, col) {
+    pxText(label, x, y, '#4a313a', 6, 'left');
+    px(x + 24, y + 1, w, 6, '#e2d0c2');
+    px(x + 24, y + 1, Math.round((w * clamp(val)) / 100), 6, col);
+  }
+
+  function drawStatScreen() {
+    drawWindowFrame(6, 20, 148, 98, '#fffaf0', '#593f4a');
+    if (S.stage === 0) {
+      pxText('수수께끼 알', 80, 28, '#593f4a', 9, 'center');
+      pxText(`부화 진행: ${Math.round(S.eggWarm)}%`, 80, 44, '#a34a68', 8, 'center');
+      px(24, 58, 112, 8, '#e6d4c6');
+      px(24, 58, Math.round(1.12 * S.eggWarm), 8, '#f08aa8');
+      pxText('알을 톡톡 쓰다듬어 줘!', 80, 74, '#6e525d', 7, 'center');
+      pxText('A:보관함  C:닫기', 80, 102, '#8a6c75', 6, 'center');
+      return;
+    }
+
+    const v = VARIANT_MAP[S.variantId];
+    pxText(`${S.name}(${S.gender || '여'}) · ${STAGES[S.stage]}`, 12, 25, '#593f4a', 8, 'left');
+    pxText(S.personality, 148, 25, '#b84c70', 7, 'right');
+
+    drawBar('포만감', S.stats.hunger, 12, 38, 36, '#f2955e');
+    drawBar('청결도', S.stats.clean,  84, 38, 36, '#64bde8');
+    drawBar('행복도', S.stats.happy,  12, 50, 36, '#f27999');
+    drawBar('건강',   S.stats.health, 84, 50, 36, '#71c47f');
+    drawBar('친밀도', S.stats.bond,   12, 62, 36, '#b98be8');
+    drawBar('체력',   S.stats.energy, 84, 62, 36, '#e8c456');
+
+    pxText(`${v.name} [${v.rarity}]`, 12, 76, '#6e505c', 7, 'left');
+    if (S.stage < 3) {
+      const nextSt = S.stage + 1;
+      const req = getGrowthReq(S.variantId, nextSt);
+      const ageH = (Date.now() - (S.stageStartedAt || S.hatchedAt || S.bornAt || Date.now())) / 3600000;
+      const expPct = Math.min(100, Math.floor((S.exp / req.exp) * 100));
+      const timePct = Math.min(100, Math.floor((ageH / req.hours) * 100));
+      const pct = Math.min(expPct, timePct);
+      pxText(`성장 ${pct}%`, 148, 76, '#9c5a3c', 7, 'right');
+      px(12, 87, 136, 5, '#e6d4c6');
+      px(12, 87, Math.round(1.36 * pct), 5, '#f08aa8');
+    } else {
+      pxText('성체 완성! 새 알 가능', 148, 76, '#c94c76', 7, 'right');
+    }
+
+    // Bottom buttons inside LCD
+    px(12, 98, 62, 14, '#e6f0ff');
+    pxText(`보관함(${ARCHIVE.length})`, 43, 101, '#3b5880', 7, 'center');
+    px(82, 98, 66, 14, S.stage >= 3 || S.visitingArchiveId ? '#ffd4e2' : '#ece1d8');
+    const bTxt = S.visitingArchiveId ? '돌아가기' : (S.stage >= 3 ? (S.gender === '여' ? '알 낳기' : '새 알 받기') : '닫기');
+    pxText(bTxt, 115, 101, '#632940', 7, 'center');
+  }
+
+  function drawDexScreen(t) {
+    drawWindowFrame(6, 20, 148, 98, '#fffaf0', '#593f4a');
+    const foundCount = Object.keys(DEX).length;
+    const pct = Math.round((foundCount / VARIANTS.length) * 100);
+    px(8, 22, 144, 14, '#ffebc2');
+    pxText(`생명체 도감 ${foundCount}/${VARIANTS.length} (${pct}%)`, 80, 25, '#6e4920', 8, 'center');
+
+    const v = VARIANTS[dexIdx];
+    const rec = DEX[v.id];
+
+    // Preview box
+    px(14, 42, 54, 54, '#f5e8d8');
+    px(16, 44, 50, 50, '#fffdf7');
+    drawCreature(v.id, rec ? (rec.stage || 3) : 3, 41, 88, t, {
+      scale: 1.35,
+      silhouette: !rec,
+      preview: true,
+      action: rec ? 'idle' : 'idle'
+    });
+    if (!rec) pxText('?', 41, 61, '#fffaf0', 14, 'center');
+
+    // Info column
+    pxText(`NO.${String(dexIdx + 1).padStart(2, '0')} · ${v.rarity}`, 76, 43, v.rarity === '일반' ? '#7a606a' : '#d14b78', 7, 'left');
+    if (rec) {
+      pxText(v.name, 76, 55, '#422c34', 8, 'left');
+      pxText(`이름: ${rec.name || '-'}`, 76, 67, '#634852', 7, 'left');
+      pxText(`성격: ${rec.personality || '-'}`, 76, 77, '#634852', 7, 'left');
+      pxText(`발견: ${rec.foundAt || '-'}`, 76, 87, '#826a73', 6, 'left');
+    } else {
+      pxText('???', 76, 56, '#7a606a', 9, 'left');
+      pxText('아직 못 만난', 76, 70, '#8a737c', 7, 'left');
+      pxText('알친구야!', 76, 80, '#8a737c', 7, 'left');
+    }
+
+    // Left / right arrows hint
+    pxText('◀ A', 14, 102, '#91506a', 7, 'left');
+    pxText('C ▶', 146, 102, '#91506a', 7, 'right');
+    pxText(SPECIES_META[v.species].label, 80, 102, '#6e505c', 7, 'center');
+  }
+
+  function drawArchiveScreen(t) {
+    drawWindowFrame(6, 20, 148, 98, '#fffaf0', '#593f4a');
+    px(8, 22, 144, 14, '#dfeeff');
+    pxText(`보관함 (${ARCHIVE.length}마리)`, 80, 25, '#2b4c73', 8, 'center');
+
+    if (ARCHIVE.length === 0) {
+      pxText('성체까지 키우면', 80, 56, '#6e525d', 8, 'center');
+      pxText('여기에 소중히 보관돼!', 80, 70, '#6e525d', 8, 'center');
+      pxText('C: 닫기', 80, 102, '#8a6c75', 7, 'center');
+      return;
+    }
+
+    const a = ARCHIVE[archIdx];
+    const v = VARIANT_MAP[a.variantId];
+    px(14, 42, 54, 52, '#edf4fc');
+    drawCreature(a.variantId, a.stage || 3, 41, 88, t, { scale: 1.3, preview: true });
+    pxText(`${archIdx + 1}/${ARCHIVE.length}`, 76, 43, '#4c6d94', 7, 'left');
+    pxText(a.name, 76, 55, '#3b2830', 8, 'left');
+    pxText(v ? v.name : '', 76, 67, '#634852', 7, 'left');
+    pxText(`성격: ${a.personality}`, 76, 77, '#634852', 7, 'left');
+    pxText(`보관: ${a.archivedAt}`, 76, 87, '#826a73', 6, 'left');
+
+    px(12, 99, 62, 13, '#efe6dc');
+    pxText('A: 다음', 43, 101, '#5e4950', 7, 'center');
+    px(82, 99, 66, 13, '#ffd4e2');
+    pxText('B: 만나기', 115, 101, '#632940', 7, 'center');
+  }
+
+  function drawWalkScene(t) {
+    // Cozy park walk synced with REAL time of day & season!
+    const sc = walkState.scroll;
+    const nowD = new Date();
+    const period = getTimePeriod(nowD); // morning | day | evening | night
+    const season = getSeason(nowD);     // spring | summer | autumn | winter
+    const skyCol = period === 'morning' ? '#ffd9c7' : period === 'evening' ? '#ffb38a' : period === 'night' ? '#1c2547' : '#bfe3ff';
+    const grassCol = season === 'winter' ? '#e8f1f8' : season === 'autumn' ? '#d4b878' : period === 'night' ? '#365448' : '#a5de99';
+    const leafCol = season === 'spring' ? '#ffacc7' : season === 'autumn' ? '#e87d43' : season === 'winter' ? '#f4f9ff' : period === 'night' ? '#3c7a57' : '#62b86d';
+    const leafTop = season === 'spring' ? '#ffd1e1' : season === 'autumn' ? '#f7b24d' : season === 'winter' ? '#ffffff' : period === 'night' ? '#4d966c' : '#7cd182';
+    const pathCol = season === 'winter' ? '#dce3eb' : period === 'night' ? '#7a6856' : '#f0d8b2';
+    const pathRim = season === 'winter' ? '#b8c4d1' : period === 'night' ? '#57483b' : '#cfad7c';
+
+    px(0, 16, 160, 86, skyCol);
+    if (period === 'night') {
+      px(130, 26, 12, 12, '#fff5b8');
+      px(134, 24, 10, 10, skyCol);
+      for (let i = 0; i < 8; i++) {
+        const sx = (i * 23 + 11) % 154;
+        const sy = 22 + (i * 17) % 52;
+        px(sx, sy, 2, 2, (Math.floor(t * 3 + i) % 2 === 0) ? '#fff9d6' : '#ffd873');
+      }
+    } else {
+      for (let i = 0; i < 3; i++) {
+        const cx = (180 - ((sc * 0.35 + i * 62) % 210));
+        const cy = 28 + (i % 2) * 14;
+        const cl = period === 'evening' ? '#ffe0d1' : '#ffffff';
+        px(cx, cy, 24, 6, cl);
+        px(cx + 4, cy - 4, 14, 5, cl);
+      }
+    }
+    px(0, 96, 160, 26, grassCol);
+    for (let i = 0; i < 4; i++) {
+      const tx = (176 - ((sc * 0.8 + i * 48) % 200));
+      px(tx + 4, 82, 4, 22, '#7d573d');
+      px(tx - 2, 70, 16, 14, leafCol);
+      px(tx + 1, 64, 10, 7, leafTop);
+    }
+    px(0, 122, 160, DOCK_Y - 122, pathCol);
+    px(0, 122, 160, 2, pathRim);
+    for (let i = 0; i < 6; i++) {
+      const fx = (168 - ((sc * 1.4 + i * 32) % 184));
+      if (season !== 'winter') {
+        px(fx, 116, 2, 5, '#59a65d');
+        px(fx - 1, 113, 4, 3, season === 'autumn' ? '#e67700' : i % 2 === 0 ? '#ff99b8' : '#ffe066');
+      }
+      px((fx + 14) % 160, 142 + (i % 2) * 8, 4, 2, pathRim);
+    }
+    if (season === 'spring' || season === 'winter' || season === 'autumn') {
+      const fcol = season === 'spring' ? '#ffc2d6' : season === 'winter' ? '#ffffff' : '#ff922b';
+      for (let i = 0; i < 6; i++) {
+        const pxF = (160 - ((t * 16 + i * 31) % 164));
+        const pyF = 24 + ((t * 18 + i * 29) % 108);
+        px(pxF, pyF, 2, 2, fcol);
+      }
+    }
+
+    const seasonLabel = season === 'spring' ? '봄' : season === 'summer' ? '여름' : season === 'autumn' ? '가을' : '겨울';
+    const timeLabel = period === 'morning' ? '아침' : period === 'evening' ? '노을' : period === 'night' ? '밤' : '낮';
+    const title = walkState.friendCode ? `#${walkState.friendCode}와 ${seasonLabel} ${timeLabel} 산책` : `${seasonLabel} ${timeLabel} 공원 산책 중`;
+    drawWindowFrame(12, 20, 136, 16, '#fffdf7', '#593f4a');
+    pxText(title, 80, 25, '#4d2f3a', 7, 'center');
+
+    const bob = Math.abs(Math.sin(t * 9)) * 4;
+    if (walkState.friendVariantId) {
+      drawCreature(walkState.friendVariantId, 3, 52, 140 - bob, t, { scale: 1.05, action: 'walk', preview: true });
+      drawCreature(S.variantId || 'cat_cheese', S.stage || 1, 104, 140 - Math.abs(Math.sin(t * 9 + 1.4)) * 4, t, { scale: 1.15, action: 'walk', preview: true, outfit: S.outfit });
+    } else {
+      drawCreature(S.variantId || 'cat_cheese', S.stage || 1, 80, 142 - bob, t, { scale: 1.25, action: 'walk', preview: true, outfit: S.outfit });
+    }
+    pxText(`${Math.max(1, Math.ceil(walkState.timeLeft))}초`, 154, 152, period === 'night' ? '#fff5c0' : '#6e4920', 7, 'right');
+  }
+
+  function drawMiniGame(t) {
+    // Cozy pastel sky playfield
+    px(0, 16, 160, DOCK_Y - 16, '#e3f1ff');
+    px(0, 144, 160, DOCK_Y - 144, '#9fd492');
+    px(0, 144, 160, 2, '#78b06c');
+
+    pxText(`점수 ${gameState.score}`, 6, 22, '#365475', 8, 'left');
+    pxText(`${Math.ceil(gameState.timeLeft)}초`, 154, 22, '#c94c76', 8, 'right');
+
+    // Items (stars & rocks)
+    for (const it of gameState.items) {
+      if (it.kind === 'star') {
+        px(it.x - 3, it.y - 1, 7, 3, '#ffda47');
+        px(it.x - 1, it.y - 3, 3, 7, '#ffda47');
+        px(it.x - 1, it.y - 1, 3, 3, '#fff7bd');
+      } else {
+        px(it.x - 3, it.y - 2, 7, 6, '#6e6570');
+        px(it.x - 2, it.y - 3, 5, 2, '#8b818c');
+      }
+    }
+
+    drawCreature(S.variantId || 'cat_cheese', S.stage || 1, gameState.playerX, 154, t, {
+      scale: 0.95,
+      action: 'walk',
+      preview: true
+    });
+
+    if (!gameState.active) {
+      drawWindowFrame(26, 62, 108, 44, '#fffaf0', '#593f4a');
+      pxText('놀이 완료!', 80, 71, '#c94c76', 9, 'center');
+      pxText(`별 ${gameState.score}개 캐치!`, 80, 86, '#4c343d', 8, 'center');
+    }
+  }
+
+  function drawParticles() {
+    for (const pt of particles) {
+      const x = Math.round(pt.x);
+      const y = Math.round(pt.y);
+      if (pt.kind === 'heart') {
+        px(x - 2, y, 2, 2, '#f05c84');
+        px(x + 1, y, 2, 2, '#f05c84');
+        px(x - 1, y + 1, 3, 2, '#f05c84');
+        px(x, y + 3, 1, 1, '#f05c84');
+      } else if (pt.kind === 'sparkle') {
+        px(x, y - 2, 1, 5, '#ffd94f');
+        px(x - 2, y, 5, 1, '#ffd94f');
+      } else if (pt.kind === 'bubble') {
+        px(x - 1, y - 1, 4, 4, '#a8e6ff');
+        px(x, y, 2, 2, '#ffffff');
+      } else if (pt.kind === 'drop') {
+        px(x, y, 2, 3, '#63b6f0');
+      } else if (pt.kind === 'crumb') {
+        px(x, y, 2, 2, '#d98a4a');
+      } else if (pt.kind === 'plus') {
+        px(x, y - 2, 1, 5, '#61c475');
+        px(x - 2, y, 5, 1, '#61c475');
+      } else if (pt.kind === 'shell') {
+        px(x - 1, y, 3, 2, '#fff5dc');
+        px(x, y + 1, 2, 1, '#d9b58f');
+      }
+    }
+  }
+
+  // ─────────────────────────────────────────────
+  // Main Loop
+  // ─────────────────────────────────────────────
+  let lastFrame = performance.now();
+
+  function tick(now) {
+    const dt = Math.min(0.05, (now - lastFrame) / 1000);
+    lastFrame = now;
+    const t = now / 1000;
+
+    // Timers
+    if (speechTimer > 0) speechTimer -= dt;
+    if (callRipple && callRipple.timer > 0) {
+      callRipple.timer -= dt;
+      if (callRipple.timer <= 0) callRipple = null;
+    }
+    if (bannerTimer > 0) bannerTimer -= dt;
+    if (flashTimer > 0) flashTimer -= dt;
+    if (propTimer > 0) {
+      propTimer -= dt;
+      if (propTimer <= 0) propType = '';
+    }
+    if (celebTimer > 0) {
+      celebTimer -= dt;
+      for (const cf of celebConfetti) {
+        cf.x += cf.vx * dt;
+        cf.y += cf.vy * dt;
+        if (cf.y > DOCK_Y - 4) cf.y = -4;
+      }
+    }
+
+    // Update particles
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const pt = particles[i];
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.vy += 26 * dt;
+      pt.life -= dt;
+      if (pt.life <= 0) particles.splice(i, 1);
+    }
+
+    // Hatch transition
+    if (mode === 'hatch') {
+      hatchTimer -= dt;
+      if (hatchTimer <= 0) {
+        mode = 'naming';
+        openNamingModal();
+      }
+    }
+
+    // Walk mode update
+    if (mode === 'walk' && walkState.active) {
+      walkState.scroll += 38 * dt;
+      walkState.timeLeft -= dt;
+      if (walkState.timeLeft <= 0) finishWalk();
+    }
+
+    // Mini-game update
+    if (mode === 'game') {
+      if (gameState.active) {
+        gameState.timeLeft -= dt;
+        gameState.spawnT -= dt;
+        if (gameState.spawnT <= 0) {
+          gameState.spawnT = 0.55 + Math.random() * 0.45;
+          gameState.items.push({
+            x: 16 + Math.random() * 128,
+            y: 22,
+            sp: 42 + Math.random() * 28,
+            kind: Math.random() < 0.78 ? 'star' : 'rock'
+          });
+        }
+        for (let i = gameState.items.length - 1; i >= 0; i--) {
+          const it = gameState.items[i];
+          it.y += it.sp * dt;
+          if (Math.abs(it.x - gameState.playerX) < 13 && it.y >= 134 && it.y <= 152) {
+            if (it.kind === 'star') {
+              gameState.score += 1;
+              SFX.star();
+              spawnParticle('sparkle', it.x, it.y, 2);
+            } else {
+              gameState.score = Math.max(0, gameState.score - 1);
+              SFX.bonk();
+            }
+            gameState.items.splice(i, 1);
+            continue;
+          }
+          if (it.y > DOCK_Y - 2) gameState.items.splice(i, 1);
+        }
+        if (gameState.timeLeft <= 0) finishMiniGame();
+      } else {
+        gameState.resultTimer -= dt;
+        if (gameState.resultTimer <= 0) {
+          mode = 'room';
+          updateMetaBar();
+          say('신나게 놀았다!', 2.0);
+        }
+      }
+    }
+
+    // Autonomous pet life in room
+    if (mode === 'room' && S.stage > 0) {
+      if (petActionTimer > 0 && petAction !== 'sleep') {
+        petActionTimer -= dt;
+        if (petActionTimer <= 0) {
+          petAction = S.sleeping ? 'sleep' : (S.sick ? 'sick' : 'idle');
+          petYOverride = null;
+          petPlayingItemId = null;
+        }
+      }
+      if (!S.sleeping && (petAction === 'idle' || petAction === 'walk')) {
+        petMoveCooldown -= dt;
+        if (Math.abs(petX - petTargetX) > 1.5) {
+          petAction = 'walk';
+          const dir = petTargetX > petX ? 1 : -1;
+          petDir = dir;
+          petX += dir * 20 * dt;
+        } else {
+          if (petAction === 'walk') {
+            petAction = 'idle';
+            if (callRipple && callRipple.timer > 0) {
+              callRipple = null;
+              say('왔어!', 1.2);
+              setPetAction('hop', 0.6);
+            }
+          }
+          if (petMoveCooldown <= 0) {
+            const placed = (S.placedRoomItems || []).map(id => ROOM_ITEMS.find(r => r.id === id)).filter(Boolean);
+            if (placed.length > 0 && Math.random() < 0.65) {
+              const pick = placed[Math.floor(Math.random() * placed.length)];
+              const pos = getRoomItemPos(pick);
+              petTargetX = Math.max(20, Math.min(140, pos.x));
+              petMoveCooldown = 4.6 + Math.random() * 2.2;
+              setTimeout(() => {
+                if (!S.sleeping && mode === 'room') {
+                  const pNow = getRoomItemPos(pick);
+                  if (Math.abs(petX - pNow.x) < 20) {
+                    petPlayingItemId = pick.id;
+                    say(pick.playMsg, 2.4);
+                    S.stats.happy = clamp(S.stats.happy + 2);
+                    S.stats.bond  = clamp(S.stats.bond + 1);
+                    if (pick.id === 'cattower') {
+                      // Actually hop UP onto the top platform of the cat tower!
+                      petYOverride = pNow.y - 34;
+                      setPetAction('sit', 2.8);
+                      spawnParticle('sparkle', pNow.x, pNow.y - 44, 4);
+                    } else if (pick.id === 'cushion') {
+                      // Actually lie down comfortably on the cushion!
+                      petYOverride = pNow.y - 3;
+                      setPetAction('lie', 2.8);
+                      spawnParticle('heart', pNow.x, pNow.y - 16, 2);
+                    } else if (pick.id === 'ball') {
+                      // Actually play with the bouncing ball!
+                      petYOverride = null;
+                      setPetAction('hop', 2.4);
+                      triggerActionProp('ball', 2.4);
+                    } else {
+                      petYOverride = null;
+                      setPetAction('happy', 1.8);
+                      spawnParticle('sparkle', pNow.x, pNow.y - 20, 3);
+                    }
+                  }
+                }
+              }, 1600);
+            } else {
+              petTargetX = 32 + Math.random() * 82;
+              petMoveCooldown = 1.8 + Math.random() * 2.6;
+            }
+          }
+        }
+      }
+    }
+
+    // ── RENDER ──
+    ctx.setTransform(RES, 0, 0, RES, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    drawRoom(t);
+
+    if (mode === 'game') {
+      drawMiniGame(t);
+    } else if (mode === 'walk') {
+      drawWalkScene(t);
+    } else if (mode === 'dex') {
+      drawDexScreen(t);
+    } else if (mode === 'stat') {
+      drawStatScreen();
+    } else if (mode === 'archive') {
+      drawArchiveScreen(t);
+    } else {
+      // Draw placed room furniture/toys FIRST so the pet is ALWAYS in front (and climbs on top!)
+      const placed = S.placedRoomItems || [];
+      if (placed.includes('plant')) {
+        const p = getRoomItemPos(ROOM_ITEMS.find(r => r.id === 'plant'));
+        px(p.x - 5, p.y - 9, 10, 9, '#c97b5d'); px(p.x - 6, p.y - 11, 12, 3, '#d98f70');
+        px(p.x - 2, p.y - 21, 4, 10, '#58b368'); px(p.x - 7, p.y - 18, 6, 4, '#6fc77f'); px(p.x + 1, p.y - 19, 6, 4, '#6fc77f');
+      }
+      if (placed.includes('cattower')) {
+        const p = getRoomItemPos(ROOM_ITEMS.find(r => r.id === 'cattower'));
+        px(p.x - 13, p.y - 7, 26, 5, '#d4b48c'); px(p.x - 9, p.y - 31, 5, 25, '#b89468');
+        px(p.x + 4, p.y - 23, 4, 17, '#b89468'); px(p.x - 13, p.y - 34, 26, 4, '#e6c8a0');
+        px(p.x - 10, p.y - 45, 14, 11, '#f0d6b4'); px(p.x - 7, p.y - 41, 8, 7, '#75563b');
+      }
+      if (placed.includes('cushion')) {
+        const p = getRoomItemPos(ROOM_ITEMS.find(r => r.id === 'cushion'));
+        px(p.x - 12, p.y - 7, 24, 7, '#f7a6c2'); px(p.x - 10, p.y - 9, 20, 4, '#ffd4e3');
+      }
+      if (placed.includes('teddy')) {
+        const p = getRoomItemPos(ROOM_ITEMS.find(r => r.id === 'teddy'));
+        px(p.x - 5, p.y - 14, 10, 11, '#b57b4a'); px(p.x - 6, p.y - 21, 12, 8, '#c98e5b');
+        px(p.x - 7, p.y - 23, 4, 4, '#b57b4a'); px(p.x + 3, p.y - 23, 4, 4, '#b57b4a');
+        px(p.x - 2, p.y - 17, 4, 3, '#ffe8d1'); px(p.x - 4, p.y - 18, 1, 1, '#3b2416'); px(p.x + 3, p.y - 18, 1, 1, '#3b2416');
+      }
+      if (placed.includes('ball')) {
+        const p = getRoomItemPos(ROOM_ITEMS.find(r => r.id === 'ball'));
+        const bxRoll = p.x + Math.round(Math.sin(t * 2.5) * 3);
+        px(bxRoll - 4, p.y - 8, 8, 8, '#ff7597'); px(bxRoll - 2, p.y - 6, 3, 2, '#ffd6e2');
+      }
+
+      // Egg or Creature inside room (always drawn ABOVE furniture!)
+      if (S.stage === 0) {
+        drawEgg(80, 134, S.eggWarm, t);
+        // Front woven straw rim so the egg sits cozily inside the nest!
+        px(54, 130, 52, 5, '#cfa04c');
+        px(58, 132, 44, 4, '#e3be6f');
+        px(60, 134, 10, 2, '#f2d38d');
+        px(82, 133, 12, 2, '#f2d38d');
+        px(72, 135, 9, 2, '#9e6d2c');
+        px(92, 135, 9, 2, '#9e6d2c');
+      } else {
+        const effAct = S.sleeping ? 'sleep' : (S.sick && petAction === 'idle' ? 'sick' : petAction);
+        drawCreature(S.variantId, S.stage, petX, petYOverride !== null ? petYOverride : 144, t, {
+          scale: 1.75,
+          action: effAct,
+          flip: petDir < 0,
+          outfit: S.outfit
+        });
+        // Muddy/dusty spots + wavy stink lines + buzzing flies when clean drops!
+        if (!S.sleeping && S.stats.clean < 65) {
+          px(petX - 10, 140, 2, 2, '#8c6a4a');
+          px(petX + 8,  141, 2, 2, '#7d5c3e');
+          // Rising wavy greenish stink lines (냄새 아지랑이)
+          if (S.stats.clean < 60) {
+            const stOffsets = S.stats.clean < 45 ? [-12, 0, 12] : [-8, 8];
+            stOffsets.forEach((ox, idx) => {
+              const rise = (t * 14 + idx * 9) % 14;
+              const wx = petX + ox + Math.round(Math.sin(t * 6 + idx * 2) * 2);
+              const wy = 112 - rise;
+              const col = S.stats.clean < 40 ? '#85a644' : '#a8bd73';
+              px(wx, wy, 1.5, 3, col);
+              px(wx + 1, wy - 3, 1.5, 3, col);
+              px(wx, wy - 6, 1.5, 3, col);
+            });
+          }
+          // Buzzing tiny flies orbiting when really dirty!
+          if (S.stats.clean < 45) {
+            px(petX - 5, 134, 2, 1, '#9e7a58');
+            px(petX + 11, 136, 2, 2, '#8c6a4a');
+            px(petX - 12, 128, 2, 2, '#a38970');
+            for (let f = 0; f < (S.stats.clean < 25 ? 3 : 2); f++) {
+              const ang = t * (4.8 + f * 1.1) + f * 2.2;
+              const fx = petX + Math.cos(ang) * (17 + f * 3);
+              const fy = 122 + Math.sin(ang * 1.7) * 9;
+              const wing = (Math.floor(t * 24 + f) % 2 === 0) ? -1.5 : 1.5;
+              px(fx - 1, fy + wing * 0.5, 1.5, 1, '#ffffff');
+              px(fx + 1, fy + wing * 0.5, 1.5, 1, '#ffffff');
+              px(fx, fy, 1.8, 1.8, '#2b2420');
+            }
+          }
+        }
+      }
+
+      // Tap ripple + "이리와!" call bubble
+      if (callRipple && callRipple.timer > 0) {
+        const r = Math.max(2, Math.round(Math.sin(t * 14) * 2 + 5));
+        px(callRipple.x - r, callRipple.y, r * 2, 1, '#ff5d8f');
+        px(callRipple.x, callRipple.y - 2, 1, 5, '#ff5d8f');
+        drawWindowFrame(Math.max(6, Math.min(108, callRipple.x - 24)), Math.max(26, callRipple.y - 24), 48, 16, '#fff0f6', '#b84c70');
+        pxText('이리와!', Math.max(30, Math.min(132, callRipple.x)), Math.max(31, callRipple.y - 19), '#b84c70', 7, 'center');
+      }
+
+      // Speech bubble
+      if (speechTimer > 0 && speechText && mode === 'room') {
+        const bw = Math.min(122, speechText.length * 9 + 16);
+        const bx = Math.max(8, Math.min(152 - bw, (S.stage === 0 ? 80 : petX) - bw / 2));
+        drawWindowFrame(bx, 74, bw, 17, '#fffdf7', '#593f4a');
+        pxText(speechText, bx + bw / 2, 79, '#4d2f3a', 7, 'center');
+      }
+
+      if (mode === 'submenu') drawSubmenu();
+    }
+
+    drawParticles();
+
+    // Animated pixel props for feeding / snack / water / bath / sweep / heal / pet!
+    if (propTimer > 0 && propType && mode === 'room') {
+      const px0 = Math.round(petX);
+      const bob = Math.round(Math.sin(t * 12) * 2);
+      if (propType === 'bottle') {
+        // Baby stage milk bottle (젖병) tilting gently as milk level drops!
+        const bx = px0 + (petDir < 0 ? -18 : 6);
+        const by = 114 + bob;
+        const left = propTimer / 2.4;
+        const mh = Math.max(1, Math.round(9 * left));
+        // Bottle body outline & glass
+        px(bx + 1, by + 3, 10, 14, '#7a9ab8');
+        px(bx + 2, by + 4, 8, 12, '#e8f5ff');
+        // Decreasing warm white milk
+        px(bx + 2, by + 16 - mh, 8, mh, '#fffdf5');
+        // Cute pink collar & nipple cap at top
+        px(bx + 1, by + 1, 10, 3, '#ff8fab');
+        px(bx + 4, by - 3, 4, 4, '#ffd9a0');
+        px(bx + 5, by - 4, 2, 1, '#fff0d4');
+        // Measurement tick marks
+        px(bx + 7, by + 7, 2, 1, '#a0b8cc');
+        px(bx + 7, by + 10, 2, 1, '#a0b8cc');
+        px(bx + 7, by + 13, 2, 1, '#a0b8cc');
+        pxText('쪽쪽~', px0, 96, '#ff6b9d', 6.5, 'center');
+      } else if (propType === 'meal') {
+        const bx = px0 + (petDir < 0 ? -28 : 16);
+        const by = 132;
+        const left = propTimer / 2.4;
+        px(bx, by + 6, 14, 5, '#d96c87');
+        px(bx + 2, by + 11, 10, 2, '#9c435a');
+        px(bx + 1, by + 6, 12, 1, '#fff0f4');
+        if (left > 0.22) {
+          const rh = left > 0.6 ? 5 : 3;
+          px(bx + 2, by + 6 - rh, 10, rh, '#fffdf5');
+          px(bx + 4, by + 4 - rh, 6, 2, '#ffffff');
+          const st = Math.floor(t * 6) % 3;
+          px(bx + 4, by - 2 - st, 1, 3, 'rgba(255,255,255,0.85)');
+          px(bx + 9, by - 4 - st, 1, 3, 'rgba(255,255,255,0.85)');
+        }
+      } else if (propType === 'snack') {
+        const bx = px0 + (petDir < 0 ? -26 : 16);
+        const by = 128 + bob;
+        px(bx + 2, by + 6, 10, 6, '#e0a96d');
+        px(bx + 1, by + 3, 12, 4, '#ff8fab');
+        px(bx + 3, by + 1, 8, 2, '#ffb3c6');
+        px(bx + 6, by - 2, 3, 3, '#e63956');
+        px(bx + 7, by - 1, 1, 1, '#fff');
+      } else if (propType === 'water') {
+        const bx = px0 + (petDir < 0 ? -24 : 16);
+        const by = 126 + bob;
+        px(bx + 1, by + 2, 9, 10, '#bfe8ff');
+        px(bx + 2, by + 5, 7, 6, '#5bb8ed');
+        px(bx + 1, by + 2, 9, 1, '#5b92b5');
+        px(bx + 1, by + 11, 9, 1, '#5b92b5');
+        const dr = Math.floor(t * 10) % 4;
+        px(bx - 2, by + dr * 2, 2, 2, '#5bb8ed');
+        px(bx + 11, by + 3 - dr, 2, 2, '#8cd3fa');
+      } else if (propType === 'bath') {
+        // Cozy bubble bathtub wrapping cleanly around pet's lower body!
+        const b1 = Math.sin(t * 7) * 2.5;
+        const b2 = Math.cos(t * 8) * 2.5;
+        px(px0 - 24, 145, 5, 4, '#c4a678');
+        px(px0 + 19, 145, 5, 4, '#c4a678');
+        px(px0 - 26, 127, 52, 19, '#7da7c9');
+        px(px0 - 24, 129, 48, 15, '#eaf6ff');
+        px(px0 - 27, 125, 54, 4, '#ffffff');
+        px(px0 - 27, 125, 54, 1, '#a9cceb');
+        px(px0 - 24, 124, 48, 4, '#ffffff');
+        [[-22, 122 + b1 * 0.4, 8], [-12, 121 - b2 * 0.4, 9], [-2, 123 + b1 * 0.3, 8], [9, 121 + b2 * 0.4, 9], [18, 123, 7], [-18, 108 - b2, 6], [16, 104 + b1, 7]].forEach(([dx, y, s]) => {
+          px(px0 + dx, y, s, s, '#d8f1ff');
+          px(px0 + dx + 1, y + 1, s - 2, s - 2, '#ffffff');
+        });
+        px(px0 + 15, 118, 9, 6, '#ffd43b');
+        px(px0 + 18, 114, 5, 5, '#ffd43b');
+        px(px0 + 23, 116, 2, 2, '#ff922b');
+        px(px0 + 20, 115, 1, 1, '#3b2416');
+        pxText('뽀득뽀득~', px0, 96, '#4a8ec2', 6.5, 'center');
+      } else if (propType === 'sweep') {
+        const sw = Math.round(Math.sin(t * 18) * 10);
+        const bx = px0 + 18 + sw;
+        px(bx + 3, 114, 2, 16, '#8c5d32');
+        px(bx, 129, 9, 4, '#d9b25f');
+        px(bx - 1, 133, 11, 3, '#f2d38d');
+        px(bx - 6 - Math.abs(sw) * 0.2, 134, 3, 2, '#ffffff');
+      } else if (propType === 'heal') {
+        const bx = px0 + 14;
+        const by = 104 + bob;
+        px(bx + 2, by, 6, 3, '#a8b5c2');
+        px(bx, by + 3, 10, 11, '#fffaf0');
+        px(bx + 1, by + 4, 8, 9, '#ffccd9');
+        px(bx + 4, by + 6, 2, 5, '#e63956');
+        px(bx + 2, by + 8, 6, 1, '#e63956');
+      } else if (propType === 'pet') {
+        const hx = px0 - 6;
+        const hy = 94 + Math.round(Math.abs(Math.sin(t * 14)) * 5);
+        px(hx, hy, 12, 6, '#ffe0c7');
+        px(hx + 2, hy - 2, 8, 3, '#ffd2b0');
+        px(hx + 1, hy + 5, 10, 2, '#d9a482');
+      } else if (propType === 'ball') {
+        // Real bouncing beach/rubber ball flying back and forth!
+        const phase = (2.8 - propTimer) * 3.8;
+        const bx = Math.round(px0 + Math.sin(phase) * 32);
+        const by = Math.round(134 - Math.abs(Math.sin(phase * 1.6)) * 34);
+        // Shadow on floor
+        px(bx - 5, 141, 10, 2, 'rgba(60,42,50,0.22)');
+        // Round pixel ball
+        px(bx - 5, by - 5, 10, 10, '#ff4d88');
+        px(bx - 6, by - 3, 12, 6, '#ff4d88');
+        px(bx - 3, by - 6, 6, 12, '#ff4d88');
+        px(bx - 2, by - 5, 4, 10, '#ffffff');
+        px(bx - 4, by - 4, 2, 2, '#ffe3ec');
+      } else if (propType === 'hide') {
+        // Big cardboard box hiding the pet, then popping up for "까꿍!"
+        const elapsed = 2.9 - propTimer;
+        const lift = elapsed < 1.65 ? 0 : Math.min(36, Math.round((elapsed - 1.65) * 44));
+        const bx = Math.round(px0 - 18);
+        const by = 108 - lift;
+        px(bx, by, 36, 36, '#d9b382');
+        px(bx + 2, by + 2, 32, 32, '#e6c597');
+        px(bx, by, 36, 4, '#c49660');
+        px(bx + 16, by + 4, 4, 30, '#cfa672');
+        if (elapsed < 1.65) {
+          // Cute peeking eyes wiggling inside the box!
+          const shift = Math.round(Math.sin(t * 9) * 2);
+          px(bx + 8, by + 16, 20, 6, '#3b2416');
+          px(bx + 12 + shift, by + 18, 3, 3, '#fff9eb');
+          px(bx + 21 + shift, by + 18, 3, 3, '#fff9eb');
+          px(bx + 13 + shift, by + 19, 1, 1, '#1a110b');
+          px(bx + 22 + shift, by + 19, 1, 1, '#1a110b');
+        } else {
+          pxText('까꿍!', px0, by - 8, '#ff4d88', 8, 'center');
+        }
+      } else if (propType === 'tickle') {
+        // Two fluffy pink feathers tickling from both sides!
+        const wig = Math.round(Math.sin(t * 24) * 4);
+        // Left feather
+        px(px0 - 22 + wig, 114, 10, 4, '#ffb3c6');
+        px(px0 - 24 + wig, 116, 8, 3, '#ff8fab');
+        px(px0 - 12 + wig, 116, 5, 2, '#fff0f6');
+        // Right feather
+        px(px0 + 12 - wig, 114, 10, 4, '#ffb3c6');
+        px(px0 + 16 - wig, 116, 8, 3, '#ff8fab');
+        px(px0 + 7 - wig, 116, 5, 2, '#fff0f6');
+        pxText('간질간질~', px0, 92, '#ff4d88', 7, 'center');
+      }
+    }
+
+  // Top-left gold coin only (right-side mini gauge HUD removed per user request!)
+  function drawMiniHud() {
+    if (mode !== 'room') return;
+    px(6, 19, 7, 7, '#a86b10');
+    px(7, 20, 5, 5, '#ffd94d');
+    px(8, 21, 1, 3, '#fff6b8');
+    const isDarkBg = !S.lightsOn || S.roomTheme === 'star' || getTimePeriod(new Date()) === 'night';
+    pxText(`${S.coins}`, 16, 19, isDarkBg ? '#fff5c0' : '#543518', 7, 'left');
+    if (S.stage === 0) {
+      drawWindowFrame(108, 18, 49, 16, 'rgba(255, 250, 240, 0.92)', '#6b4956');
+      pxText(`부화 ${Math.floor(S.eggWarm)}%`, 132, 23, '#7a3e54', 5.5, 'center');
+    }
+    return;
+
+    const rows = [
+      { kind: 'rice',   val: S.stats.hunger, col: '#ff8fab' },
+      { kind: 'heart',  val: S.stats.happy,  col: '#ff5d8f' },
+      { kind: 'clean',  val: S.stats.clean,  col: '#74c0e8' },
+      { kind: 'energy', val: S.stats.energy, col: '#f5c242' }
+    ];
+    rows.forEach((r, i) => {
+      const ry = y + 4 + i * 9;
+      const ix = x + 3, iy = ry;
+      // Crisp 6x6 pixel mini icons (no emoji!)
+      if (r.kind === 'rice') {
+        px(ix + 1, iy + 1, 4, 2, '#fffdf5');
+        px(ix, iy + 3, 6, 2, '#d96c87');
+        px(ix + 1, iy + 5, 4, 1, '#9c435a');
+      } else if (r.kind === 'heart') {
+        px(ix, iy + 1, 2, 2, '#ff4d7d');
+        px(ix + 3, iy + 1, 2, 2, '#ff4d7d');
+        px(ix, iy + 2, 5, 2, '#ff4d7d');
+        px(ix + 1, iy + 4, 3, 1, '#ff4d7d');
+        px(ix + 2, iy + 5, 1, 1, '#ff4d7d');
+      } else if (r.kind === 'clean') {
+        // Tiny pixel poop / sparkle indicator
+        if (S.poops > 0 || S.stats.clean < 50) {
+          px(ix + 2, iy + 1, 2, 1, '#7a5238');
+          px(ix + 1, iy + 2, 4, 2, '#7a5238');
+          px(ix, iy + 4, 6, 2, '#593b28');
+        } else {
+          px(ix + 2, iy, 1, 5, '#59b2e0');
+          px(ix, iy + 2, 5, 1, '#59b2e0');
+          px(ix + 2, iy + 2, 1, 1, '#fff');
+        }
+      } else {
+        px(ix + 2, iy, 2, 3, '#f5c242');
+        px(ix + 1, iy + 2, 4, 1, '#f5c242');
+        px(ix + 2, iy + 3, 2, 3, '#e09a1d');
+      }
+      // Mini bar track & fill
+      const bw = 36;
+      const pct = Math.max(0, Math.min(100, r.val)) / 100;
+      px(x + 11, ry + 1, bw, 5, '#eadfd4');
+      px(x + 11, ry + 1, Math.round(bw * pct), 5, r.col);
+      px(x + 11, ry + 1, Math.round(bw * pct), 1, 'rgba(255,255,255,0.45)');
+    });
+  }
+
+    drawMiniHud();
+
+    // Banner notification (renders on top of mini HUD)
+    if (bannerTimer > 0 && bannerText) {
+      drawWindowFrame(12, 21, 136, 17, '#ffe8f0', '#692a43');
+      pxText(bannerText, 80, 26, '#692a43', 7, 'center');
+    }
+
+    drawTopBar();
+    drawBottomDock();
+
+    // Celebration confetti + big pixel '부화!' / '성장!' / '성체!' popup!
+    if (celebTimer > 0 && celebLabel) {
+      for (const cf of celebConfetti) {
+        px(cf.x, cf.y, cf.sz, cf.sz, cf.col);
+      }
+      const bounce = Math.round(Math.abs(Math.sin(t * 9)) * 4);
+      const cy = 44 - bounce;
+      drawWindowFrame(28, cy, 104, 30, '#fff7cc', '#692a43');
+      pxText(celebLabel, 80, cy + 5, '#d9386b', 15, 'center');
+      pxText('축하해!', 80, cy + 21, '#6b4956', 6, 'center');
+    }
+
+    // Hatch/Evolution soft flash
+    if (flashTimer > 0) {
+      ctx.fillStyle = `rgba(255, 252, 240, ${Math.min(0.85, flashTimer)})`;
+      ctx.fillRect(0, 0, 160, H);
+    }
+
+    requestAnimationFrame(tick);
+  }
+
+  // Spontaneous needs speech bubbles so the pet tells you when it wants help!
+  setInterval(() => {
+    if (S.visitingArchiveId || mode !== 'room' || S.stage === 0 || S.sleeping || bubbleTimer > 0) return;
+    if (S.sick) {
+      say('아파.. 치료해줘!', 2.6);
+    } else if (S.stats.hunger < 45) {
+      say(S.stage === 1 ? '배고파.. 우유 줘!' : '배고파.. 밥 줘!', 2.6);
+    } else if (S.stats.clean < 45) {
+      say('씻겨줘.. 꼬질해!', 2.6);
+    } else if (S.stats.energy < 30) {
+      say('졸려.. 재워줘!', 2.4);
+    } else if (S.stats.happy < 35) {
+      say('심심해.. 놀아줘!', 2.4);
+    }
+  }, 6500);
+
+  // Auto-check evolution every 2s so hitting 100% ALWAYS evolves immediately!
+  setInterval(() => {
+    if (S.visitingArchiveId || S.stage === 0 || S.stage >= 3) return;
+    const prev = S.stage;
+    checkEvolution(false);
+    if (S.stage !== prev) updateMetaBar();
+  }, 2000);
+  setTimeout(() => { checkEvolution(false); updateMetaBar(); }, 350);
+
+  // Gentle live decay (and slow egg warming) every 25s while app stays open
+  setInterval(() => {
+    if (S.visitingArchiveId) return;
+    S.lastTickAt = Date.now();
+    if (S.stage === 0) {
+      S.eggWarm = Math.min(99, S.eggWarm + 1);
+      saveState();
+      updateMetaBar();
+      return;
+    }
+    if (S.sleeping) {
+      S.stats.energy = clamp(S.stats.energy + 2.2);
+      S.stats.health = clamp(S.stats.health + 0.5);
+    } else {
+      S.stats.hunger = clamp(S.stats.hunger - 0.5, 10, 100);
+      S.stats.clean  = clamp(S.stats.clean  - 0.35, 12, 100);
+      S.stats.happy  = clamp(S.stats.happy  - 0.35, 14, 100);
+      S.stats.energy = clamp(S.stats.energy - 0.4, 12, 100);
+      if (S.stats.hunger < 25 || S.stats.clean < 25) {
+        S.stats.health = clamp(S.stats.health - 0.6, 25, 100);
+      }
+      if (S.stats.clean < 22) S.sick = true;
+    }
+    saveState();
+    updateMetaBar();
+  }, 25000);
+
+  // ─────────────────────────────────────────────
+  // Title / Start Screen (unlocks BGM on tap!)
+  // ─────────────────────────────────────────────
+
+  const helpPopup = document.getElementById('helpPopup');
+  document.getElementById('startHelpBtn').addEventListener('click', () => {
+    helpPopup.classList.add('open');
+    SFX.move();
+  });
+  document.getElementById('helpCloseX').addEventListener('click', () => {
+    helpPopup.classList.remove('open');
+    SFX.cancel();
+  });
+  document.getElementById('startPlayBtn').addEventListener('click', () => {
+    audioUnlocked = true;
+    syncBgm();
+    SFX.ok();
+    document.getElementById('startScreen').classList.add('hidden');
+  });
+
+  // Unlock & start BGM immediately on load, and retry on very first tap anywhere!
+  function tryStartBgmNow() {
+    if (!soundOn) return;
+    audioUnlocked = true;
+    const hr = new Date().getHours();
+    const isNight = hr >= 21 || hr < 7;
+    const target = isNight ? bgmNight : bgmDay;
+    const other = isNight ? bgmDay : bgmNight;
+    try { other.pause(); } catch {}
+    target.volume = 0.28;
+    const p = target.play();
+    if (p && p.catch) p.catch(() => {});
+  }
+  tryStartBgmNow();
+  ['pointerdown', 'touchstart', 'click'].forEach(ev => {
+    document.addEventListener(ev, tryStartBgmNow, { once: true, passive: true });
+  });
+
+  // ── Two-finger Pinch-to-Zoom + One-finger Pan + Double-tap Zoom on LCD! ──
+  let zoomScale = 1, zoomX = 0, zoomY = 0;
+  let pinchStartDist = 0, pinchStartScale = 1;
+  let panStartX = 0, panStartY = 0, panBaseX = 0, panBaseY = 0, isPanning = false;
+  let lastTapAt = 0;
+  canvas.style.transformOrigin = '50% 50%';
+  canvas.style.touchAction = 'none';
+  if (canvas.parentElement) canvas.parentElement.style.overflow = 'hidden';
+  function applyCanvasZoom() {
+    zoomScale = Math.max(1, Math.min(2.8, zoomScale));
+    if (zoomScale <= 1.02) { zoomScale = 1; zoomX = 0; zoomY = 0; }
+    const rect = canvas.getBoundingClientRect();
+    const maxX = Math.max(0, (canvas.offsetWidth * (zoomScale - 1)) / 2);
+    const maxY = Math.max(0, (canvas.offsetHeight * (zoomScale - 1)) / 2);
+    zoomX = Math.max(-maxX, Math.min(maxX, zoomX));
+    zoomY = Math.max(-maxY, Math.min(maxY, zoomY));
+    canvas.style.transform = `translate3d(${zoomX.toFixed(1)}px, ${zoomY.toFixed(1)}px, 0) scale(${zoomScale.toFixed(3)})`;
+  }
+  canvas.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2) {
+      e.preventDefault();
+      pinchStartDist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      pinchStartScale = zoomScale;
+      isPanning = false;
+    } else if (e.touches.length === 1) {
+      const nowTap = Date.now();
+      if (nowTap - lastTapAt < 260) {
+        zoomScale = zoomScale > 1.25 ? 1 : 2.15;
+        zoomX = 0; zoomY = 0;
+        applyCanvasZoom();
+        lastTapAt = 0;
+        return;
+      }
+      lastTapAt = nowTap;
+      if (zoomScale > 1.05 && !draggingItemId) {
+        isPanning = true;
+        panStartX = e.touches[0].clientX;
+        panStartY = e.touches[0].clientY;
+        panBaseX = zoomX;
+        panBaseY = zoomY;
+      }
+    }
+  }, { passive: false });
+  canvas.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 2 && pinchStartDist > 10) {
+      e.preventDefault();
+      const d = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      zoomScale = pinchStartScale * (d / pinchStartDist);
+      applyCanvasZoom();
+    } else if (e.touches.length === 1 && isPanning && !draggingItemId && zoomScale > 1.05) {
+      e.preventDefault();
+      zoomX = panBaseX + (e.touches[0].clientX - panStartX);
+      zoomY = panBaseY + (e.touches[0].clientY - panStartY);
+      applyCanvasZoom();
+    }
+  }, { passive: false });
+  canvas.addEventListener('touchend', (e) => {
+    if (e.touches.length < 2) pinchStartDist = 0;
+    if (e.touches.length === 0) isPanning = false;
+  });
+
+  updateMetaBar();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
